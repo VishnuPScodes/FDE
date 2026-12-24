@@ -1,11 +1,26 @@
 import { defineConfig } from 'vite';
+import type { Plugin } from 'vite';
 import react from '@vitejs/plugin-react';
 import { VitePWA } from 'vite-plugin-pwa';
+import fs from 'fs';
 import path from 'path';
 import { levelIndexPlugin } from './level-index-plugin';
 
-export default defineConfig({
-  publicDir: false,
+/** Copies the built, still empty index.html to app.html for signed-in routes, before scripts/prerender.mjs fills index.html. */
+function appShellPlugin(): Plugin {
+  return {
+    name: 'fde-app-shell',
+    apply: (_config, env) => env.command === 'build' && !env.isSsrBuild,
+    writeBundle(options) {
+      const dir = options.dir ?? path.resolve(__dirname, 'dist');
+      const html = fs.readFileSync(path.join(dir, 'index.html'), 'utf8');
+      const register = html.includes('registerSW.js') ? '' : '<script id="vite-plugin-pwa:register-sw" src="/registerSW.js"></script>';
+      fs.writeFileSync(path.join(dir, 'app.html'), html.replace('</head>', `<meta name="robots" content="noindex" />${register}</head>`));
+    },
+  };
+}
+
+export default defineConfig(({ isSsrBuild }) => ({
   // Content lives beside apps/, outside Vite's app root. Explicitly allow the
   // monorepo root so on-demand raw Markdown/YAML modules work in dev mode too.
   server: {
@@ -22,13 +37,18 @@ export default defineConfig({
   plugins: [
     react(),
     levelIndexPlugin(),
+    appShellPlugin(),
     VitePWA({
       registerType: 'autoUpdate',
       showMaximumFileSizeToCacheInBytesWarning: true,
       workbox: {
         maximumFileSizeToCacheInBytes: 4 * 1024 * 1024,
+        // Public pages and files are served as they are; everything else is the signed-in app.
+        navigateFallback: '/app.html',
+        navigateFallbackDenylist: [/^\/(?:roadmap|what-is-a-forward-deployed-engineer|privacy|terms)(?:\/|$)/, /\.[a-z0-9]+$/i],
+        directoryIndex: null,
         globPatterns: ['**/*.{css,html,ico,png,svg,woff2}'],
-        globIgnores: ['**/*.js', '**/assets/PythonWorkspace-*.js'],
+        globIgnores: ['**/*.js', 'index.html', 'google*.html', 'og.png', '**/assets/PythonWorkspace-*.js'],
         runtimeCaching: [
           {
             urlPattern: /^https:\/\/fonts\.googleapis\.com\/.*/i,
@@ -84,7 +104,8 @@ export default defineConfig({
   build: {
     rollupOptions: {
       output: {
-        manualChunks: {
+        // React is external in the prerender (SSR) build, so it cannot be chunked there.
+        manualChunks: isSsrBuild ? undefined : {
           react: ['react', 'react-dom'],
           router: ['react-router-dom'],
           supabase: ['@supabase/supabase-js'],
@@ -92,4 +113,4 @@ export default defineConfig({
       },
     },
   },
-});
+}));

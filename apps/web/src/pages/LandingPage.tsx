@@ -117,6 +117,7 @@ export default function LandingPage() {
           </div>
           <nav className={styles.nav} aria-label="Main navigation">
             <a href="#curriculum">Curriculum</a>
+            <a href="/what-is-a-forward-deployed-engineer">What is an FDE?</a>
             <a href="#platform">Platform</a>
             <a href="#faq">FAQ</a>
           </nav>
@@ -157,7 +158,7 @@ export default function LandingPage() {
             </div>
             <div className={styles.heroStatDivider} aria-hidden="true" />
             <div className={styles.heroStat}>
-              <span className={styles.heroStatValue}>400+</span>
+              <span className={styles.heroStatValue}>389</span>
               <span className={styles.heroStatLabel}>hands-on levels</span>
             </div>
             <div className={styles.heroStatDivider} aria-hidden="true" />
@@ -196,8 +197,8 @@ export default function LandingPage() {
               <span className={styles.forWhomIcon}>🎓</span>
               <h3>Fresh graduates</h3>
               <p>
-                Looking for a competitive edge? This curriculum mirrors what Palantir, Anthropic,
-                Databricks and Indian AI startups actually test.
+                Looking for a competitive edge? This curriculum is built around the skills that
+                Forward Deployed Engineer job postings ask for.
               </p>
             </div>
             <div className={styles.forWhomCard}>
@@ -219,7 +220,8 @@ export default function LandingPage() {
             <h2 id="curriculum-heading">The 24-week curriculum</h2>
             <p>
               Seven phases, from Python basics to a live capstone deployed for a real user. Each
-              phase ends with a portfolio project that proves you can do the work.
+              phase ends with a portfolio project that proves you can do the work.{' '}
+              <a href="/roadmap">See the full week-by-week roadmap</a>.
             </p>
           </div>
           <div className={styles.phaseGrid}>
@@ -286,7 +288,7 @@ export default function LandingPage() {
               <h3>Is it really free?</h3>
               <p>
                 Yes. No credit card, no subscription, no paid tiers. The platform is built on free
-                infrastructure (Cloudflare, Supabase free tier) and runs most things in your
+                infrastructure (Vercel and Supabase free tiers) and runs most things in your
                 browser. The only optional cost is an AI API key for AI exercises — but free keys
                 from Google AI Studio and Groq are enough.
               </p>
@@ -361,6 +363,8 @@ export default function LandingPage() {
               <span className={styles.logoLabel}>Learning Platform</span>
             </div>
             <nav className={styles.footerNav} aria-label="Footer navigation">
+              <a href="/what-is-a-forward-deployed-engineer">What is an FDE?</a>
+              <a href="/roadmap">Full roadmap</a>
               <a href="/privacy">Privacy notice</a>
               <a href="/terms">Terms of use</a>
               <a href="mailto:support@fdeplatform.dev">Contact</a>
