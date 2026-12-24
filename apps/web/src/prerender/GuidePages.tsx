@@ -1,27 +1,31 @@
-import type { ReactNode } from 'react';
-import { phaseLevels, phasePath, weekRange } from './site';
+import type { CSSProperties, ReactNode } from 'react';
+import PhaseScene from './PhaseScene';
+import { PHASE_INFO } from './phase-info';
+import { phaseHours, phaseLevels, phasePath, weekRange } from './site';
 import type { PhaseData } from './site';
 
 /** Public, script-free pages written to HTML at build time by scripts/prerender.mjs. */
-function Shell({ crumbs, children }: { crumbs: [string, string][]; children: ReactNode }) {
+function Shell({ crumbs, wide = false, cta = true, children }: { crumbs: [string, string][]; wide?: boolean; cta?: boolean; children: ReactNode }) {
   return (
     <div className="g">
       <header className="g-head">
-        <a href="/" className="g-logo">FDE <span>Learning Platform</span></a>
+        <a href="/" className="g-logo">FDE<span>Learning Platform</span></a>
         <nav aria-label="Main navigation">
           <a href="/what-is-a-forward-deployed-engineer">The role</a>
           <a href="/roadmap">Roadmap</a>
-          <a href="/sign-in" className="btn btn-primary btn-sm">Start free</a>
+          <a href="/sign-in" className="g-btn">Start free</a>
         </nav>
       </header>
-      <main>
+      <main className={wide ? 'g-wide' : undefined}>
         <nav className="g-crumbs" aria-label="Breadcrumb">{crumbs.map(([name, href]) => <span key={href}><a href={href}>{name}</a> / </span>)}</nav>
         {children}
-        <aside className="g-cta">
-          <h2>Learn by doing, for free</h2>
-          <p>Write real code in your browser and get instant feedback. No videos and no credit card.</p>
-          <a href="/sign-in" className="btn btn-primary btn-lg">Start the first level →</a>
-        </aside>
+        {cta && (
+          <aside className="g-cta">
+            <h2>Learn it by doing it. Free.</h2>
+            <p>Write real code in your browser and get instant feedback. No videos, no card.</p>
+            <a href="/sign-in" className="g-btn g-btn-dark">Start the first level</a>
+          </aside>
+        )}
       </main>
       <footer>
         <a href="/">Home</a><a href="/what-is-a-forward-deployed-engineer">What is an FDE?</a><a href="/roadmap">Roadmap</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a>
@@ -91,45 +95,146 @@ export function WhatIsPage() {
   );
 }
 
+/** The chosen example levels, looked up so the page can never advertise one that does not exist. */
+function picksFor(phase: PhaseData) {
+  const levels = phaseLevels(phase);
+  return PHASE_INFO[phase.id]!.picks.map((title) => {
+    const plain = title.replaceAll('’', "'");
+    const level = levels.find((item) => item.title === plain);
+    if (!level) throw new Error(`Roadmap example "${plain}" is not a level in phase ${phase.id}. Update phase-info.ts.`);
+    return { title, minutes: level.minutes };
+  });
+}
+
+/** Level names with some drama in them, for the moving strip. */
+const REEL = /angry|scept|crash|leaked|outage|tampered|bad |worried|vague|goalposts|sceptical|Debug|Drill|Stop |Spot |Fix |Handle a|Win over|Beat |forgotten|legacy|refunds/;
+
+const STARTS = [
+  { id: 'new', label: 'I am new to code', skip: '', note: 'Start at the very beginning. Your first level prints your name.' },
+  { id: 'dev', label: 'I already write code', skip: '0', note: 'Skip Foundations and start with messy real-world systems.' },
+  { id: 'customer', label: 'I work with customers', skip: '4', note: 'You know the people side. Spend the time on building and shipping.' },
+];
+
 export function RoadmapPage({ phases }: { phases: PhaseData[] }) {
   const total = phases.reduce((sum, phase) => sum + phaseLevels(phase).length, 0);
+  const hours = phases.reduce((sum, phase) => sum + phaseHours(phase), 0);
+  const weeks = phases.flatMap((phase) => phase.weeks).length;
   return (
-    <Shell crumbs={[['Home', '/']]}>
-      <h1>Forward Deployed Engineer roadmap</h1>
-      <p className="g-lead">A free {phases.flatMap((phase) => phase.weeks).length}-week path from Python basics to a deployed capstone and interview practice. It has {phases.length} phases and {total} hands-on levels. New to the role? Read <a href="/what-is-a-forward-deployed-engineer">what a Forward Deployed Engineer does</a>.</p>
-      {phases.map((phase) => (
-        <section key={phase.id}>
-          <h2><a href={phasePath(phase.id)}>Phase {phase.id}: {phase.title}</a></h2>
-          <p className="g-meta">{weekRange(phase)} · {phaseLevels(phase).length} levels</p>
-          <ul>{phase.weeks.map((week) => <li key={week.week}><strong>Week {week.week}, {week.title}:</strong> {week.topics.map((topic) => topic.name).join(', ')}</li>)}</ul>
-        </section>
-      ))}
-      <h2>How to use this roadmap</h2>
-      <p>Go in order if you are starting out. If you already work as a developer, skip topics you use every day and spend the time on applied AI and customer craft. Every topic asks what you have done before and sets your starting point to match.</p>
+    <Shell crumbs={[['Home', '/']]} wide cta={false}>
+      <div className="r-hero">
+        <div>
+          <h1>The Forward Deployed Engineer roadmap. <em>From hello to handover.</em></h1>
+          <p className="r-big">Week 1, you print your name. Week {weeks}, you face an angry customer after an outage, and you know what to say.</p>
+          <p>{phases.length} phases, {total} hands-on levels, about {hours} hours. All free. New to the role? See <a href="/what-is-a-forward-deployed-engineer">what an FDE does</a>.</p>
+        </div>
+        <form className="r-plan" id="plan" hidden>
+          <fieldset>
+            <legend>Where are you now?</legend>
+            {STARTS.map((start, index) => (
+              <label key={start.id}><input type="radio" name="start" value={start.id} data-skip={start.skip} data-note={start.note} defaultChecked={index === 0} /><span>{start.label}</span></label>
+            ))}
+          </fieldset>
+          <label className="r-pace" htmlFor="pace">Hours a week <output id="pace-out">5</output></label>
+          <input id="pace" type="range" min={2} max={20} defaultValue={5} />
+          <div className="r-result" aria-live="polite">
+            <p>You could finish the levels by</p>
+            <p className="r-date" id="finish">&nbsp;</p>
+            <p id="plan-note" />
+          </div>
+          <a className="g-btn g-btn-dark" id="plan-go" href={`#${phasePath(0).split('/').pop()}`}>Show my path</a>
+        </form>
+      </div>
+
+      <div className="r-reel" aria-hidden="true">
+        {[0, 1].map((row) => {
+          const titles = phases.flatMap((phase) => phaseLevels(phase)).map((level) => level.title).filter((title) => title.length < 48 && REEL.test(title)).filter((_, index) => index % 2 === row);
+          return <div key={row}>{[...titles, ...titles].map((title, index) => <span key={index}>{title}</span>)}</div>;
+        })}
+      </div>
+
+      <section className="r-mix" aria-labelledby="mix-title">
+        <h2 id="mix-title">Where your {hours} hours go</h2>
+        <ol>
+          {phases.map((phase) => (
+            <li key={phase.id} style={{ '--h': phaseHours(phase) } as CSSProperties} data-phase={phase.id}>
+              <a href={`#${phasePath(phase.id).split('/').pop()}`}><b>{phaseHours(phase)}h</b><span>{phase.title}</span></a>
+            </li>
+          ))}
+        </ol>
+      </section>
+
+      <div className="r-road" id="road">
+        {phases.map((phase) => {
+          const info = PHASE_INFO[phase.id]!;
+          return (
+            <section key={phase.id} id={phasePath(phase.id).split('/').pop()} className="r-stop" data-phase={phase.id} data-hours={phaseHours(phase)}>
+              <div className="r-side">
+                <p className="r-weeks">{weekRange(phase)}</p>
+                <h2>{phase.title}</h2>
+                <p className="r-facts">{phaseLevels(phase).length} levels, about {phaseHours(phase)} hours</p>
+                <p className="r-skip">You can skip this</p>
+              </div>
+              <div className="r-body">
+                <PhaseScene id={phase.id} />
+                <p className="r-promise">{info.promise}</p>
+                <p>{info.why}</p>
+                <h3>Levels you will play</h3>
+                <ul className="r-picks">{picksFor(phase).map((level) => <li key={level.title}>{level.title}<span>{level.minutes} min</span></li>)}</ul>
+                <ul className="r-tools" aria-label="Tools and skills">{info.tools.map((tool) => <li key={tool}>{tool}</li>)}</ul>
+                <p className="r-ship"><span>You finish with</span>{info.ship}</p>
+                <details>
+                  <summary>Week by week</summary>
+                  <ul>{phase.weeks.map((week) => <li key={week.week}><strong>Week {week.week}, {week.title}:</strong> {week.topics.map((topic) => topic.name).join(', ')}</li>)}</ul>
+                  <p><a href={phasePath(phase.id)}>See all {phaseLevels(phase).length} levels in {phase.title}</a></p>
+                </details>
+              </div>
+            </section>
+          );
+        })}
+      </div>
+
+      <section className="r-end">
+        <h2>Week 1 starts with one line of code.</h2>
+        <p>The first level is called “Say my name”. It takes about 3 minutes.</p>
+        <a href="/sign-in" className="g-btn g-btn-dark">Start it now, free</a>
+      </section>
     </Shell>
   );
 }
 
 export function PhasePage({ phase, phases }: { phase: PhaseData; phases: PhaseData[] }) {
+  const previous = phases.find((item) => item.id === phase.id - 1);
   const next = phases.find((item) => item.id === phase.id + 1);
-  const levels = phaseLevels(phase);
-  const hours = Math.round(levels.reduce((sum, level) => sum + level.minutes, 0) / 60);
+  const info = PHASE_INFO[phase.id]!;
   return (
-    <Shell crumbs={[['Home', '/'], ['Roadmap', '/roadmap']]}>
-      <h1>{phase.title} for Forward Deployed Engineers</h1>
-      <p className="g-lead">Phase {phase.id} of the free <a href="/roadmap">FDE roadmap</a>: {weekRange(phase).toLowerCase()}, {levels.length} hands-on levels and about {hours} hours of practice.</p>
+    <Shell crumbs={[['Home', '/'], ['Roadmap', '/roadmap']]} wide>
+      <div className="p-hero">
+        <div>
+        <h1>{phase.title} for Forward Deployed Engineers</h1>
+        <p className="r-big">{info.promise}</p>
+        <p>{info.why}</p>
+        <p className="r-facts">{weekRange(phase)}, {phaseLevels(phase).length} levels, about {phaseHours(phase)} hours. Phase {phase.id} of the free <a href="/roadmap">FDE roadmap</a>.</p>
+        <p className="r-ship"><span>You finish with</span>{info.ship}</p>
+        </div>
+        <PhaseScene id={phase.id} />
+      </div>
       {phase.weeks.map((week) => (
-        <section key={week.week}>
-          <h2>Week {week.week}: {week.title}</h2>
-          {week.topics.map((topic) => (
-            <div key={topic.name}>
-              <h3>{topic.name}</h3>
-              <ul className="g-levels">{topic.levels.map((level) => <li key={level.title}>{level.title} <span>{level.minutes} min</span></li>)}</ul>
-            </div>
-          ))}
+        <section key={week.week} className="p-week">
+          <h2><span>Week {week.week}</span>{week.title}</h2>
+          <div>
+            {week.topics.map((topic) => (
+              <div key={topic.name}>
+                <h3>{topic.name}</h3>
+                <ol className="p-levels">{topic.levels.map((level) => <li key={level.title}><span>{level.title}</span><b>{level.minutes} min</b></li>)}</ol>
+              </div>
+            ))}
+          </div>
         </section>
       ))}
-      {next && <p><strong>Next:</strong> <a href={phasePath(next.id)}>Phase {next.id}, {next.title}</a></p>}
+      <nav className="p-nav" aria-label="More phases">
+        {previous ? <a href={phasePath(previous.id)}><span>Before this</span>{previous.title}</a> : <a href="/roadmap"><span>See it all</span>Full roadmap</a>}
+        {next ? <a href={phasePath(next.id)}><span>After this</span>{next.title}</a> : <a href="/roadmap"><span>See it all</span>Full roadmap</a>}
+      </nav>
     </Shell>
   );
 }
