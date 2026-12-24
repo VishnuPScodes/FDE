@@ -4,6 +4,9 @@ import type { LevelMeta } from '../lib/content-loader';
 import { useDailyGoal } from '../hooks/useDailyGoal';
 import { useProgress } from '../hooks/useProgress';
 import { dayStreak, levelXp, passedToday, rankFor, totalXp } from '../lib/engagement';
+import { passLine } from '../lib/zoya';
+import { useZoya } from '../hooks/useZoya';
+import ZoyaAvatar from './ZoyaAvatar';
 import styles from './PassCelebration.module.css';
 
 interface Props {
@@ -24,6 +27,7 @@ export default function PassCelebration({ level, nextLevel, levels, onClose }: P
   const dialogRef = useRef<HTMLDialogElement>(null);
   const { rows, passed } = useProgress();
   const [goal] = useDailyGoal();
+  const [zoya] = useZoya();
 
   useEffect(() => {
     const dialog = dialogRef.current;
@@ -47,8 +51,9 @@ export default function PassCelebration({ level, nextLevel, levels, onClose }: P
     >
       <div className={styles.confetti} aria-hidden="true">{CONFETTI.map((style, index) => <i key={index} style={style} />)}</div>
       <div className={styles.body}>
+        {zoya && <div className={styles.zoya}><ZoyaAvatar mood="celebrating" size={96} /></div>}
         <h2 id="pass-title" className={styles.title}>{rankedUp ? `New rank: ${rank.name}` : 'Level passed'}</h2>
-        <p>{level.title}</p>
+        <p>{zoya ? passLine(level) : level.title}</p>
         <p className={styles.xp}>+{gained} XP</p>
         <div className={styles.bar}><span style={{ width: `${rank.percent}%` }} /></div>
         <p className={styles.note}>{rank.next ? `${rank.toNext.toLocaleString()} XP to ${rank.next}` : 'Top rank reached'}</p>

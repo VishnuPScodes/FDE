@@ -1,6 +1,7 @@
 .dialog { width: min(420px, calc(100vw - 2rem)); margin: auto; padding: 0; overflow: hidden; border: 1px solid var(--border-default); border-radius: var(--radius-xl); background: var(--bg-surface); color: var(--text-primary); box-shadow: var(--shadow-lg); animation: rise .3s ease-out; }
 .dialog::backdrop { background: rgba(0, 0, 0, .65); }
 .body { position: relative; padding: var(--space-8) var(--space-6) var(--space-6); text-align: center; }
+.zoya { display: grid; place-items: center; margin-bottom: var(--space-3); animation: pop .45s both cubic-bezier(.3, 1.6, .6, 1); }
 .title { font-size: var(--text-2xl); }
 .xp { margin: var(--space-4) 0 var(--space-3); color: var(--text-success); font-size: var(--text-4xl); font-weight: 800; line-height: 1; animation: pop .45s .15s both cubic-bezier(.3, 1.6, .6, 1); }
 .bar { height: 8px; overflow: hidden; border-radius: var(--radius-full); background: var(--bg-overlay); }

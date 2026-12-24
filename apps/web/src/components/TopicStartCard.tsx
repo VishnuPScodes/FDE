@@ -3,6 +3,8 @@ import { formatModuleName } from '../lib/format';
 import { TOPIC_QUESTIONS } from '../lib/topic-questions';
 import { TOPIC_STARTS } from '../lib/topic-start';
 import type { TopicStart } from '../lib/topic-start';
+import { useZoya } from '../hooks/useZoya';
+import ZoyaAvatar from './ZoyaAvatar';
 import styles from './TopicStartCard.module.css';
 
 interface Props {
@@ -15,6 +17,7 @@ interface Props {
 export default function TopicStartCard({ moduleId, value, onChoose }: Props) {
   const [changing, setChanging] = useState(false);
   const [error, setError] = useState('');
+  const [zoya] = useZoya();
   const topic = TOPIC_QUESTIONS[moduleId];
   const question = topic?.question ?? `Have you worked with ${formatModuleName(moduleId)} before?`;
   const answers = { never: topic?.never ?? 'No, never', some: topic?.some ?? 'A little', real: topic?.real ?? 'Yes, in real projects' };
@@ -37,7 +40,10 @@ export default function TopicStartCard({ moduleId, value, onChoose }: Props) {
 
   return (
     <section className={styles.card} aria-labelledby={`start-${moduleId}`}>
-      <h2 id={`start-${moduleId}`} className={styles.question}>{question}</h2>
+      <div className={styles.ask}>
+        {zoya && <ZoyaAvatar mood="hello" size={56} />}
+        <h2 id={`start-${moduleId}`} className={styles.question}>{question}</h2>
+      </div>
       <div className={styles.options}>
         {TOPIC_STARTS.map((item) => (
           <button key={item.value} type="button" className={styles.option} aria-pressed={value === item.value} onClick={() => choose(item.value)}>

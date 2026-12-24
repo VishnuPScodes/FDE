@@ -10,7 +10,9 @@ type: code
 environment: python
 lesson: ../../lessons/03-control-flow.md
 task: |
-  Print `review` when `amount` is greater than 1000. Otherwise print `standard`. The starter amount is 1200.
+  Here's the rule at this company: a bill **over 1000** needs a second look.
+
+  Print `review` if `amount` is greater than 1000. If not, print `standard`. Today's bill is 1200.
 starter_files:
   - path: main.py
     content: "amount = 1200\n# Add an if/else decision\n"
@@ -19,8 +21,13 @@ checks:
     run: python main.py
     expected: "review\n"
 hints:
-  - "Compare the amount with `1000` using `>`."
-  - "Put one `print` in the `if` block and the other in `else`."
+  - "Start with `if amount > 1000:`. Don't forget the colon at the end."
+  - "Put `print(\"review\")` under the `if`, four spaces in. Then do the same for `standard` under `else:`."
+feedback:
+  - when:
+      stdout_contains: "standard"
+    message: "1200 is more than 1000, so it should say review. Which way is your > pointing?"
+cheer: "You just wrote your first business rule."
 solution: solution/
 unlocks: [p0-w01-py-007]
 tags: [python, conditions]

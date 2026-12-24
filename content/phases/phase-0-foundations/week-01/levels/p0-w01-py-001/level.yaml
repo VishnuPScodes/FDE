@@ -10,9 +10,9 @@ type: code
 environment: python
 lesson: ../../lessons/01-printing.md
 task: |
-  Print the name **Vishnu** in the terminal.
+  Let's make Python say a name. Print **Vishnu** in the terminal.
 
-  Your program should output exactly:
+  You should see exactly this:
   ```
   Vishnu
   ```
@@ -27,16 +27,17 @@ checks:
     normalize:
       - trim_trailing_whitespace
 hints:
-  - "Python has a built-in function that shows text on the screen."
-  - "Text in Python goes inside quotes. The function is called `print`."
-  - "Try: print(\"Vishnu\")"
+  - "There's a word in Python that puts things on the screen. You met it in the lesson."
+  - "The word is `print`. Put the name inside quotes, and the quotes inside brackets."
+  - "Here it is: `print(\"Vishnu\")`. Type it yourself. It sticks better."
 feedback:
   - when:
-      stdout_contains: "vishnu"
-    message: "Close! Python is case-sensitive. Check the capital V."
-  - when:
       stdout_contains: "print"
-    message: "You printed the word 'print' itself instead of running the function. Try: print(\"Vishnu\")"
+    message: "You printed the word print. Take the outer quotes off, so Python runs it instead."
+  - when:
+      stdout_contains: "vishnu"
+    message: "So close! Python cares about capitals. Try a big V."
+cheer: "Python spoke, and you made it. You're a programmer now. That's how it starts."
 solution: solution/
 unlocks:
   - p0-w01-py-002

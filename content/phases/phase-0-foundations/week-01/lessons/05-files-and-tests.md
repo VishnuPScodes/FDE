@@ -1,27 +1,52 @@
 ---
-title: Files and tests
+title: "Files and tests"
 week: 1
 module: python-basics
+voice: zoya
 ---
 
-## The task
+## Customers love spreadsheets
 
-You will read a small CSV file and check a calculation with pytest.
+Sooner or later, someone sends you a file called `final_FINAL.csv`. A CSV is just a table saved as text, with commas between the columns.
 
-## Treat input as untrusted
+## Let Python read it
 
-Use Python's `csv` module instead of splitting each line by commas. CSV fields can contain commas inside quotes, and the module handles that format. A `DictReader` gives each row keys from the header. Convert numeric text with `int` or `float` before doing arithmetic.
-
-Tests call your function with known inputs and compare the result with an expected value. A failing assertion shows the expected and actual values, which narrows down the problem. Keep tests focused on one behavior at a time.
+You could split each line at the commas. Then someone types `"Patil, Asha"` and everything shifts one column. The `csv` module already handles that, so let it.
 
 ```python
-assert calculate_total([10, 20]) == 30
+import csv
+
+with open("stock.csv", "r", newline="") as file:
+    for row in csv.DictReader(file):
+        print(row["item"], row["count"])
 ```
 
-## Common mistakes
+Each `row` is a dictionary. The keys come from the first line of the file.
 
-`FileNotFoundError` usually means the path is wrong or the file is not in the working folder. `AssertionError` means the result differed from the test expectation.
+## Everything arrives as text
+
+Even numbers. The `count` in that row is `"12"`, not `12`. Wrap it in `int()` before you add it up, or you'll be gluing text together again.
+
+## Tests: a friend who checks your work
+
+A test runs your code with an input you know, and checks the answer.
+
+```python
+def double(number):
+    return number * 2
+
+def test_double():
+    assert double(4) == 8
+```
+
+`assert` means "this had better be true". If it isn't, pytest shows you both values, so you can see how far off you were.
+
+## When it goes red
+
+`FileNotFoundError` means the file isn't where Python is looking. Check the name, letter by letter.
+
+`AssertionError` means your code ran but gave a different answer. That's the test doing its job, not a disaster.
 
 ## On the job
 
-Customer exports change often. A small test suite catches a broken assumption before an overnight data import writes bad totals.
+Customers change their files without telling you. A tiny test has saved me from sending wrong totals at 6 in the morning. More than once.

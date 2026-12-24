@@ -10,7 +10,9 @@ type: code
 environment: python
 lesson: ../../lessons/02-values-and-strings.md
 task: |
-  An invoice is **₹1000** before tax. Add **₹180** GST and print the total as a number.
+  Meera's bill is **₹1000**, plus **₹180** GST. What does she owe?
+
+  Both numbers are already in the file. Add them and print just the total.
 starter_files:
   - path: main.py
     content: "subtotal = 1000\ngst = 180\n# Print the invoice total\n"
@@ -19,8 +21,16 @@ checks:
     run: python main.py
     expected: "1180\n"
 hints:
-  - "The total is the subtotal plus the GST amount."
-  - "Add the two variables, then pass the result to `print`."
+  - "The total is the bill plus the tax. Python uses `+`, like you'd expect."
+  - "You can add inside the brackets: `print(subtotal + gst)`."
+feedback:
+  - when:
+      stdout_contains: "1000180"
+    message: "Those numbers got glued together, so they must be text. Take the quotes off."
+  - when:
+      stdout_contains: "₹"
+    message: "Just the number this time. We'll add the ₹ in the next level."
+cheer: "₹1180, right to the rupee. Accountants love you already."
 solution: solution/
 unlocks: [p0-w01-py-005]
 tags: [python, arithmetic, variables]

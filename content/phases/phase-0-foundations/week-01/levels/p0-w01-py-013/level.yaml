@@ -10,7 +10,9 @@ type: code
 environment: python
 lesson: ../../lessons/04-collections-and-functions.md
 task: |
-  Use the supplied `totals.py` module to calculate 18% GST on ₹500 and print **590**.
+  This time the function lives in its own file. `main.py` already borrows it, but `totals.py` isn't finished.
+
+  Fix `totals.py` so ₹500 with 18% GST prints **590**.
 starter_files:
   - path: main.py
     content: "from totals import with_gst\n\nprint(round(with_gst(500, 0.18)))\n"
@@ -21,8 +23,16 @@ checks:
     run: python main.py
     expected: "590\n"
 hints:
-  - "The import statement is already in `main.py`; implement the function in `totals.py`."
-  - "Return the amount multiplied by `1 + rate`."
+  - "`main.py` is fine. Click the `totals.py` tab. The empty function is in there."
+  - "It's the same recipe as before: `return amount * (1 + rate)`."
+feedback:
+  - when:
+      stdout_contains: "590"
+    message: "The number is right! Print just 590, with nothing around it."
+  - when:
+      stdout_contains: "90"
+    message: "That's only the tax. Add the amount back in."
+cheer: "Two files, one program. Real projects are this, just bigger."
 solution: solution/
 unlocks: [p0-w01-py-014]
 tags: [python, modules, imports]

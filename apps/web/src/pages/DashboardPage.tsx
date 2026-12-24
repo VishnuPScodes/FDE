@@ -6,6 +6,8 @@ import { useDailyGoal } from '../hooks/useDailyGoal';
 import { useProgress } from '../hooks/useProgress';
 import { DAILY_GOALS, activityWeeks, badgesFor, dayStreak, isCoreLevel, levelXp, longestStreak, orderedCoreLevels, passedToday, rankFor, readLastLevelId, resumeLevel, totalXp } from '../lib/engagement';
 import type { ActivityDay } from '../lib/engagement';
+import { greeting } from '../lib/zoya';
+import ZoyaSays from '../components/ZoyaSays';
 import { formatModuleName } from '../lib/format';
 import { phaseStyle } from '../lib/phases';
 import styles from './DashboardPage.module.css';
@@ -46,6 +48,7 @@ export default function DashboardPage() {
   return (
     <div className={styles.page}>
       <h1 className={styles.greeting}>{passed.size === 0 ? 'Welcome' : 'Welcome back'}, {firstName}</h1>
+      {!loading && <ZoyaSays size={60}>{greeting({ passedCount: passed.size, streak, today, goal, topic: next && formatModuleName(next.module) })}</ZoyaSays>}
 
       <div className={styles.top}>
         {/* ── Continue ── */}

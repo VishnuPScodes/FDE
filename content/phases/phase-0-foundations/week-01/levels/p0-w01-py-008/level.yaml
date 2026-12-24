@@ -10,7 +10,9 @@ type: code
 environment: python
 lesson: ../../lessons/03-control-flow.md
 task: |
-  Count how many values in `invoices` are greater than 1000. Print the count.
+  The boss asks, "How many big bills today?"
+
+  Count the bills in `invoices` that are **over 1000**, and print the count.
 starter_files:
   - path: main.py
     content: "invoices = [900, 1200, 500, 1800]\n# Count invoices over 1000\n"
@@ -19,8 +21,13 @@ checks:
     run: python main.py
     expected: "2\n"
 hints:
-  - "Use a loop and an `if` condition inside it."
-  - "Increase a counter by one each time an amount is above 1000."
+  - "You need both tools: a `for` to look at each bill, and an `if` inside it to decide."
+  - "Start with `count = 0`. When a bill is over 1000, do `count += 1`."
+feedback:
+  - when:
+      stdout_contains: "3000"
+    message: "That's the total of the big bills. We want how many there are, so add 1 each time."
+cheer: "Two big bills. That's a real answer to a real question."
 solution: solution/
 unlocks: [p0-w01-py-009]
 tags: [python, loops, conditions]

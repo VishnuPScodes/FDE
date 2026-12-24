@@ -3,6 +3,8 @@ import { useTheme } from '../contexts/ThemeContext';
 import { useRef, useState } from 'react';
 import { getLocalProgress, importProgressRows, parseProgressImport, serializeProgressExport } from '../lib/progress';
 import { useNavigate } from 'react-router-dom';
+import ZoyaAvatar from '../components/ZoyaAvatar';
+import { useZoya } from '../hooks/useZoya';
 import AiKeySettings from '../components/AiKeySettings';
 import styles from './SettingsPage.module.css';
 
@@ -30,6 +32,7 @@ async function clearLocalLearnerData(): Promise<void> {
 export default function SettingsPage() {
   const { profile, session, signOut } = useAuth();
   const { theme, setTheme } = useTheme();
+  const [zoya, setZoya] = useZoya();
   const navigate = useNavigate();
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
   const [exporting, setExporting] = useState(false);
@@ -142,6 +145,17 @@ export default function SettingsPage() {
             <span className={styles.themeIcon}>☀️</span>
             <span>Light</span>
           </button>
+        </div>
+      </section>
+
+      <section className={styles.section}>
+        <h2 className={styles.sectionTitle}>Zoya</h2>
+        <div className={styles.zoya}>
+          <ZoyaAvatar mood={zoya ? 'hello' : 'thinking'} size={56} />
+          <label>
+            <input type="checkbox" checked={zoya} onChange={(event) => setZoya(event.target.checked)} />
+            <span>Show Zoya<small>She keeps you company with hints and short comments. Turn her off for a quieter page.</small></span>
+          </label>
         </div>
       </section>
 

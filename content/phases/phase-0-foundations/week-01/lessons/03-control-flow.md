@@ -1,33 +1,64 @@
 ---
-title: Conditions and loops
+title: "Conditions and loops"
 week: 1
 module: python-basics
+voice: zoya
 ---
 
-## The task
+## Big bills need a second look
 
-You will choose an action from an amount and add up several invoice values.
+At most companies, small bills go straight through and big ones get checked. Let's teach Python that rule.
 
-## Make each decision visible
+## if is a bouncer
 
-An `if` statement runs a block only when its condition is true. Use `elif` for another case and `else` for the remaining cases. Python uses indentation to mark each block; four spaces is the usual choice.
-
-A `for` loop visits each value in a list. Add each amount to a running total when you need a sum. For a quick total, Python also has `sum`, but the loop makes each step visible while you are learning.
+Think of `if` as a bouncer at a door. Condition true? The code inside runs. False? Python walks past to `else`.
 
 ```python
-amounts = [900, 1200, 500]
+amount = 700
+if amount > 500:
+    print("check it")
+else:
+    print("fine")
+```
+
+Output: `check it`
+
+Need a third option? Put `elif` in between.
+
+## Those four spaces matter
+
+The spaces at the start of a line show Python what's inside the `if`. Forget them and you get this:
+
+```
+IndentationError: expected an indented block
+```
+
+Press space four times, and you're good.
+
+## for goes one by one
+
+Imagine a pile of bills. You pick up one, add it, and pick up the next. That's a `for` loop.
+
+```python
+bills = [100, 250, 50]
 total = 0
-for amount in amounts:
-    total += amount
+for bill in bills:
+    total += bill
 print(total)
 ```
 
-Output: `2600`
+Output: `400`
 
-## Common mistakes
+`total += bill` means "add this bill to the total".
 
-`IndentationError: expected an indented block` means the statement after `if` or `for` needs indentation. A condition such as `amount = 1000` assigns a value; use `==` when you mean to compare values.
+## Put them together
+
+An `if` can live inside a `for`. Look at each bill, and only act on some of them. That's how you count things: start at 0, and add 1 each time you find a match.
+
+## One = or two?
+
+One `=` puts a value in a box. Two, `==`, asks "are these the same?" Mixing them up is a classic. I still catch myself.
 
 ## On the job
 
-Customer rules often have thresholds. Make the branches easy to read so someone can check the rule against their process.
+Write rules so a customer could almost read them. One day they'll ask, "Why was this bill checked?" You'll want the answer to be right there.

@@ -10,7 +10,13 @@ type: code
 environment: python
 lesson: ../../lessons/04-collections-and-functions.md
 task: |
-  Convert the text in `quantity_text` to an integer. If it is invalid, print `Quantity must be a whole number.`
+  A customer typed "two" where the number goes. People do that.
+
+  Try to turn `quantity_text` into a whole number. If it fails, don't crash. Print this instead:
+
+  ```
+  Quantity must be a whole number.
+  ```
 starter_files:
   - path: main.py
     content: "quantity_text = 'two'\n# Convert safely and handle ValueError\n"
@@ -19,8 +25,13 @@ checks:
     run: python main.py
     expected: "Quantity must be a whole number.\n"
 hints:
-  - "Put `int(quantity_text)` inside a `try` block."
-  - "Catch `ValueError` and print the requested message in `except`."
+  - "Put the risky line, `int(quantity_text)`, inside a `try:` block."
+  - "Add `except ValueError:` below it, and print the message there. Copy the full stop too."
+feedback:
+  - when:
+      stdout_contains: "quantity must be a whole number"
+    message: "Almost! Check the capital Q and the full stop at the end."
+cheer: "No crash, and a message a human can understand. That's good software."
 solution: solution/
 unlocks: [p0-w01-py-012]
 tags: [python, errors, exceptions]

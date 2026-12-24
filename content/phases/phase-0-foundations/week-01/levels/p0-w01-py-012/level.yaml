@@ -10,7 +10,9 @@ type: code
 environment: python
 lesson: ../../lessons/05-files-and-tests.md
 task: |
-  Read `orders.csv` with `csv.DictReader` and print the total of its two invoice amounts: **1500**.
+  Here's your first real file: `orders.csv`. Open the tab and take a look.
+
+  Read it with `csv.DictReader`, add up the two amounts and print the total: **1500**.
 starter_files:
   - path: main.py
     content: "import csv\n\n# Read orders.csv and sum the amount column\n"
@@ -21,8 +23,13 @@ checks:
     run: python main.py
     expected: "1500\n"
 hints:
-  - "Open `orders.csv` with mode `'r'` and `newline=''`."
-  - "Each `DictReader` row has an `amount` value; convert it with `int`."
+  - "Open it with `open('orders.csv', 'r', newline='')`, then hand it to `csv.DictReader`."
+  - "Every value arrives as text. Use `int(row['amount'])` before you add it."
+feedback:
+  - when:
+      stdout_contains: "900600"
+    message: "The amounts got glued together because they're still text. Wrap each one in `int()`."
+cheer: "You read a customer's file and got the right total. That's the job, in miniature."
 solution: solution/
 unlocks: [p0-w01-py-013]
 tags: [python, csv, files]

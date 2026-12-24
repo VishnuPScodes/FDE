@@ -10,7 +10,9 @@ type: code
 environment: python
 lesson: ../../lessons/04-collections-and-functions.md
 task: |
-  Write `with_gst(amount, rate)` to return the amount plus GST. For ₹1000 at 18%, print `1180`.
+  You'll add GST a hundred times in this job, so let's write it once.
+
+  Finish `with_gst(amount, rate)` so it returns the amount plus tax. For ₹1000 at 18%, the file should print `1180`.
 starter_files:
   - path: main.py
     content: "def with_gst(amount, rate):\n    # Return the amount including tax\n    pass\n\nprint(round(with_gst(1000, 0.18)))\n"
@@ -19,8 +21,16 @@ checks:
     run: python main.py
     expected: "1180\n"
 hints:
-  - "A function starts with `def` and ends its header with a colon."
-  - "Return `amount * (1 + rate)`."
+  - "18% is `0.18`. The tax is `amount * rate`. What do you add it to?"
+  - "Swap `pass` for `return amount * (1 + rate)`. Use `return`, not `print`."
+feedback:
+  - when:
+      stdout_contains: "1180"
+    message: "The number is right! Print just 1180, with nothing around it."
+  - when:
+      stdout_contains: "180"
+    message: "That's only the tax. Add the amount back in."
+cheer: "Write once, use forever. That's a function."
 solution: solution/
 unlocks: [p0-w01-py-011]
 tags: [python, functions]

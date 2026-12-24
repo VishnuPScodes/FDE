@@ -1,37 +1,44 @@
 ---
-title: "Printing — how Python talks to you"
+title: "Printing: how Python talks to you"
 week: 1
 module: python-basics
+voice: zoya
 ---
 
-## What you're about to do
+## Hi, I'm Zoya
 
-You'll print the name **Vishnu** to the terminal. Simple? Yes. But this exact pattern — run code, read output, iterate — is how you'll debug a production system at a customer site, so let's do it properly.
+I build software inside other people's companies. My first day on every new machine starts the same way: I make Python say something. If it answers, we're in business.
 
-## The one thing you need to know
+So that's your first job too.
 
-Python has a built-in function called `print`. It takes a value and writes it to *standard output* — usually the terminal.
+## Meet print
+
+`print` puts words on the screen. You give it something inside brackets, and it shows it.
 
 ```python
 print("hello")
 ```
 
-Run that, and `hello` appears on its own line. The quotes tell Python this is a string (text), not a variable name. Either `"..."` or `'...'` works; pick one and stay consistent.
+Output: `hello`
 
-## A real error you will see
+## Why the quotes?
+
+Quotes tell Python "this is text, just show it". Without them, Python thinks `hello` is the name of something, goes looking for it, and finds nothing.
+
+Single or double quotes both work. Just use the same kind at both ends.
+
+## You'll see this error. Everyone does.
 
 ```
-SyntaxError: EOL while scanning string literal
+SyntaxError: unterminated string literal
 ```
 
-This means you opened a quote but didn't close it, or mixed `"` and `'`:
+It sounds scary. It means you opened a quote and never closed it. Here it opened with `"` and closed with `'`, so Python kept waiting:
 
 ```python
-print("Vishnu')  # wrong — opened with " but closed with '
+print("Vishnu')
 ```
-
-Python reads left to right and gives up when it finds something it can't parse.
 
 ## On the job
 
-The first thing an FDE does on an unfamiliar machine is confirm the Python version and check that a basic script runs. `print` is your sanity check.
+When something breaks at a customer's office, I add a `print` and look. Fancy tools come later. This one never lets me down.

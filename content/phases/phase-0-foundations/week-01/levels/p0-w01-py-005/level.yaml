@@ -10,7 +10,11 @@ type: code
 environment: python
 lesson: ../../lessons/02-values-and-strings.md
 task: |
-  Use an f-string to print exactly `Meera: ₹1200` from the variables `customer` and `amount`.
+  A bare number isn't much of a receipt. Use an f-string with `customer` and `amount` to print this:
+
+  ```
+  Meera: ₹1200
+  ```
 starter_files:
   - path: main.py
     content: "customer = 'Meera'\namount = 1200\n# Print the receipt line\n"
@@ -19,8 +23,16 @@ checks:
     run: python main.py
     expected: "Meera: ₹1200\n"
 hints:
-  - "Start the string with `f` before its quote."
-  - "Put `{customer}` and `{amount}` where their values should appear."
+  - "Put an `f` right before the opening quote. That switches on the magic braces."
+  - "Put each variable in braces, exactly where you want it: `f\"{customer}: ₹{amount}\"`."
+feedback:
+  - when:
+      stdout_contains: "{customer}"
+    message: "The braces printed as they are. You're missing the `f` before the quote."
+  - when:
+      stdout_contains: "₹ 1200"
+    message: "There's a space after the ₹. Close it up."
+cheer: "Now that looks like a receipt."
 solution: solution/
 unlocks: [p0-w01-py-006]
 tags: [python, f-strings, formatting]

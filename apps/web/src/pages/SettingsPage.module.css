@@ -31,3 +31,8 @@
 .legalLink { font-size: var(--text-sm); color: var(--text-brand); text-decoration: underline; }
 
 :global([data-theme='light']) .deleteBtn { color: #b91c1c; }
+
+.zoya { display: flex; align-items: center; gap: var(--space-4); }
+.zoya label { display: flex; align-items: flex-start; gap: var(--space-3); cursor: pointer; font-weight: 600; }
+.zoya input { width: 20px; height: 20px; margin-top: 2px; accent-color: var(--color-brand-500); }
+.zoya small { display: block; color: var(--text-secondary); font-size: var(--text-sm); font-weight: 400; }

@@ -10,6 +10,8 @@ import { useCourse } from '../hooks/useCourse';
 import { useProgress } from '../hooks/useProgress';
 import { moduleOrderOf } from '../lib/engagement';
 import { onLevelFirstPassed } from '../lib/progress';
+import ZoyaAvatar from '../components/ZoyaAvatar';
+import { useZoya } from '../hooks/useZoya';
 import TopicStartCard from '../components/TopicStartCard';
 import { useTopicStart } from '../hooks/useTopicStart';
 import { nudgeFor } from '../lib/topic-start';
@@ -75,6 +77,7 @@ export default function LevelPage() {
   const [showHints, setShowHints] = useState(false);
   const [lessonOpened, setLessonOpened] = useState(false);
   const [dismissedNudge, setDismissedNudge] = useState('');
+  const [zoya] = useZoya();
   const [startError, setStartError] = useState('');
   const saveStart = async (value: TopicStart) => {
     setStartError('');
@@ -328,7 +331,8 @@ export default function LevelPage() {
 
       {nudge && dismissedNudge !== nudgeKey && (
         <div className={styles.nudge} role="status">
-          <span>{nudge === 'hint' ? 'Not quite there yet. Want a hint?' : nudge === 'lesson' ? 'Want a quick look at the lesson?' : 'You are flying through these. Start with the task from now on?'}</span>
+          {zoya && <ZoyaAvatar mood={nudge === 'faster' ? 'celebrating' : 'thinking'} size={44} />}
+          <span>{nudge === 'hint' ? 'Want a nudge? I won’t give it all away.' : nudge === 'lesson' ? 'This one’s sneaky. Want a quick look at the lesson?' : 'You’re flying through these. Want to start with the task from now on?'}</span>
           <button type="button" className="btn btn-primary btn-sm" onClick={takeNudge}>{nudge === 'hint' ? 'Show a hint' : nudge === 'lesson' ? 'Open lesson' : 'Yes, task first'}</button>
           <button type="button" className="btn btn-ghost btn-sm" onClick={dismissNudge}>Not now</button>
         </div>
@@ -349,6 +353,7 @@ export default function LevelPage() {
               <h3 className={styles.sectionLabel}>
                 Hints ({hintsRevealed}/{level.hints.length})
               </h3>
+              {zoya && hintsRevealed > 0 && <div className={styles.hintHost}><ZoyaAvatar mood="thinking" size={44} /><span>{hintsRevealed === level.hints.length ? 'That’s everything I’ve got. You can do this.' : 'Try this first.'}</span></div>}
               {level.hints.slice(0, hintsRevealed).map((hint, idx) => (
                 <div key={idx} className={styles.hint}>
                   <span className={styles.hintNumber}>{idx + 1}</span>
@@ -357,7 +362,7 @@ export default function LevelPage() {
               ))}
               {hintsRevealed < level.hints.length && (
                 <button className="btn btn-ghost" onClick={revealNextHint} title="Shortcut: Ctrl/Cmd + '">
-                  💡 Reveal hint {hintsRevealed + 1}
+                  {zoya ? (hintsRevealed === 0 ? 'Ask Zoya for a hint' : 'One more hint') : `Reveal hint ${hintsRevealed + 1}`}
                 </button>
               )}
             </div>

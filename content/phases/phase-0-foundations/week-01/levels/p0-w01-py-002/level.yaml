@@ -10,7 +10,11 @@ type: code
 environment: python
 lesson: ../../lessons/01-printing.md
 task: |
-  Print the greeting **Hello, Pune!** on one line.
+  Same trick, bigger message. Say hello to a whole city by printing this on one line:
+
+  ```
+  Hello, Pune!
+  ```
 starter_files:
   - path: main.py
     content: "# Write your code here\n"
@@ -19,8 +23,16 @@ checks:
     run: python main.py
     expected: "Hello, Pune!\n"
 hints:
-  - "Use Python's `print` function to show text."
-  - "Put the greeting inside quotes: `print(\"Hello, Pune!\")`."
+  - "It's `print` again. Only the words change."
+  - "Copy the comma, the space and the exclamation mark too: `print(\"Hello, Pune!\")`."
+feedback:
+  - when:
+      stdout_contains: "hello, pune"
+    message: "Nearly! Check the capital letters and the exclamation mark."
+  - when:
+      stdout_contains: "hello pune"
+    message: "There's a comma after Hello. Python copies exactly what you type."
+cheer: "Pune says hello back."
 solution: solution/
 tags: [python, print, strings]
 mobile_compatible: true

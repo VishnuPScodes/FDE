@@ -3,7 +3,7 @@ import type { PythonRunResult } from './python-runtime';
 import type { WorkspaceFiles } from './virtual-files';
 import { checkText, toText } from './check-values';
 
-export interface CheckResult { kind: string; label: string; passed: boolean; actual: string; expected: string; feedback?: string }
+export interface CheckResult { kind: string; label: string; passed: boolean; actual: string; expected: string; feedback?: string; error?: string }
 
 export async function gradePythonLevel(level: { checks: Check[]; feedback?: FeedbackRule[] }, files: WorkspaceFiles, run: (command: string) => Promise<PythonRunResult>): Promise<CheckResult[]> {
   const results: CheckResult[] = [];
@@ -13,9 +13,11 @@ export async function gradePythonLevel(level: { checks: Check[]; feedback?: Feed
   return results;
 }
 
+const LABELS: Record<string, string> = { stdout_equals: 'What it printed', stdout_matches: 'What it printed', pytest_passes: 'The test', file_contains: 'Your code', file_exists: 'The file', stderr_contains: 'The error' };
+
 async function evaluateCheck(check: Check, files: WorkspaceFiles, run: (command: string) => Promise<PythonRunResult>, feedbackRules: FeedbackRule[] = []): Promise<CheckResult> {
   const kind = check.kind;
-  const label = typeof check.label === 'string' ? check.label : kind.replaceAll('_', ' ');
+  const label = typeof check.label === 'string' ? check.label : LABELS[kind] ?? kind.replaceAll('_', ' ');
   const expected = check.expected === undefined ? '' : toText(check.expected);
   let actual = '';
   let output = '';
@@ -56,7 +58,7 @@ async function evaluateCheck(check: Check, files: WorkspaceFiles, run: (command:
       actual = `Unsupported check: ${kind}`;
     }
   }
-  return { kind, label, passed, actual, expected, ...(passed ? {} : { feedback: matchingFeedback(feedbackRules, output, errors) }) };
+  return { kind, label, passed, actual, expected, ...(passed ? {} : { feedback: matchingFeedback(feedbackRules, output, errors), ...(errors ? { error: errors } : {}) }) };
 }
 
 function normalize(value: string, options: unknown): string {

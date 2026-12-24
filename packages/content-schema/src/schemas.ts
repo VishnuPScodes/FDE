@@ -139,6 +139,8 @@ export const LevelSchema = z.object({
   checks: z.array(CheckSchema).min(1),
   hints: z.array(z.string()).min(2, { message: 'Every level needs at least 2 hints' }),
   feedback: z.array(FeedbackRuleSchema).optional(),
+  /** What Zoya says when this level is passed. */
+  cheer: z.string().max(110).optional(),
   solution: z.string().optional(),
   unlocks: z.array(z.string()).optional(),
   tags: z.array(z.string()).optional(),

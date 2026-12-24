@@ -13,6 +13,8 @@ import { createPythonRuntime, type PythonRuntime } from '../lib/python-runtime';
 import { getProgress, saveProgress } from '../lib/progress';
 import { loadWorkspaceFiles, saveWorkspaceFiles, type WorkspaceFiles } from '../lib/virtual-files';
 import type { LevelMeta } from '../lib/content-loader';
+import { explainPython } from '../lib/zoya';
+import ZoyaSays from './ZoyaSays';
 import styles from './PythonWorkspace.module.css';
 import ResettableWorkspace from './ResettableWorkspace';
 import { useSubmitShortcut, submitButtonProps } from '../hooks/useSubmitShortcut';
@@ -116,7 +118,7 @@ function PythonWorkspaceInner({ level, hintsUsed, onPassed }: PythonWorkspacePro
 
   useEffect(() => {
     runtimeRef.current = createPythonRuntime(
-      (stream, text) => { if (stream === 'stdout') writeTerminal(text); else { terminalRef.current?.write(`\x1b[31m${text.replace(/\n/g, '\r\n')}\x1b[0m`); } },
+      (stream, text) => { if (stream === 'stdout') writeTerminal(text); else { terminalRef.current?.write(`\x1b[38;2;255;138;117m${text.replace(/\n/g, '\r\n')}\x1b[0m`); } },
       setRuntimeStatus,
     );
     return () => { runtimeRef.current?.terminate(); runtimeRef.current = null; };
@@ -207,12 +209,17 @@ function PythonWorkspaceInner({ level, hintsUsed, onPassed }: PythonWorkspacePro
     } catch (error) { setProgressMessage((error as Error).message); }
   }, [files, level.id]);
 
+  const resultsRef = useRef<HTMLDivElement>(null);
+  // Results sit below the terminal, so bring them into view.
+  useEffect(() => { if (checks) resultsRef.current?.scrollIntoView({ block: 'nearest' }); }, [checks]);
   useSubmitShortcut(submit, !running);
   if (!ready) return <div className={styles.loading}>Loading your workspace…</div>;
   const passed = checks?.length ? checks.every((check) => check.passed) : false;
+  const firstFailure = checks?.find((check) => !check.passed);
+  const explanation = firstFailure && (firstFailure.feedback ?? explainPython(firstFailure));
 
   return (
-    <section className={styles.workspace} aria-label="Python workspace">
+    <section className={`${styles.workspace} ${checks ? styles.withResults : ''}`} aria-label="Python workspace">
       <div className={styles.toolbar}>
         <div className={styles.fileTabs} role="tablist" aria-label="Workspace files">
           {Object.keys(files).map((name) => <button key={name} role="tab" aria-selected={name === activeFile} className={name === activeFile ? styles.activeTab : styles.tab} onClick={() => setActiveFile(name)}>{name}</button>)}
@@ -225,11 +232,12 @@ function PythonWorkspaceInner({ level, hintsUsed, onPassed }: PythonWorkspacePro
       <div ref={editorHost} className={styles.editor} aria-label="Code editor" />
       <div className={styles.terminalHeader}><strong>Terminal</strong><span>{runtimeStatus.includes('Downloading') ? <><progress aria-label="Downloading Python runtime" /> {runtimeStatus}</> : runtimeStatus}</span></div>
       <div ref={terminalHost} className={styles.terminal} aria-label="Program output" />
-      {checks && <div className={`${styles.results} ${passed ? styles.passed : styles.failed}`} aria-live="polite">
-        <h3>{passed ? 'All checks passed' : 'Some checks need work'}</h3>
+      {checks && <div ref={resultsRef} className={`${styles.results} ${passed ? styles.passed : styles.failed}`} aria-live="polite">
+        <h3>{passed ? 'It works' : 'Not quite yet'}</h3>
+        {explanation && <ZoyaSays mood="oops" essential>{explanation}</ZoyaSays>}
         {checks.map((check, index) => <div key={`${check.kind}-${index}`} className={styles.checkRow}>
           <strong>{check.passed ? '✓' : '×'} {check.label}</strong>
-          {!check.passed && <><pre>Expected: {check.expected}</pre><pre>Got: {check.actual || '(no output)'}</pre>{check.feedback && <p>{check.feedback}</p>}</>}
+          {!check.passed && <><pre>Expected: {check.expected}</pre><pre>Got: {check.actual || '(no output)'}</pre>{check.error && <pre>{check.error.trim().split('\n').at(-1)}</pre>}</>}
         </div>)}
         {progressMessage && <p>{progressMessage}</p>}
       </div>}

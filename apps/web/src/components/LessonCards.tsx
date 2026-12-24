@@ -1,6 +1,8 @@
 import { useMemo, useRef, useState } from 'react';
 import { toLessonCards } from '../lib/lesson-cards';
+import { useZoya } from '../hooks/useZoya';
 import LessonRenderer from './LessonRenderer';
+import ZoyaAvatar from './ZoyaAvatar';
 import styles from './LessonCards.module.css';
 
 interface Props {
@@ -29,6 +31,9 @@ export default function LessonCards({ lessonId, markdown, startClosed = false, s
   const [index, setIndex] = useState(0);
   const cardRef = useRef<HTMLDivElement>(null);
   const card = cards[index];
+  const [zoya] = useZoya();
+  // Only lessons written in her voice are signed by her.
+  const hosted = zoya && /^---[\s\S]*?\nvoice: zoya\s*\n[\s\S]*?---/.test(markdown);
   if (!card) return null;
 
   const go = (next: number) => {
@@ -84,6 +89,7 @@ export default function LessonCards({ lessonId, markdown, startClosed = false, s
             }}
           >
             <div key={index} className={styles.content}>
+              {hosted && <div className={styles.host}><ZoyaAvatar mood={index === 0 || last ? 'hello' : 'thinking'} size={48} /><span>Zoya</span></div>}
               {card.title && <h2 className={styles.title}>{card.title}</h2>}
               <LessonRenderer markdown={card.markdown} />
             </div>

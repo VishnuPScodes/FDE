@@ -47,6 +47,7 @@ export interface LevelMeta {
   checks: Check[];
   hints: string[];
   feedback?: FeedbackRule[];
+  cheer?: string;
   solution?: string;
   unlocks?: string[];
   tags?: string[];

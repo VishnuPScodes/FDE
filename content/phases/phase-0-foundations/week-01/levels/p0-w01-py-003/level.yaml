@@ -10,7 +10,9 @@ type: code
 environment: python
 lesson: ../../lessons/02-values-and-strings.md
 task: |
-  Store the name **Meera** in a variable called `customer`, then print the variable.
+  A new customer just signed up. Her name is **Meera**.
+
+  Save her name in a variable called `customer`. Then print the variable, not the name.
 starter_files:
   - path: main.py
     content: "# Create customer, then print it\n"
@@ -19,8 +21,13 @@ checks:
     run: python main.py
     expected: "Meera\n"
 hints:
-  - "An assignment uses `=` between a variable name and a value."
-  - "The value is text, so put it in quotes before calling `print(customer)`."
+  - "Use `=` to put something in a box: `label = value`."
+  - "Her name is text, so it needs quotes: `customer = \"Meera\"`. Then `print(customer)`, with no quotes this time."
+feedback:
+  - when:
+      stdout_contains: "customer"
+    message: "That printed the word customer. Take off the quotes, so Python opens the box and looks inside."
+cheer: "Meera is in the system. You'll see her again."
 solution: solution/
 unlocks: [p0-w01-py-004]
 tags: [python, variables, strings]

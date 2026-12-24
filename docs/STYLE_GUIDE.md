@@ -20,6 +20,19 @@ Be honest about difficulty: "This one trips up most people. That's normal."
 
 ---
 
+### Zoya
+
+Zoya is the course's guide: an FDE two years ahead of the learner. Lessons in her voice carry `voice: zoya` in the frontmatter and show her picture. Python Basics is the reference.
+
+- Speak as "I" to "you", as a friend at the next desk. Start with the situation, then the idea.
+- One idea per card, one picture per idea (a bouncer, a recipe, a labelled box).
+- Be correct first and funny second. At most one joke per card. Admit your own mistakes.
+- Never guilt, never "easy" or "just", no praise that could fit any level. Use `cheer:` in level.yaml for a line about this one.
+- Tasks still say exactly what to print. Do not solve the level in the lesson.
+- She is a character. Never claim she is a real person or that she is watching.
+
+---
+
 ## 2. Structure of a lesson
 
 In this exact order:

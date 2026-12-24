@@ -10,7 +10,9 @@ type: code
 environment: python
 lesson: ../../lessons/04-collections-and-functions.md
 task: |
-  Read the customer name from the `invoice` dictionary and print `Asha`.
+  Someone left an order on your desk, stored as a dictionary called `invoice`.
+
+  Print the customer's name. You should see `Asha`.
 starter_files:
   - path: main.py
     content: "invoice = {'customer': 'Asha', 'amount': 950}\n# Print the customer field\n"
@@ -19,8 +21,13 @@ checks:
     run: python main.py
     expected: "Asha\n"
 hints:
-  - "Dictionary values are read by key inside square brackets."
-  - "The key you need is the string `'customer'`."
+  - "Ask for a detail by its key, in square brackets."
+  - "The key is `'customer'`, quotes included: `invoice['customer']`."
+feedback:
+  - when:
+      stdout_contains: "{'customer'"
+    message: "That's the whole card. Ask for one detail: `invoice['customer']`."
+cheer: "Found her. Most customer data looks just like this."
 solution: solution/
 unlocks: [p0-w01-py-010]
 tags: [python, dictionaries]

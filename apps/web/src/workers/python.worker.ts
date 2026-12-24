@@ -1,3 +1,4 @@
+import { trimTraceback } from '../lib/python-traceback';
 const PYODIDE_VERSION = 'v314.0.7';
 const PYODIDE_URL = `https://cdn.jsdelivr.net/pyodide/${PYODIDE_VERSION}/full/pyodide.mjs`;
 
@@ -138,7 +139,7 @@ await _fde_run_tests()
     }
     send({ id: currentId, type: 'result', result: { stdout, stderr, exitCode } });
   } catch (error) {
-    const message = error instanceof Error ? error.message : String(error);
+    const message = trimTraceback(error instanceof Error ? error.message : String(error));
     const exitMatch = message.match(/SystemExit:\s*(\d+)/);
     const exitCode = exitMatch ? Number(exitMatch[1]) : 1;
     if (exitCode !== 0) emit('stderr', `${message}\n`);
