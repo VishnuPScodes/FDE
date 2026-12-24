@@ -139,8 +139,8 @@
 .step { flex: 1; padding: var(--space-2) 0; }
 .step::before { content: ''; display: block; height: 5px; border-radius: var(--radius-full); background: var(--bg-muted); transition: background var(--transition-slow); }
 .step:hover::before { background: var(--text-muted); }
-.stepDone::before { background: var(--color-success-500); }
-.stepCurrent::before { background: var(--color-brand-500); box-shadow: 0 0 0 2px color-mix(in srgb, var(--color-brand-500) 30%, transparent); }
+.stepDone::before { background: var(--color-brand-500); }
+.stepCurrent::before { background: var(--text-primary); box-shadow: 0 0 0 2px color-mix(in srgb, var(--text-primary) 25%, transparent); }
 
 .mobileTabs, .toPractice { display: none; }
 
@@ -167,3 +167,5 @@
 .levelNav { display: flex; gap: .35rem; }
 .levelNav button:disabled { opacity: .35; cursor: not-allowed; }
 .taskContent > * > :last-child { margin-bottom: 0; }
+
+:global([data-theme='light']) .difficulty { color: #92400e; }

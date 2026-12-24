@@ -51,7 +51,7 @@ function PythonWorkspaceInner({ level, hintsUsed, onPassed }: PythonWorkspacePro
   useEffect(() => {
     if (!ready) return;
     if (!terminalHost.current) return;
-    const terminal = new Terminal({ convertEol: true, disableStdin: true, fontFamily: '"JetBrains Mono", "Fira Code", monospace', fontSize: 13, theme: { background: '#090a12', foreground: '#d7d9e0', cursor: '#7c8cff' } });
+    const terminal = new Terminal({ convertEol: true, disableStdin: true, fontFamily: '"JetBrains Mono", "Fira Code", monospace', fontSize: 13, theme: { background: '#0a0c08', foreground: '#d7d9e0', cursor: '#c9f73a' } });
     const fit = new FitAddon();
     terminal.loadAddon(fit);
     terminal.open(terminalHost.current);

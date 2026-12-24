@@ -1,7 +1,7 @@
 import type { ChartSeries, Span } from '../lib/observability/types';
 import styles from './ObservabilityWorkspace.module.css';
 
-const COLORS = ['var(--color-brand-400)', 'var(--color-warning-400)', 'var(--color-success-400)', 'var(--color-accent-400)', 'var(--color-error-400)', 'var(--color-brand-200)', 'var(--color-warning-500)', 'var(--color-accent-600)'];
+const COLORS = ['var(--color-brand-400)', 'var(--color-warning-400)', '#38bdf8', 'var(--color-accent-400)', 'var(--color-error-400)', '#f472b6', 'var(--color-warning-500)', 'var(--color-accent-600)'];
 
 function niceMax(value: number): number {
   if (!Number.isFinite(value) || value <= 0) return 1;

@@ -13,7 +13,7 @@
   transition: all var(--transition-fast);
 }
 .themeBtn:hover { border-color: var(--border-emphasis); }
-.themeBtnActive { border-color: var(--color-brand-500); color: var(--text-primary); background: rgba(85,104,248,0.08); }
+.themeBtnActive { border-color: var(--color-brand-500); color: var(--text-primary); background: color-mix(in srgb, var(--color-brand-500) 8%, transparent); }
 .themeIcon { font-size: var(--text-lg); }
 
 /* Data */
@@ -29,3 +29,5 @@
 /* Legal */
 .legalLinks { display: flex; gap: var(--space-6); }
 .legalLink { font-size: var(--text-sm); color: var(--text-brand); text-decoration: underline; }
+
+:global([data-theme='light']) .deleteBtn { color: #b91c1c; }

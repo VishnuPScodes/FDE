@@ -101,7 +101,7 @@ export default function SqlWorkspace({ level, hintsUsed, onPassed }: SqlWorkspac
       disableStdin: true,
       fontFamily: '"JetBrains Mono", "Fira Code", monospace',
       fontSize: 12,
-      theme: { background: '#090a12', foreground: '#d7d9e0', cursor: '#7c8cff' },
+      theme: { background: '#0a0c08', foreground: '#d7d9e0', cursor: '#c9f73a' },
     });
     const fit = new FitAddon();
     terminal.loadAddon(fit);

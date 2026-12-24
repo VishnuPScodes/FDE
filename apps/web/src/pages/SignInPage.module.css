@@ -16,7 +16,7 @@
   left: 30%;
   width: 500px;
   height: 500px;
-  background: radial-gradient(circle, rgba(85, 104, 248, 0.08) 0%, transparent 70%);
+  background: radial-gradient(circle, color-mix(in srgb, var(--color-brand-500) 8%, transparent) 0%, transparent 70%);
   border-radius: 50%;
   filter: blur(60px);
   pointer-events: none;
@@ -42,7 +42,7 @@
   display: inline-block;
   font-weight: 800;
   font-size: var(--text-3xl);
-  background: linear-gradient(135deg, var(--color-brand-400), var(--color-accent-400));
+  background: var(--text-brand);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
   background-clip: text;
@@ -192,13 +192,13 @@
   font-size: var(--text-base);
   font-weight: 600;
   cursor: pointer;
-  background: var(--color-brand-500);
-  color: #fff;
+  background: var(--btn-bg);
+  color: var(--btn-fg);
   transition: all var(--transition-base);
 }
 
 .primaryBtn:hover:not(:disabled) {
-  background: var(--color-brand-600, var(--color-brand-500));
+  background: var(--btn-bg-hover);
   transform: translateY(-1px);
 }
 

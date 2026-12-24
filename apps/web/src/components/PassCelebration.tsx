@@ -16,7 +16,7 @@ interface Props {
 const CONFETTI = Array.from({ length: 28 }, (_, index) => ({
   left: `${(index * 37) % 100}%`,
   animationDelay: `${(index % 7) * 70}ms`,
-  background: ['#5568f8', '#a855f7', '#22c55e', '#f59e0b', '#ec4899'][index % 5],
+  background: ['#c9f73a', '#f4f5ee', '#22c55e', '#f59e0b', '#ec4899'][index % 5],
 }));
 
 /** Shown the first time a level is passed: what it earned, and the next step. */

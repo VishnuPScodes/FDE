@@ -6,18 +6,16 @@
    1. CSS Custom Properties (Design Tokens)
    -------------------------------------------------------------------------- */
 :root {
-  /* Brand Colors */
-  --color-brand-50: #f0f4ff;
-  --color-brand-100: #dde7ff;
-  --color-brand-200: #c2d3ff;
-  --color-brand-300: #9cb5fd;
-  --color-brand-400: #748efb;
-  --color-brand-500: #5568f8;  /* Primary */
-  --color-brand-600: #4048f0;
-  --color-brand-700: #3537dc;
-  --color-brand-800: #2d2eb2;
-  --color-brand-900: #2a2d8d;
-  --color-brand-950: #191b56;
+  /* Brand: lime. Text on it is always --on-brand. */
+  --color-brand-300: #dcfb7c;
+  --color-brand-400: #d3f95c;
+  --color-brand-500: #c9f73a;  /* Primary */
+  --color-brand-600: #b5e322;
+  --color-brand-700: #55770a;
+  --on-brand: #11140a;
+  --btn-bg: var(--color-brand-500);
+  --btn-bg-hover: var(--color-brand-300);
+  --btn-fg: var(--on-brand);
 
   /* Accent — Electric violet */
   --color-accent-400: #c084fc;
@@ -39,30 +37,30 @@
   --color-error-600: #dc2626;
 
   /* Dark Theme (default) */
-  --bg-base: #0a0a1a;
-  --bg-surface: #0f0f2a;
-  --bg-elevated: #161630;
-  --bg-overlay: #1e1e40;
-  --bg-muted: #252550;
+  --bg-base: #0a0c08;
+  --bg-surface: #12150e;
+  --bg-elevated: #1a1e15;
+  --bg-overlay: #242a1d;
+  --bg-muted: #343b2c;
 
   --border-subtle: rgba(255, 255, 255, 0.06);
   --border-default: rgba(255, 255, 255, 0.1);
   --border-emphasis: rgba(255, 255, 255, 0.2);
-  --border-brand: rgba(85, 104, 248, 0.5);
+  --border-brand: color-mix(in srgb, var(--color-brand-500) 50%, transparent);
 
-  --text-primary: #f0f0ff;
-  --text-secondary: #a0a0c8;
-  --text-muted: #8a8abb;
+  --text-primary: #f4f5ee;
+  --text-secondary: #b7bcab;
+  --text-muted: #929886;
   --text-success: #4ade80;
-  --text-code: #c084fc;
-  --text-brand: #748efb;
-  --text-inverse: #0a0a1a;
+  --text-code: #dcf0a0;
+  --text-brand: #c9f73a;
+  --text-inverse: #11140a;
 
   --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.4);
   --shadow-md: 0 4px 16px rgba(0, 0, 0, 0.5);
   --shadow-lg: 0 8px 32px rgba(0, 0, 0, 0.6);
-  --shadow-brand: 0 0 24px rgba(85, 104, 248, 0.3);
-  --shadow-glow: 0 0 40px rgba(85, 104, 248, 0.15);
+  --shadow-brand: 0 0 24px color-mix(in srgb, var(--color-brand-500) 18%, transparent);
+  --shadow-glow: 0 0 40px color-mix(in srgb, var(--color-brand-500) 15%, transparent);
 
   /* Spacing */
   --space-1: 0.25rem;
@@ -127,78 +125,88 @@
   --content-max-width: 1400px;
 
   /* Workspace chrome (terminal / toolbar / results) */
-  --terminal-bg: #090a12;
-  --terminal-bg-alt: #0b0d15;
-  --terminal-fg: #d7d9e0;
-  --terminal-muted: #969bad;
-  --terminal-accent: #8ba1ff;
+  --terminal-bg: #0a0c08;
+  --terminal-bg-alt: #0d100a;
+  --terminal-fg: #dfe2d6;
+  --terminal-muted: #9ba18f;
+  --terminal-accent: #c9f73a;
   --terminal-ok: #68d391;
   --terminal-err: #feb2b2;
-  --toolbar-bg: #11131d;
-  --toolbar-fg: #bfc5d7;
-  --toolbar-border: #292c3b;
+  --toolbar-bg: #14170f;
+  --toolbar-fg: #c3c8b7;
+  --toolbar-border: #2c3225;
   --terminal-strong: #ffffff;
-  --terminal-active-bg: #292c3b;
-  --terminal-chip-fg: #b6c5ff;
-  --terminal-chip-bg: #242b46;
+  --terminal-active-bg: #2c3225;
+  --terminal-chip-fg: #dcf0a0;
+  --terminal-chip-bg: #28301a;
   --terminal-warn: #fbbf24;
   --terminal-ok-strong: #4ade80;
   --terminal-warn-note: #ffd58a;
   --terminal-warn-note-bg: #352a17;
-  --terminal-panel: #171927;
-  --terminal-panel-border: #373b50;
-  --terminal-btn-bg: #1b1f30;
-  --terminal-btn-hover: #262b42;
-  --terminal-code: #c3cbff;
+  --terminal-panel: #181c13;
+  --terminal-panel-border: #394030;
+  --terminal-btn-bg: #1c2116;
+  --terminal-btn-hover: #283020;
+  --terminal-code: #dcf0a0;
 }
 
 /* Light theme */
 [data-theme='light'] {
-  --bg-base: #f8f8fc;
+  /* Lime vanishes on white, so lines and links go deep green and buttons go black. */
+  --color-brand-300: #3d5605;
+  --color-brand-400: #4a6807;
+  --color-brand-500: #587b0a;
+  --color-brand-600: #4a6807;
+  --on-brand: #ffffff;
+  --btn-bg: #11140a;
+  --btn-bg-hover: #2b3120;
+  --btn-fg: #c9f73a;
+
+  --bg-base: #f7f8f3;
   --bg-surface: #ffffff;
-  --bg-elevated: #f0f0f8;
-  --bg-overlay: #e8e8f4;
-  --bg-muted: #e0e0ec;
+  --bg-elevated: #f0f2ea;
+  --bg-overlay: #e5e9da;
+  --bg-muted: #d3d8c6;
 
   --border-subtle: rgba(0, 0, 0, 0.05);
   --border-default: rgba(0, 0, 0, 0.1);
   --border-emphasis: rgba(0, 0, 0, 0.2);
 
-  --text-primary: #0a0a1a;
-  --text-secondary: #4a4a6a;
-  --text-muted: #63638a;
-  --text-brand: #4048f0;
-  --text-success: #15803d;
-  --text-code: #7e22ce;
-  --text-inverse: #f0f0ff;
+  --text-primary: #11140a;
+  --text-secondary: #454b3a;
+  --text-muted: #606654;
+  --text-brand: #4a6807;
+  --text-success: #166534;
+  --text-code: #46620a;
+  --text-inverse: #f7f8f3;
 
   --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.08);
   --shadow-md: 0 4px 16px rgba(0, 0, 0, 0.1);
   --shadow-lg: 0 8px 32px rgba(0, 0, 0, 0.15);
 
-  --terminal-bg: #f4f5fa;
+  --terminal-bg: #f5f6f0;
   --terminal-bg-alt: #ffffff;
-  --terminal-fg: #1f2335;
-  --terminal-muted: #5c6178;
-  --terminal-accent: #3b54d9;
+  --terminal-fg: #20241a;
+  --terminal-muted: #5c6251;
+  --terminal-accent: #4a6807;
   --terminal-ok: #187a42;
   --terminal-err: #b42318;
-  --toolbar-bg: #e8eaf3;
-  --toolbar-fg: #3a3f55;
-  --toolbar-border: #cfd3e3;
-  --terminal-strong: #0a0a1a;
-  --terminal-active-bg: #d5d9ea;
-  --terminal-chip-fg: #2f45b8;
-  --terminal-chip-bg: #dde2f7;
+  --toolbar-bg: #e9ecdf;
+  --toolbar-fg: #3b4131;
+  --toolbar-border: #d0d5c2;
+  --terminal-strong: #11140a;
+  --terminal-active-bg: #d6dcc6;
+  --terminal-chip-fg: #3f5a06;
+  --terminal-chip-bg: #e2edc0;
   --terminal-warn: #9a5b00;
   --terminal-ok-strong: #187a42;
   --terminal-warn-note: #7a4a00;
   --terminal-warn-note-bg: #fdf0d5;
-  --terminal-panel: #eef0f8;
-  --terminal-panel-border: #cfd3e3;
+  --terminal-panel: #eff1e8;
+  --terminal-panel-border: #d0d5c2;
   --terminal-btn-bg: #ffffff;
-  --terminal-btn-hover: #eef0f8;
-  --terminal-code: #3b54d9;
+  --terminal-btn-hover: #eff1e8;
+  --terminal-code: #46620a;
 }
 
 /* --------------------------------------------------------------------------
@@ -339,14 +347,14 @@ pre code {
 }
 
 .btn-primary {
-  background: linear-gradient(135deg, var(--color-brand-500), var(--color-accent-600));
-  color: #fff;
-  box-shadow: 0 0 0 0 rgba(85, 104, 248, 0);
+  background: var(--btn-bg);
+  color: var(--btn-fg);
+  box-shadow: 0 0 0 0 color-mix(in srgb, var(--color-brand-500) 0%, transparent);
 }
 
 .btn-primary:hover {
-  background: linear-gradient(135deg, var(--color-brand-400), var(--color-accent-500));
-  box-shadow: var(--shadow-brand);
+  background: var(--btn-bg-hover);
+  color: var(--btn-fg);
   transform: translateY(-1px);
 }
 
@@ -433,9 +441,9 @@ pre code {
 }
 
 .badge-brand {
-  background: rgba(85, 104, 248, 0.15);
+  background: color-mix(in srgb, var(--color-brand-500) 15%, transparent);
   color: var(--color-brand-300);
-  border: 1px solid rgba(85, 104, 248, 0.3);
+  border: 1px solid color-mix(in srgb, var(--color-brand-500) 30%, transparent);
 }
 
 .badge-success {
@@ -456,8 +464,7 @@ pre code {
   border: 1px solid rgba(239, 68, 68, 0.3);
 }
 
-[data-theme='light'] .badge-brand { color: var(--color-brand-700); }
-[data-theme='light'] .badge-success { color: #15803d; }
+[data-theme='light'] .badge-success { color: #14532d; }
 [data-theme='light'] .badge-warning { color: #92400e; }
 [data-theme='light'] .badge-error { color: #b91c1c; }
 
@@ -477,7 +484,7 @@ pre code {
 
 .input:focus {
   border-color: var(--color-brand-500);
-  box-shadow: 0 0 0 3px rgba(85, 104, 248, 0.15);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-brand-500) 15%, transparent);
 }
 
 .input::placeholder {
@@ -533,8 +540,8 @@ pre code {
 }
 
 @keyframes pulse-glow {
-  0%, 100% { box-shadow: 0 0 0 0 rgba(85, 104, 248, 0.4); }
-  50% { box-shadow: 0 0 0 8px rgba(85, 104, 248, 0); }
+  0%, 100% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--color-brand-500) 40%, transparent); }
+  50% { box-shadow: 0 0 0 8px color-mix(in srgb, var(--color-brand-500) 0%, transparent); }
 }
 
 @keyframes shimmer {
@@ -680,7 +687,7 @@ pre code {
    11. Selection & misc polish
    -------------------------------------------------------------------------- */
 ::selection {
-  background: rgba(85, 104, 248, 0.3);
+  background: color-mix(in srgb, var(--color-brand-500) 30%, transparent);
   color: var(--text-primary);
 }
 

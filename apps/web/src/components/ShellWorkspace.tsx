@@ -126,9 +126,9 @@ function ShellWorkspaceInner({ level, hintsUsed, onPassed }: ShellWorkspaceProps
       fontSize: 13,
       cursorBlink: true,
       theme: {
-        background: cssVar('--terminal-bg', '#090a12'),
+        background: cssVar('--terminal-bg', '#0a0c08'),
         foreground: cssVar('--terminal-fg', '#d7d9e0'),
-        cursor: cssVar('--terminal-accent', '#7c8cff'),
+        cursor: cssVar('--terminal-accent', '#c9f73a'),
       },
     });
     const fit = new FitAddon();

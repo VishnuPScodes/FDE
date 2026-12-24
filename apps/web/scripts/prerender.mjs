@@ -32,7 +32,7 @@ const phases = yaml.load(fs.readFileSync(path.join(content, 'curriculum.yaml'), 
 const escape = (text) => text.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 const template = fs.readFileSync(path.join(dist, 'app.html'), 'utf8').replace(/\s*<meta name="robots"[^>]*>/, '');
 const guideCss = fs.readFileSync(path.join(web, 'src/prerender/guide.css'), 'utf8');
-const themeScript = `<script>try{var t=localStorage.getItem('fde-theme')||(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark');document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>`;
+const themeScript = `<script>try{var t=localStorage.getItem('fde-theme')||'dark';document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>`;
 
 const pages = publicPages(phases, SITE);
 for (const page of pages) {

@@ -81,8 +81,8 @@ export default defineConfig(({ isSsrBuild }) => ({
         name: 'FDE Learning Platform',
         short_name: 'FDE',
         description: 'Become a Forward Deployed Engineer — free, self-paced, hands-on',
-        theme_color: '#0f0f23',
-        background_color: '#0f0f23',
+        theme_color: '#0a0c08',
+        background_color: '#0a0c08',
         display: 'standalone',
         icons: [
           { src: '/icon-192.png', sizes: '192x192', type: 'image/png' },

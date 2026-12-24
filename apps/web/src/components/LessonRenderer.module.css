@@ -129,7 +129,7 @@
 }
 
 .callout_note {
-  background: rgba(85, 104, 248, 0.06);
+  background: color-mix(in srgb, var(--color-brand-500) 6%, transparent);
   border-color: var(--color-brand-500);
 }
 .callout_note strong { color: var(--text-brand); }

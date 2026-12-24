@@ -25,7 +25,7 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
     let stored: string | null = null;
     try { stored = localStorage.getItem(STORAGE_KEY); } catch { /* storage blocked */ }
     if (stored === 'light' || stored === 'dark') return stored;
-    return window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+    return 'dark'; // the default look; light is a choice in Settings
   });
 
   useEffect(() => {

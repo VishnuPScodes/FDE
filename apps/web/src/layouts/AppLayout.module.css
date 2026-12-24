@@ -52,7 +52,7 @@
 .logoMark {
   font-weight: 800;
   font-size: var(--text-xl);
-  background: linear-gradient(135deg, var(--color-brand-400), var(--color-accent-400));
+  background: var(--text-brand);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
   background-clip: text;
@@ -131,8 +131,8 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  background: linear-gradient(135deg, var(--color-brand-500), var(--color-accent-500));
-  color: #fff;
+  background: var(--color-brand-500);
+  color: var(--on-brand);
   font-weight: 700;
   font-size: var(--text-sm);
 }
@@ -176,13 +176,13 @@
 }
 
 .sidebarLinkActive {
-  background: rgba(85, 104, 248, 0.1);
+  background: color-mix(in srgb, var(--color-brand-500) 10%, transparent);
   color: var(--text-brand);
   font-weight: 600;
 }
 
 .sidebarLinkActive:hover {
-  background: rgba(85, 104, 248, 0.15);
+  background: color-mix(in srgb, var(--color-brand-500) 15%, transparent);
   color: var(--text-brand);
 }
 
