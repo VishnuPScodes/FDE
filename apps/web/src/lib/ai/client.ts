@@ -224,12 +224,11 @@ export function createAiClient(rawSettings: AiSettings, options: ClientOptions =
     for (let attempt = 0; ; attempt += 1) {
       let response: Response;
       const controller = new AbortController();
-      let timedOut = false;
-      const timer = setTimeout(() => { timedOut = true; controller.abort(); }, timeoutMs);
+      const timer = setTimeout(() => controller.abort(), timeoutMs);
       try {
         response = await fetchImpl(http.url, { method: 'POST', headers: http.headers, body: JSON.stringify(http.body), signal: controller.signal });
       } catch {
-        if (timedOut) {
+        if (controller.signal.aborted) {
           throw new AiError('timeout', `${host} did not answer within ${Math.round(timeoutMs / 1000)} seconds. The model may be overloaded; try again or pick a different model in Settings.`);
         }
         throw networkError(host, kind);

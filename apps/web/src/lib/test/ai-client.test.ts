@@ -78,7 +78,7 @@ describe('OpenAI-compatible client', () => {
 
   it('explains a 503 when the retry is also busy', async () => {
     const busy = () => jsonResponse([{ error: { code: 503, message: 'This model is currently experiencing high demand.' } }], 503);
-    const fetchImpl = vi.fn().mockImplementation(async () => busy());
+    const fetchImpl = vi.fn().mockImplementation(() => Promise.resolve(busy()));
     const error = await failure(createAiClient(groq, { fetchImpl, sleep: async () => {} }).complete({ messages: [{ role: 'user', content: 'Hi' }] }));
     expect(error.kind).toBe('unavailable');
     expect(error.status).toBe(503);
