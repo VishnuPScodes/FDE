@@ -1,35 +1,16 @@
-import { useEffect, useMemo, useState } from 'react';
-import { NavLink } from 'react-router-dom';
+import { useState } from 'react';
+import { Link } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
-import { loadAllLevels, loadCurriculum } from '../lib/content-loader';
-import type { Curriculum, LevelMeta } from '../lib/content-loader';
-import { getLocalProgress, getProgress } from '../lib/progress';
-import type { ProgressRow } from '../lib/progress';
-import { isLevelUnlocked } from '../lib/unlocks';
+import { useCourse } from '../hooks/useCourse';
+import { useDailyGoal } from '../hooks/useDailyGoal';
+import { useProgress } from '../hooks/useProgress';
+import { DAILY_GOALS, activityWeeks, badgesFor, dayStreak, isCoreLevel, levelXp, longestStreak, orderedCoreLevels, passedToday, rankFor, readLastLevelId, resumeLevel, totalXp } from '../lib/engagement';
+import type { ActivityDay } from '../lib/engagement';
+import { formatModuleName } from '../lib/format';
+import { phaseStyle } from '../lib/phases';
 import styles from './DashboardPage.module.css';
 
-const PHASE_STYLE: Record<number, { icon: string; color: string }> = {
-  0: { icon: '⚡', color: '#5568f8' },
-  1: { icon: '🔌', color: '#a855f7' },
-  2: { icon: '☁️', color: '#06b6d4' },
-  3: { icon: '🤖', color: '#22c55e' },
-  4: { icon: '🤝', color: '#f59e0b' },
-  5: { icon: '🚀', color: '#ef4444' },
-  6: { icon: '🎯', color: '#ec4899' },
-};
-
-/** Consecutive days (ending today or yesterday) with at least one pass. */
-export function dayStreak(rows: ProgressRow[], now = new Date()): number {
-  const days = new Set(rows.filter((row) => row.passed_at).map((row) => new Date(row.passed_at!).toDateString()));
-  const cursor = new Date(now);
-  if (!days.has(cursor.toDateString())) cursor.setDate(cursor.getDate() - 1);
-  let streak = 0;
-  while (days.has(cursor.toDateString())) {
-    streak += 1;
-    cursor.setDate(cursor.getDate() - 1);
-  }
-  return streak;
-}
+const ACTIVITY_WEEKS = 16;
 
 function formatDuration(seconds: number): string {
   if (seconds < 3600) return `${Math.round(seconds / 60)}m`;
@@ -37,58 +18,124 @@ function formatDuration(seconds: number): string {
 }
 
 export default function DashboardPage() {
-  const { profile, session } = useAuth();
-  const [curriculum, setCurriculum] = useState<Curriculum | null>(null);
-  const [levels, setLevels] = useState<LevelMeta[]>([]);
-  const [rows, setRows] = useState<ProgressRow[]>(() => getLocalProgress());
-
-  useEffect(() => {
-    void loadCurriculum().then(setCurriculum).catch(() => setCurriculum(null));
-    void loadAllLevels().then(setLevels).catch(() => setLevels([]));
-  }, []);
-
-  useEffect(() => {
-    if (!session?.access_token) return;
-    void getProgress(session.access_token).then(setRows).catch(() => undefined);
-  }, [session?.access_token]);
+  const { profile } = useAuth();
+  const { curriculum, levels, loading } = useCourse();
+  const { rows, passed } = useProgress();
+  const [goal, setGoal] = useDailyGoal();
+  const [goalError, setGoalError] = useState('');
+  const chooseGoal = (value: number) => {
+    setGoalError('');
+    setGoal(value).catch((err: unknown) => setGoalError(err instanceof Error ? err.message : String(err)));
+  };
 
   const firstName = (profile?.full_name as string | null | undefined)?.split(' ')[0] ?? 'Learner';
-  const passed = useMemo(() => new Set(rows.filter((row) => row.status === 'passed').map((row) => row.level_id)), [rows]);
-  const coreLevels = levels.filter((level) => level.order < 90);
-  const moduleOrder = curriculum?.phases.flatMap((phase) => phase.weeks.flatMap((week) => week.modules)) ?? [];
-  const ordered = [...coreLevels].sort((a, b) => (moduleOrder.indexOf(a.module) - moduleOrder.indexOf(b.module)) || (a.order - b.order));
-  const lastLevelId = (() => { try { return localStorage.getItem('fde-last-level'); } catch { return null; } })();
-  const lastLevel = lastLevelId ? levels.find((level) => level.id === lastLevelId && !passed.has(level.id)) : undefined;
-  const nextLevel = lastLevel ?? ordered.find((level) => !passed.has(level.id) && isLevelUnlocked(level, levels, passed, profile?.unlock_all_levels));
-  const timeSpent = rows.reduce((sum, row) => sum + (row.time_spent_sec || 0), 0);
-  const completed = coreLevels.filter((level) => passed.has(level.id)).length;
+  const ordered = orderedCoreLevels(levels, curriculum);
+  const completed = ordered.filter((level) => passed.has(level.id)).length;
+  const next = resumeLevel(ordered, levels, passed, readLastLevelId());
+  const topic = next ? levels.filter((level) => level.module === next.module && isCoreLevel(level)) : [];
+  const topicDone = topic.filter((level) => passed.has(level.id)).length;
+  const xp = totalXp(levels, passed);
+  const rank = rankFor(xp);
+  const streak = dayStreak(rows);
+  const today = passedToday(rows);
+  const goalDone = today >= goal;
+  const left = goal - today;
+  const badges = badgesFor(rows, levels, curriculum);
+  const nextPhase = next && curriculum?.phases.find((phase) => phase.weeks.some((week) => week.modules.includes(next.module)));
 
   return (
     <div className={styles.page}>
-      <div className={styles.header}>
-        <h1 className={styles.greeting}>
-          Welcome back, <span className={styles.name}>{firstName}</span>
-        </h1>
-        <p className={styles.subtitle}>
-          {completed === 0 ? 'Start with Phase 0 — your first level takes about two minutes.' : 'Pick up where you left off, or start a new phase.'}
-        </p>
-        {nextLevel && (
-          <NavLink className="btn btn-primary" to={`/level/${nextLevel.id}`}>
-            {lastLevel ? 'Resume' : completed === 0 ? 'Start' : 'Next'}: {nextLevel.title} →
-          </NavLink>
+      <h1 className={styles.greeting}>{passed.size === 0 ? 'Welcome' : 'Welcome back'}, {firstName}</h1>
+
+      <div className={styles.top}>
+        {/* ── Continue ── */}
+        {loading ? <div className={`skeleton ${styles.heroSkeleton}`} role="status" aria-label="Loading your next level" /> : next ? (
+          <section className={styles.hero} aria-label="Continue learning">
+            <p className={styles.heroTopic}>{nextPhase ? `Phase ${nextPhase.id} · ` : ''}{formatModuleName(next.module)}</p>
+            <h2 className={styles.heroTitle}>{next.title}</h2>
+            <p className={styles.heroMeta}>{next.estimated_minutes} min · +{levelXp(next)} XP · {topicDone} of {topic.length} done in this topic</p>
+            <div className={styles.heroActions}>
+              <Link className={styles.heroButton} to={`/level/${next.id}`}>{completed === 0 ? 'Start your first level' : 'Continue'} →</Link>
+              <Link className={styles.heroLink} to={`/learn/module/${next.module}`}>See topic</Link>
+            </div>
+          </section>
+        ) : (
+          <section className={styles.hero}>
+            <h2 className={styles.heroTitle}>You finished every level 🎉</h2>
+            <p className={styles.heroMeta}>Replay any topic to stay sharp.</p>
+            <div className={styles.heroActions}><Link className={styles.heroButton} to="/learn">Browse topics →</Link></div>
+          </section>
         )}
+
+        {/* ── Today ── */}
+        <section className={styles.card} aria-label="Today's goal">
+          <div className={styles.goal}>
+            <div className={styles.ring} style={{ '--ring': `${Math.min(today / goal, 1) * 360}deg` } as React.CSSProperties}>
+              <span>{today}/{goal}</span>
+            </div>
+            <div>
+              <h2 className={styles.cardTitle}>{goalDone ? 'Goal reached' : "Today's goal"}</h2>
+              <p className={styles.cardText}>
+                {goalDone ? 'Nice work. Anything more today is a bonus.' : `${left} more ${left === 1 ? 'level' : 'levels'} to go.`}
+              </p>
+            </div>
+          </div>
+          <fieldset className={styles.goalPicker}>
+            <legend>Levels per day</legend>
+            {DAILY_GOALS.map((value) => (
+              <button key={value} type="button" aria-pressed={goal === value} onClick={() => chooseGoal(value)}>{value}</button>
+            ))}
+          </fieldset>
+          {goalError && <p className={styles.cardText} role="alert">{goalError}</p>}
+        </section>
       </div>
 
+      {/* ── Stats ── */}
+      <div className={styles.statsRow}>
+        <div className={`${styles.card} ${styles.rankCard}`}>
+          <span className={styles.statLabel}>Rank {rank.number}</span>
+          <span className={styles.statValue}>{rank.name}</span>
+          <div className={styles.progressBar} role="progressbar" aria-valuenow={rank.percent} aria-valuemin={0} aria-valuemax={100} aria-label="Progress to next rank">
+            <div className={styles.progressFill} style={{ width: `${rank.percent}%` }} />
+          </div>
+          <span className={styles.statNote}>{xp.toLocaleString()} XP{rank.next ? ` · ${rank.toNext.toLocaleString()} to ${rank.next}` : ''}</span>
+        </div>
+        <Stat label="Streak" value={`${streak} ${streak === 1 ? 'day' : 'days'}`} note={streak > 0 && today === 0 ? 'Pass a level today to extend it' : `Best: ${Math.max(streak, longestStreak(rows))}`} />
+        <Stat label="Levels passed" value={String(completed)} note={`of ${ordered.length}`} />
+        <Stat label="Time learning" value={formatDuration(rows.reduce((sum, row) => sum + (row.time_spent_sec || 0), 0))} note="all time" />
+      </div>
+
+      <div className={styles.split}>
+        <section className={styles.card}>
+          <h2 className={styles.cardTitle}>Activity</h2>
+          <Activity weeks={activityWeeks(rows, ACTIVITY_WEEKS)} goal={goal} />
+        </section>
+        <section className={styles.card}>
+          <h2 className={styles.cardTitle}>Badges <span className={styles.count}>{badges.filter((badge) => badge.earned).length}/{badges.length}</span></h2>
+          <ul className={styles.badges}>
+            {badges.map((badge) => (
+              <li key={badge.id} className={badge.earned ? styles.badge : styles.badgeLocked} title={badge.description}>
+                <span className={styles.badgeIcon} aria-hidden="true">{badge.icon}</span>
+                <span className={styles.badgeName}>{badge.name}</span>
+                <span className={styles.badgeNote}>{badge.earned ? 'Earned' : `${badge.value}/${badge.target}`}</span>
+                <span className="sr-only">{badge.description}</span>
+              </li>
+            ))}
+          </ul>
+        </section>
+      </div>
+
+      <h2 className={styles.sectionTitle}>Your path</h2>
       <div className={styles.phasesGrid}>
         {(curriculum?.phases ?? []).map((phase) => {
           const weeks = phase.weeks.map((week) => week.week);
           const modules = new Set(phase.weeks.flatMap((week) => week.modules));
-          const phaseLevels = coreLevels.filter((level) => modules.has(level.module));
+          const phaseLevels = ordered.filter((level) => modules.has(level.module));
           const done = phaseLevels.filter((level) => passed.has(level.id)).length;
           const progress = phaseLevels.length ? Math.round((done / phaseLevels.length) * 100) : 0;
-          const style = PHASE_STYLE[phase.id] ?? { icon: '📘', color: '#5568f8' };
+          const style = phaseStyle(phase.id);
           return (
-            <NavLink key={phase.id} to="/learn" className={styles.phaseCard} style={{ '--phase-color': style.color } as React.CSSProperties}>
+            <Link key={phase.id} to={`/learn?phase=${phase.id}`} className={styles.phaseCard} style={{ '--phase-color': style.color } as React.CSSProperties}>
               <div className={styles.phaseCardTop}>
                 <span className={styles.phaseEmoji} aria-hidden="true">{style.icon}</span>
                 <div>
@@ -100,32 +147,44 @@ export default function DashboardPage() {
                 <div className={styles.progressFill} style={{ width: `${progress}%` }} />
               </div>
               <div className={styles.phaseCardBottom}>
-                <span className={styles.progressText}>{done}/{phaseLevels.length} levels · {progress}%</span>
-                <span className={styles.weekRange}>Weeks {Math.min(...weeks)}–{Math.max(...weeks)}</span>
+                <span>{done}/{phaseLevels.length} levels</span>
+                <span>Weeks {Math.min(...weeks)}–{Math.max(...weeks)}</span>
               </div>
-            </NavLink>
+            </Link>
           );
         })}
       </div>
-
-      <div className={styles.statsRow}>
-        <div className={styles.statCard}>
-          <span className={styles.statValue}>{completed}</span>
-          <span className={styles.statLabel}>Levels completed</span>
-        </div>
-        <div className={styles.statCard}>
-          <span className={styles.statValue}>{formatDuration(timeSpent)}</span>
-          <span className={styles.statLabel}>Time spent</span>
-        </div>
-        <div className={styles.statCard}>
-          <span className={styles.statValue}>{dayStreak(rows)}</span>
-          <span className={styles.statLabel}>Day streak</span>
-        </div>
-        <div className={styles.statCard}>
-          <span className={styles.statValue}>{coreLevels.length ? Math.round((completed / coreLevels.length) * 100) : 0}%</span>
-          <span className={styles.statLabel}>Course complete</span>
-        </div>
-      </div>
     </div>
+  );
+}
+
+function Stat({ label, value, note }: { label: string; value: string; note: string }) {
+  return (
+    <div className={styles.card}>
+      <span className={styles.statLabel}>{label}</span>
+      <span className={styles.statValue}>{value}</span>
+      <span className={styles.statNote}>{note}</span>
+    </div>
+  );
+}
+
+function Activity({ weeks, goal }: { weeks: ActivityDay[][]; goal: number }) {
+  const days = weeks.flat();
+  const active = days.filter((day) => day.count > 0).length;
+  const total = days.reduce((sum, day) => sum + day.count, 0);
+  const summary = total === 0 ? 'Your active days will show up here.' : `${total} ${total === 1 ? 'level' : 'levels'} over ${active} active ${active === 1 ? 'day' : 'days'} in the last ${weeks.length} weeks.`;
+  return (
+    <>
+      <div className={styles.activity} aria-hidden="true">
+        {days.map((day) => (
+          <span
+            key={day.date.toDateString()}
+            className={day.future ? styles.dayFuture : day.count === 0 ? styles.day : day.count >= goal ? styles.dayFull : styles.dayPart}
+            title={day.future ? undefined : `${day.date.toLocaleDateString(undefined, { day: 'numeric', month: 'short' })}: ${day.count} passed`}
+          />
+        ))}
+      </div>
+      <p className={styles.cardText}>{summary}</p>
+    </>
   );
 }

@@ -20,6 +20,8 @@ interface UserProfile {
   role: string;
   /** Admin-set override: every level is open for this user. */
   unlock_all_levels?: boolean;
+  /** Levels per day; null until chosen, undefined when the database has no such column yet. */
+  daily_goal?: number | null;
 }
 
 interface AuthContextValue {
@@ -43,6 +45,8 @@ interface AuthContextValue {
   refreshProfile: () => Promise<void>;
   needsConsent: boolean;
   acceptConsent: (version: string) => Promise<void>;
+  /** Saves the daily goal to the learner's profile; rejects (and undoes it) if that fails. */
+  saveDailyGoal: (goal: number) => Promise<void>;
 }
 
 export type SignUpResult = 'confirm_email' | 'signed_in';
@@ -315,6 +319,17 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     await fetchProfile();
   };
 
+  const saveDailyGoal = async (goal: number) => {
+    if (MOCK_AUTH_ENABLED || !user) return;
+    const previousGoal = profile?.daily_goal;
+    setProfile((current) => current ? { ...current, daily_goal: goal } : current);
+    const { error } = await supabase.from('profiles').update({ daily_goal: goal }).eq('id', user.id);
+    if (error) {
+      setProfile((current) => current?.daily_goal === goal ? { ...current, daily_goal: previousGoal } : current);
+      throw new Error('Could not save your daily goal. Please try again.');
+    }
+  };
+
   return (
     <AuthContext.Provider
       value={{
@@ -335,6 +350,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         refreshProfile: fetchProfile,
         needsConsent,
         acceptConsent,
+        saveDailyGoal,
       }}
     >
       {children}

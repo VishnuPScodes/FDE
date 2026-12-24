@@ -1,68 +1,49 @@
-import { useEffect, useState } from 'react';
-import { NavLink, useParams } from 'react-router-dom';
-import { loadAllLevels, loadCurriculum } from '../lib/content-loader';
-import type { Curriculum, CurriculumPhase, LevelMeta } from '../lib/content-loader';
-import { useAuth } from '../contexts/AuthContext';
-import { getLocalProgress, getProgress } from '../lib/progress';
-import { isLevelUnlocked } from '../lib/unlocks';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { Link, NavigationType, useNavigationType, useSearchParams } from 'react-router-dom';
+import type { CurriculumPhase, LevelMeta } from '../lib/content-loader';
+import { useCourse } from '../hooks/useCourse';
+import { useProgress } from '../hooks/useProgress';
+import { isCoreLevel, orderedCoreLevels, readLastLevelId, resumeLevel } from '../lib/engagement';
 import { formatModuleName } from '../lib/format';
+import { phaseStyle } from '../lib/phases';
 import styles from './LearnPage.module.css';
 
-const PHASE_COLORS: Record<number, string> = {
-  0: '#5568f8',
-  1: '#a855f7',
-  2: '#06b6d4',
-  3: '#22c55e',
-  4: '#f59e0b',
-  5: '#ef4444',
-  6: '#ec4899',
-};
+const MAX_RESULTS = 50;
 
-const PHASE_ICONS: Record<number, string> = {
-  0: '⚡',
-  1: '🔌',
-  2: '☁️',
-  3: '🤖',
-  4: '🤝',
-  5: '🚀',
-  6: '🎯',
-};
 export default function LearnPage() {
-  const { moduleId } = useParams<{ moduleId: string }>();
-  const { session, profile } = useAuth();
-  const [curriculum, setCurriculum] = useState<Curriculum | null>(null);
-  const [allLevels, setAllLevels] = useState<LevelMeta[]>([]);
-  const [passedLevels, setPassedLevels] = useState<Set<string>>(() => new Set(getLocalProgress().filter((row) => row.status === 'passed').map((row) => row.level_id)));
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
-  const [expandedPhase, setExpandedPhase] = useState<number | null>(0);
+  const { curriculum, levels, loading, error } = useCourse();
+  const { passed } = useProgress();
+  const [params, setParams] = useSearchParams();
+  const navigationType = useNavigationType();
   const [query, setQuery] = useState('');
+  const toggledPhase = useRef<number | null>(null);
 
+  const current = resumeLevel(orderedCoreLevels(levels, curriculum), levels, passed, readLastLevelId());
+  const currentPhase = curriculum?.phases.find((phase) => phase.weeks.some((week) => current && week.modules.includes(current.module)))?.id ?? 0;
+  // The open phase lives in the URL so Back returns to the same view.
+  const requested = params.get('phase');
+  const expandedPhase = requested === null ? currentPhase : requested === 'none' ? null : Number(requested);
+
+  // Arriving from a link to one phase: bring it into view.
+  const ready = curriculum !== null;
+  const arrivedByLink = useRef(requested !== null && navigationType !== NavigationType.Pop);
   useEffect(() => {
-    void loadAllLevels().then(setAllLevels).catch(() => setAllLevels([]));
-    loadCurriculum()
-      .then(setCurriculum)
-      .catch((err: unknown) => setError(err instanceof Error ? err.message : String(err)))
-      .finally(() => setLoading(false));
-  }, []);
+    if (!ready || !arrivedByLink.current) return;
+    arrivedByLink.current = false;
+    document.getElementById(`phase-${requested}`)?.scrollIntoView({ block: 'start' });
+  }, [ready, requested]);
 
-  useEffect(() => {
-    // Module links render their overview in this page; reset scroll so the
-    // newly selected module and its level links are visible immediately.
-    window.scrollTo(0, 0);
-    if (curriculum && moduleId) {
-      const phase = curriculum.phases.find((item) => item.weeks.some((week) => week.modules.includes(moduleId)));
-      if (phase) setExpandedPhase(phase.id);
-    }
-  }, [moduleId, curriculum]);
+  // Opening a phase closes the one above it, which can push the new one off screen.
+  useLayoutEffect(() => {
+    if (toggledPhase.current === null) return;
+    document.getElementById(`phase-${toggledPhase.current}-toggle`)?.scrollIntoView({ block: 'nearest' });
+    toggledPhase.current = null;
+  }, [expandedPhase]);
 
-  const moduleLevels = moduleId ? allLevels.filter((level) => level.module === moduleId).sort((a, b) => a.order - b.order) : [];
-
-  useEffect(() => {
-    if (session?.access_token) {
-      void getProgress(session.access_token).then((rows) => setPassedLevels(new Set(rows.filter((row) => row.status === 'passed').map((row) => row.level_id)))).catch(() => undefined);
-    }
-  }, [session?.access_token]);
+  const togglePhase = (id: number) => {
+    toggledPhase.current = id;
+    setParams({ phase: expandedPhase === id ? 'none' : String(id) }, { replace: true });
+  };
 
   if (loading) {
     return (
@@ -81,16 +62,15 @@ export default function LearnPage() {
     return (
       <div className={styles.page}>
         <h1 className={styles.heading}>Learn</h1>
-        <div className={styles.errorBox}>
-          <p>Failed to load curriculum: {error}</p>
-          <p className={styles.errorHint}>
-            Make sure <code>content/curriculum.yaml</code> is accessible at{' '}
-            <code>/content/curriculum.yaml</code> on the dev server.
-          </p>
+        <div className={styles.errorBox} role="alert">
+          <p>The curriculum could not be loaded. Reload the page to try again.</p>
+          {error && <p className={styles.errorHint}>{error}</p>}
         </div>
       </div>
     );
   }
+
+  const searching = query.trim().length >= 2;
 
   return (
     <div className={styles.page}>
@@ -98,7 +78,7 @@ export default function LearnPage() {
         <div>
           <h1 className={styles.heading}>Learn</h1>
           <p className={styles.subtitle}>
-            24 weeks · {curriculum.phases.length} phases · Your path to becoming an FDE.
+            {curriculum.phases.flatMap((phase) => phase.weeks).length} weeks · {curriculum.phases.length} phases · Your path to becoming an FDE.
           </p>
         </div>
         <input
@@ -111,120 +91,80 @@ export default function LearnPage() {
         />
       </div>
 
-      {query.trim().length >= 2 && (() => {
-        const terms = query.toLowerCase().split(/\s+/).filter(Boolean);
-        const matches = allLevels
-          .filter((level) => {
-            const haystack = [level.title, level.module, level.environment, level.type, ...(level.tags ?? [])].join(' ').toLowerCase();
-            return terms.every((term) => haystack.includes(term));
-          })
-          .sort((a, b) => a.phase - b.phase || a.week - b.week || a.order - b.order)
-          .slice(0, 50);
-        return (
-          <section aria-label="Search results" className={styles.moduleList}>
-            <p className={styles.subtitle} aria-live="polite">{matches.length === 0 ? 'No levels match.' : `${matches.length}${matches.length === 50 ? '+' : ''} matching levels`}</p>
-            {matches.map((level) => {
-              const passed = passedLevels.has(level.id);
-              return <NavLink key={level.id} to={`/level/${level.id}`} className={styles.moduleLink}>
-                <span aria-hidden="true">{passed ? '✅' : '▶️'}</span><span>{level.title}</span><small>Week {level.week} · {formatModuleName(level.module)}</small>
-              </NavLink>;
-            })}
-          </section>
-        );
-      })()}
-
-      {moduleId && (
-        <section aria-label={`${formatModuleName(moduleId)} levels`}>
-          {(() => {
-            const phase = curriculum.phases.find((item) => item.weeks.some((week) => week.modules.includes(moduleId)));
-            const week = phase?.weeks.find((item) => item.modules.includes(moduleId));
-            const done = moduleLevels.filter((level) => passedLevels.has(level.id)).length;
-            const total = moduleLevels.length;
-            const pct = total === 0 ? 0 : Math.round((done / total) * 100);
-            const minutes = moduleLevels.reduce((sum, level) => sum + (level.estimated_minutes || 0), 0);
-            const time = minutes >= 60 ? `${Math.floor(minutes / 60)} h${minutes % 60 ? ` ${minutes % 60} min` : ''}` : `${minutes} min`;
-            return (
-              <header className={styles.moduleHeader}>
-                {week && <span className={styles.moduleWeek}>{phase ? `Phase ${phase.id} · ` : ''}Week {week.week}</span>}
-                <h2 className={styles.moduleTitle}>{formatModuleName(moduleId)}</h2>
-                {week && <p className={styles.moduleDesc}>{week.title}</p>}
-                <div className={styles.moduleMeta}>
-                  <span>{done}/{total} levels passed</span>
-                  {total > 0 && <span>~{time} total</span>}
-                </div>
-                <div className={styles.moduleBar} role="progressbar" aria-label="Module progress" aria-valuemin={0} aria-valuemax={100} aria-valuenow={pct}>
-                  <div className={styles.moduleBarFill} style={{ width: `${pct}%` }} />
-                </div>
-              </header>
-            );
-          })()}
-          {moduleLevels.length === 0 ? <p>No levels are published in this module yet.</p> : (
-            <div className={styles.moduleList}>
-              {moduleLevels.map((level, index) => {
-                const passed = passedLevels.has(level.id);
-                const unlocked = isLevelUnlocked(level, allLevels, passedLevels, profile?.unlock_all_levels);
-                const optional = level.order >= 90;
-                return <NavLink key={level.id} to={`/level/${level.id}`} className={`${styles.moduleLink} ${unlocked ? '' : styles.lockedLink}`} aria-label={`${level.title}${passed ? ', passed' : unlocked ? '' : ', locked'}`}>
-                  <span aria-hidden="true">{passed ? '✅' : unlocked ? '▶️' : '🔒'}</span><span>{optional ? 'Real world' : index + 1}. {level.title}</span><small>{passed ? 'Passed' : `${level.type} · ~${level.estimated_minutes} min`}</small>
-                </NavLink>;
-              })}
-            </div>
-          )}
-          <NavLink to="/learn">← Back to curriculum</NavLink>
-        </section>
+      {searching ? <SearchResults query={query} levels={levels} passed={passed} /> : (
+        <div className={styles.phaseList}>
+          {curriculum.phases.map((phase) => (
+            <PhaseAccordion
+              key={phase.id}
+              phase={phase}
+              levels={levels}
+              passed={passed}
+              currentModule={current?.module}
+              expanded={expandedPhase === phase.id}
+              onToggle={() => togglePhase(phase.id)}
+            />
+          ))}
+        </div>
       )}
-
-      <div className={styles.phaseList}>
-        {curriculum.phases.map((phase) => (
-          <PhaseAccordion
-            key={phase.id}
-            phase={phase}
-            allLevels={allLevels}
-            passed={passedLevels}
-            expanded={expandedPhase === phase.id}
-            onToggle={() =>
-              setExpandedPhase(expandedPhase === phase.id ? null : phase.id)
-            }
-          />
-        ))}
-      </div>
     </div>
   );
 }
 
-function PhaseAccordion({
-  phase,
-  allLevels,
-  passed,
-  expanded,
-  onToggle,
-}: {
+function SearchResults({ query, levels, passed }: { query: string; levels: LevelMeta[]; passed: ReadonlySet<string> }) {
+  const terms = query.toLowerCase().split(/\s+/).filter(Boolean);
+  const matches = levels
+    .filter((level) => {
+      const haystack = [level.title, level.module, level.environment, level.type, ...(level.tags ?? [])].join(' ').toLowerCase();
+      return terms.every((term) => haystack.includes(term));
+    })
+    .sort((a, b) => a.phase - b.phase || a.week - b.week || a.order - b.order);
+  const shown = matches.slice(0, MAX_RESULTS);
+  return (
+    <section aria-label="Search results" className={styles.moduleList}>
+      <p className={styles.resultCount} aria-live="polite">
+        {matches.length === 0 ? 'No levels match. Try a tool or topic, such as SQL or Docker.' : matches.length > shown.length ? `Showing ${shown.length} of ${matches.length} matching levels` : `${matches.length} matching ${matches.length === 1 ? 'level' : 'levels'}`}
+      </p>
+      {shown.map((level) => (
+        <Link key={level.id} to={`/level/${level.id}`} className={styles.moduleLink}>
+          <span className={`${styles.moduleDot} ${passed.has(level.id) ? styles.moduleDotDone : ''}`} aria-hidden="true">{passed.has(level.id) ? '✓' : ''}</span>
+          <span>{level.title}{passed.has(level.id) && <span className="sr-only">, passed</span>}</span>
+          <small>Week {level.week} · {formatModuleName(level.module)}</small>
+        </Link>
+      ))}
+    </section>
+  );
+}
+
+function PhaseAccordion({ phase, levels, passed, currentModule, expanded, onToggle }: {
   phase: CurriculumPhase;
-  allLevels: LevelMeta[];
+  levels: LevelMeta[];
   passed: ReadonlySet<string>;
+  currentModule: string | undefined;
   expanded: boolean;
   onToggle: () => void;
 }) {
-  const color = PHASE_COLORS[phase.id] ?? '#5568f8';
-  const icon = PHASE_ICONS[phase.id] ?? '📘';
+  const { color, icon } = phaseStyle(phase.id);
+  const modules = new Set(phase.weeks.flatMap((week) => week.modules));
+  const phaseLevels = levels.filter((level) => isCoreLevel(level) && modules.has(level.module));
+  const done = phaseLevels.filter((level) => passed.has(level.id)).length;
+  const percent = phaseLevels.length ? Math.round((done / phaseLevels.length) * 100) : 0;
+  const project = levels.find((level) => level.id === phase.project);
 
   return (
     <div
+      id={`phase-${phase.id}`}
       className={`${styles.phaseCard} ${expanded ? styles.phaseCardExpanded : ''}`}
       style={{ '--phase-color': color } as React.CSSProperties}
     >
-      <button className={styles.phaseHeader} onClick={onToggle} aria-expanded={expanded}>
-        <div className={styles.phaseHeaderLeft}>
-          <span className={styles.phaseIcon}>{icon}</span>
-          <div>
-            <span className={styles.phaseLabel}>Phase {phase.id}</span>
-            <h3 className={styles.phaseTitle}>{phase.title}</h3>
-            <span className={styles.weekCount}>
-              {phase.weeks.length} week{phase.weeks.length !== 1 ? 's' : ''}
-            </span>
-          </div>
-        </div>
-        <span className={`${styles.chevron} ${expanded ? styles.chevronOpen : ''}`}>▾</span>
+      <button id={`phase-${phase.id}-toggle`} className={styles.phaseHeader} onClick={onToggle} aria-expanded={expanded}>
+        <span className={styles.phaseIcon} aria-hidden="true">{icon}</span>
+        <span className={styles.phaseText}>
+          <span className={styles.phaseLabel}>Phase {phase.id} · {phase.weeks.length} week{phase.weeks.length !== 1 ? 's' : ''}</span>
+          <span className={styles.phaseTitle}>{phase.title}</span>
+          <span className={styles.phaseBar} aria-hidden="true"><span style={{ width: `${percent}%` }} /></span>
+        </span>
+        <span className={styles.phaseCount}>{done}/{phaseLevels.length}<span className="sr-only"> levels passed</span></span>
+        <span className={`${styles.chevron} ${expanded ? styles.chevronOpen : ''}`} aria-hidden="true">▾</span>
       </button>
 
       {expanded && (
@@ -233,22 +173,20 @@ function PhaseAccordion({
             <div key={week.week} className={styles.weekCard}>
               <div className={styles.weekHeader}>
                 <span className={styles.weekNumber}>Week {week.week}</span>
-                <h4 className={styles.weekTitle}>{week.title}</h4>
+                <h2 className={styles.weekTitle}>{week.title}</h2>
               </div>
               <div className={styles.moduleList}>
                 {week.modules.map((mod) => {
-                  const levels = allLevels.filter((level) => level.module === mod);
-                  const done = levels.filter((level) => passed.has(level.id)).length;
+                  const own = levels.filter((level) => level.module === mod && isCoreLevel(level));
+                  const ownDone = own.filter((level) => passed.has(level.id)).length;
+                  const complete = own.length > 0 && ownDone === own.length;
                   return (
-                    <NavLink
-                      key={mod}
-                      to={`/learn/module/${mod}`}
-                      className={styles.moduleLink}
-                    >
-                      <span className={styles.moduleDot} />
+                    <Link key={mod} to={`/learn/module/${mod}`} className={`${styles.moduleLink} ${mod === currentModule ? styles.moduleCurrent : ''}`}>
+                      <span className={`${styles.moduleDot} ${complete ? styles.moduleDotDone : ''}`} aria-hidden="true">{complete ? '✓' : ''}</span>
                       <span>{formatModuleName(mod)}</span>
-                      <small>{levels.length === 0 ? 'Coming soon' : `${done}/${levels.length} levels`}</small>
-                    </NavLink>
+                      {mod === currentModule && <span className={styles.hereTag}>You are here</span>}
+                      <small>{own.length === 0 ? 'Coming soon' : `${ownDone}/${own.length} levels`}</small>
+                    </Link>
                   );
                 })}
               </div>
@@ -257,9 +195,7 @@ function PhaseAccordion({
           {phase.project && (
             <div className={styles.projectBadge}>
               🏗️ Project checkpoint:{' '}
-              {allLevels.some((level) => level.id === phase.project)
-                ? <NavLink to={`/level/${phase.project}`}><strong>{allLevels.find((level) => level.id === phase.project)?.title}</strong></NavLink>
-                : <strong>{phase.project}</strong>}
+              {project ? <Link to={`/level/${project.id}`}><strong>{project.title}</strong></Link> : <strong>{phase.project}</strong>}
             </div>
           )}
         </div>

@@ -122,7 +122,7 @@ function ShellWorkspaceInner({ level, hintsUsed, onPassed }: ShellWorkspaceProps
       getComputedStyle(document.documentElement).getPropertyValue(name).trim() || fallback;
     const terminal = new Terminal({
       convertEol: true,
-      fontFamily: 'var(--font-mono)',
+      fontFamily: '"JetBrains Mono", "Fira Code", monospace',
       fontSize: 13,
       cursorBlink: true,
       theme: {

@@ -2,11 +2,15 @@ import { useEffect, useState, useCallback } from 'react';
 import { formatModuleName } from '../lib/format';
 import LevelFeedback from '../components/LevelFeedback';
 import { lazy, Suspense } from 'react';
-import { useParams, useNavigate, NavLink } from 'react-router-dom';
-import { loadAllLevels, loadCurriculum, loadLevel, loadLesson } from '../lib/content-loader';
+import { useParams, useNavigate, NavLink, Link } from 'react-router-dom';
+import { loadLevel, loadLesson } from '../lib/content-loader';
 import type { LevelMeta } from '../lib/content-loader';
 import { useAuth } from '../contexts/AuthContext';
-import { getLocalProgress, getProgress } from '../lib/progress';
+import { useCourse } from '../hooks/useCourse';
+import { useProgress } from '../hooks/useProgress';
+import { moduleOrderOf } from '../lib/engagement';
+import { onLevelFirstPassed } from '../lib/progress';
+import PassCelebration from '../components/PassCelebration';
 import { isLevelUnlocked, prerequisitesFor } from '../lib/unlocks';
 import LessonRenderer from '../components/LessonRenderer';
 import styles from './LevelPage.module.css';
@@ -59,25 +63,15 @@ export default function LevelPage() {
     else return;
     event.preventDefault();
   }, []);
-  const { session, profile } = useAuth();
-  const [allLevels, setAllLevels] = useState<LevelMeta[]>([]);
-  const [moduleOrder, setModuleOrder] = useState<string[]>([]);
-  const [passedIds, setPassedIds] = useState<Set<string>>(() => new Set(getLocalProgress().filter((row) => row.status === 'passed').map((row) => row.level_id)));
+  const { profile } = useAuth();
+  const { curriculum, levels: allLevels } = useCourse();
+  const { passed: passedIds } = useProgress();
+  const [celebrating, setCelebrating] = useState(false);
+  const [mobileTab, setMobileTab] = useState<'learn' | 'practice'>('learn');
   const [openAnyway, setOpenAnyway] = useState(false);
 
-  useEffect(() => {
-    void loadAllLevels().then(setAllLevels).catch(() => setAllLevels([]));
-    void loadCurriculum().then((curriculum) => setModuleOrder(curriculum.phases.flatMap((phase) => phase.weeks.flatMap((week) => week.modules)))).catch(() => setModuleOrder([]));
-  }, []);
-
-  useEffect(() => {
-    if (!session?.access_token) return;
-    let active = true;
-    void getProgress(session.access_token)
-      .then((rows) => { if (active) setPassedIds(new Set(rows.filter((row) => row.status === 'passed').map((row) => row.level_id))); })
-      .catch(() => undefined);
-    return () => { active = false; };
-  }, [session?.access_token, levelId]);
+  useEffect(() => onLevelFirstPassed((id) => { if (id === levelId) setCelebrating(true); }), [levelId]);
+  const closeCelebration = useCallback(() => setCelebrating(false), []);
 
   useEffect(() => {
     if (!levelId) return;
@@ -90,6 +84,8 @@ export default function LevelPage() {
       setHintsRevealed(0);
       setPassed(false);
       setOpenAnyway(false);
+      setCelebrating(false);
+      setMobileTab('learn');
       try {
         const levelData = await loadLevel(levelId);
         setLevel(levelData);
@@ -115,10 +111,7 @@ export default function LevelPage() {
     void load();
   }, [levelId]);
 
-  const markPassed = useCallback(() => {
-    setPassed(true);
-    if (levelId) setPassedIds((previous) => previous.has(levelId) ? previous : new Set(previous).add(levelId));
-  }, [levelId]);
+  const markPassed = useCallback(() => setPassed(true), []);
   const revealNextHint = useCallback(() => {
     if (level && hintsRevealed < level.hints.length) {
       const next = hintsRevealed + 1;
@@ -191,7 +184,9 @@ export default function LevelPage() {
 
   const locked = allLevels.length > 0 && !openAnyway && !isLevelUnlocked(level, allLevels, passedIds, profile?.unlock_all_levels);
   const prerequisites = locked ? prerequisitesFor(level, allLevels).map((id) => allLevels.find((item) => item.id === id)).filter((item): item is LevelMeta => item !== undefined) : [];
-  const nextLevel = findNextLevel(level, allLevels, moduleOrder);
+  const nextLevel = findNextLevel(level, allLevels, moduleOrderOf(curriculum));
+  const isPassed = passed || passedIds.has(level.id);
+  const modulePath = `/learn/module/${level.module}`;
   const moduleLevels = allLevels.filter((item) => item.module === level.module).sort((a, b) => a.order - b.order);
   const modulePosition = moduleLevels.findIndex((item) => item.id === level.id);
   const previousInModule = modulePosition > 0 ? moduleLevels[modulePosition - 1] : undefined;
@@ -220,14 +215,14 @@ export default function LevelPage() {
       )}
       {/* Level header bar */}
       <div className={styles.levelHeader}>
-        <button className={styles.backBtn} onClick={() => void navigate('/learn')} aria-label="Back">
+        <button className={styles.backBtn} onClick={() => void navigate(modulePath)} aria-label={`Back to ${formatModuleName(level.module)}`} title={`Back to ${formatModuleName(level.module)}`}>
           ←
         </button>
         <div className={styles.levelInfo}>
           <span className={styles.levelId}>
             {modulePosition >= 0 ? `Level ${modulePosition + 1} of ${moduleLevels.length} in ${formatModuleName(level.module)}` : level.id}
           </span>
-          <h2 className={styles.levelTitle}>{level.title}</h2>
+          <h1 className={styles.levelTitle}>{level.title}</h1>
         </div>
         <nav className={styles.levelNav} aria-label="Levels in this module">
           <button className={styles.backBtn} disabled={!previousInModule} onClick={() => previousInModule && void navigate(`/level/${previousInModule.id}`)} aria-label="Previous level" title={previousInModule?.title}>‹</button>
@@ -241,10 +236,38 @@ export default function LevelPage() {
           </span>
           <span className={styles.time}>~{level.estimated_minutes} min</span>
         </div>
+        {isPassed && (
+          <div className={styles.passedActions}>
+            <span className="badge badge-success">✓ Passed</span>
+            <Link className="btn btn-primary btn-sm" to={nextLevel ? `/level/${nextLevel.id}` : '/learn'} title={nextLevel?.title}>{nextLevel ? 'Next level →' : 'All topics'}</Link>
+          </div>
+        )}
+      </div>
+
+      {/* Where this level sits in its topic */}
+      {moduleLevels.length > 1 && (
+        <nav className={styles.steps} aria-label="Topic progress">
+          {moduleLevels.map((item, index) => (
+            <Link
+              key={item.id}
+              to={`/level/${item.id}`}
+              className={`${styles.step} ${passedIds.has(item.id) ? styles.stepDone : ''} ${item.id === level.id ? styles.stepCurrent : ''}`}
+              aria-current={item.id === level.id ? 'step' : undefined}
+              aria-label={`Level ${index + 1}: ${item.title}${passedIds.has(item.id) ? ', passed' : ''}`}
+              title={`${index + 1}. ${item.title}`}
+            />
+          ))}
+        </nav>
+      )}
+
+      {/* Phones show one pane at a time */}
+      <div className={styles.mobileTabs} role="group" aria-label="Show">
+        <button type="button" aria-pressed={mobileTab === 'learn'} onClick={() => setMobileTab('learn')}>Task & lesson</button>
+        <button type="button" aria-pressed={mobileTab === 'practice'} onClick={() => setMobileTab('practice')}>Practice</button>
       </div>
 
       {/* Split pane workspace */}
-      <div className={styles.workspace} id="level-workspace">
+      <div className={styles.workspace} data-pane={mobileTab} id="level-workspace">
         {/* Left: Lesson + Task */}
         <div className={styles.leftPane} style={{ width: `${splitPos}%` }}>
           <div className={styles.leftPaneContent}>
@@ -282,6 +305,7 @@ export default function LevelPage() {
               )}
             </div>
             <LevelFeedback levelId={level.id} />
+            <button type="button" className={`btn btn-primary ${styles.toPractice}`} onClick={() => setMobileTab('practice')}>Start practising →</button>
           </div>
         </div>
 
@@ -354,7 +378,7 @@ export default function LevelPage() {
           ) : <div className={styles.editorPlaceholder}><span className={styles.editorIcon}>⌨️</span><h3>Workspace coming soon</h3><p>Environment: <code>{level.environment}</code> · Type: <code>{level.type}</code></p></div>}
         </div>
       </div>
-      {passed && <div className={styles.nextLevel} role="status"><span>🎉 Level passed</span>{nextLevel ? <NavLink className="btn btn-primary" to={`/level/${nextLevel.id}`}>Next: {nextLevel.title} →</NavLink> : <NavLink className="btn btn-primary" to="/learn">Back to curriculum</NavLink>}</div>}
+      {celebrating && <PassCelebration level={level} nextLevel={nextLevel} levels={allLevels} onClose={closeCelebration} />}
     </div>
   );
 }

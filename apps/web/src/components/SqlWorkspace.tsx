@@ -99,7 +99,7 @@ export default function SqlWorkspace({ level, hintsUsed, onPassed }: SqlWorkspac
     const terminal = new Terminal({
       convertEol: true,
       disableStdin: true,
-      fontFamily: 'var(--font-mono)',
+      fontFamily: '"JetBrains Mono", "Fira Code", monospace',
       fontSize: 12,
       theme: { background: '#090a12', foreground: '#d7d9e0', cursor: '#7c8cff' },
     });

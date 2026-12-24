@@ -52,7 +52,9 @@
 
   --text-primary: #f0f0ff;
   --text-secondary: #a0a0c8;
-  --text-muted: #6060a0;
+  --text-muted: #8a8abb;
+  --text-success: #4ade80;
+  --text-code: #c084fc;
   --text-brand: #748efb;
   --text-inverse: #0a0a1a;
 
@@ -120,7 +122,7 @@
   --z-tooltip: 500;
 
   /* Layout */
-  --sidebar-width: 280px;
+  --sidebar-width: 232px;
   --header-height: 60px;
   --content-max-width: 1400px;
 
@@ -164,7 +166,10 @@
 
   --text-primary: #0a0a1a;
   --text-secondary: #4a4a6a;
-  --text-muted: #8080a0;
+  --text-muted: #63638a;
+  --text-brand: #4048f0;
+  --text-success: #15803d;
+  --text-code: #7e22ce;
   --text-inverse: #f0f0ff;
 
   --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.08);
@@ -284,7 +289,7 @@ code {
   border: 1px solid var(--border-default);
   border-radius: var(--radius-sm);
   padding: 0.1em 0.4em;
-  color: var(--color-accent-400);
+  color: var(--text-code);
 }
 
 pre {
@@ -450,6 +455,11 @@ pre code {
   color: var(--color-error-400);
   border: 1px solid rgba(239, 68, 68, 0.3);
 }
+
+[data-theme='light'] .badge-brand { color: var(--color-brand-700); }
+[data-theme='light'] .badge-success { color: #15803d; }
+[data-theme='light'] .badge-warning { color: #92400e; }
+[data-theme='light'] .badge-error { color: #b91c1c; }
 
 /* Input */
 .input {
@@ -672,4 +682,13 @@ pre code {
 ::selection {
   background: rgba(85, 104, 248, 0.3);
   color: var(--text-primary);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }

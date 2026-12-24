@@ -11,3 +11,10 @@ export function formatModuleName(slug: string): string {
     .map((word, index) => WORDS[word] && !(index === 0 && word === 'and') ? WORDS[word] : word.charAt(0).toUpperCase() + word.slice(1))
     .join(' ');
 }
+
+/** "45 min", "2 h", "1 h 34 min". */
+export function formatMinutes(minutes: number): string {
+  if (minutes < 60) return `${minutes} min`;
+  const rest = minutes % 60;
+  return `${Math.floor(minutes / 60)} h${rest ? ` ${rest} min` : ''}`;
+}

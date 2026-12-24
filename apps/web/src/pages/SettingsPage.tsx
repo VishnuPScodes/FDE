@@ -218,6 +218,11 @@ export default function SettingsPage() {
 
       {/* Links */}
       <section className={styles.section}>
+        <h2 className={styles.sectionTitle}>Account</h2>
+        <button className="btn btn-secondary" onClick={() => { void signOut().then(() => navigate('/')); }}>Sign out</button>
+      </section>
+
+      <section className={styles.section}>
         <h2 className={styles.sectionTitle}>Legal</h2>
         <div className={styles.legalLinks}>
           <a href="/privacy" className={styles.legalLink}>Privacy notice</a>

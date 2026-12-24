@@ -62,7 +62,7 @@
   border: 1px solid var(--border-default);
   border-radius: var(--radius-sm);
   padding: 0.1em 0.35em;
-  color: var(--color-accent-400);
+  color: var(--text-code);
 }
 
 /* Code blocks */
@@ -132,7 +132,7 @@
   background: rgba(85, 104, 248, 0.06);
   border-color: var(--color-brand-500);
 }
-.callout_note strong { color: var(--color-brand-400); }
+.callout_note strong { color: var(--text-brand); }
 
 .callout_tip {
   background: rgba(34, 197, 94, 0.06);
@@ -144,7 +144,7 @@
   background: rgba(168, 85, 247, 0.06);
   border-color: var(--color-accent-500);
 }
-.callout_important strong { color: var(--color-accent-400); }
+.callout_important strong { color: var(--text-code); }
 
 .callout_warning {
   background: rgba(245, 158, 11, 0.06);

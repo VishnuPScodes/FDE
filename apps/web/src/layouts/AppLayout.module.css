@@ -3,9 +3,17 @@
 .layout {
   display: grid;
   grid-template-columns: var(--sidebar-width) 1fr;
-  grid-template-rows: var(--header-height) 1fr;
-  min-height: 100vh;
+  grid-template-rows: var(--header-height) minmax(0, 1fr);
+  height: 100vh;
+  height: 100dvh;
 }
+
+/* Inside a level the sidebar shrinks to an icon rail so the work gets the space. */
+.focus { --sidebar-width: 64px; }
+.focus .main { padding: 0; overflow: hidden; }
+.focus .sidebarLinks, .focus .sidebarBottom { padding-left: var(--space-2); padding-right: var(--space-2); }
+.focus .sidebarLink, .focus .signOutBtn { justify-content: center; padding: var(--space-3) 0; }
+.focus .sidebarLabel { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; }
 
 /* ── Header ── */
 .header {
@@ -70,11 +78,32 @@
   background: var(--bg-overlay);
 }
 
-/* Avatar */
-.userMenu {
-  position: relative;
+/* Streak and daily goal */
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  height: 36px;
+  padding: 0 var(--space-3);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-full);
+  background: var(--bg-elevated);
+  color: var(--text-secondary);
+  font-size: var(--text-sm);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  text-decoration: none;
+  transition: border-color var(--transition-fast);
 }
+.chip:hover { border-color: var(--border-emphasis); color: var(--text-primary); }
+.flame { filter: grayscale(1); opacity: .6; }
+.chipLit { color: var(--text-primary); border-color: var(--color-warning-500); }
+.chipLit .flame { filter: none; opacity: 1; }
+.chipDone { color: var(--text-success); border-color: var(--color-success-500); }
 
+.pageSkeleton { height: 240px; border-radius: var(--radius-xl); }
+
+/* Avatar */
 .avatar {
   display: flex;
   width: 36px;
@@ -110,11 +139,10 @@
 
 /* ── Sidebar ── */
 .sidebar {
+  position: relative;
   background: var(--bg-surface);
   border-right: 1px solid var(--border-subtle);
-  height: calc(100vh - var(--header-height));
-  position: sticky;
-  top: var(--header-height);
+  min-height: 0;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
@@ -149,13 +177,13 @@
 
 .sidebarLinkActive {
   background: rgba(85, 104, 248, 0.1);
-  color: var(--color-brand-400);
+  color: var(--text-brand);
   font-weight: 600;
 }
 
 .sidebarLinkActive:hover {
   background: rgba(85, 104, 248, 0.15);
-  color: var(--color-brand-300);
+  color: var(--text-brand);
 }
 
 .sidebarIcon {
@@ -196,24 +224,50 @@
 
 /* ── Main ── */
 .main {
+  position: relative; /* contains .sr-only text, which would otherwise make the whole page scroll */
   overflow-y: auto;
-  height: calc(100vh - var(--header-height));
+  min-width: 0;
+  min-height: 0;
   padding: var(--space-8);
 }
 
-/* ── Responsive ── */
+/* ── Responsive: bottom tab bar on phones ── */
 @media (max-width: 768px) {
-  .layout {
-    grid-template-columns: 1fr;
+  .layout, .focus {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: var(--header-height) minmax(0, 1fr) auto;
+  }
+
+  .header { padding: 0 var(--space-4); }
+  .headerRight { gap: var(--space-2); }
+
+  .main {
+    grid-row: 2;
+    padding: var(--space-4);
   }
 
   .sidebar {
-    display: none;
+    grid-row: 3;
+    padding: 0 0 env(safe-area-inset-bottom);
+    border-right: 0;
+    border-top: 1px solid var(--border-default);
+    overflow: visible;
   }
 
-  .main {
-    padding: var(--space-4);
+  .sidebarLinks { flex-direction: row; gap: 0; padding: var(--space-1); }
+  .sidebarLink {
+    flex: 1;
+    flex-direction: column;
+    justify-content: center;
+    gap: 0;
+    min-width: 0;
+    padding: var(--space-2) 0;
+    font-size: var(--text-xs);
   }
+  .sidebarBottom { display: none; }
+
+  /* A level has its own Back button and needs the height. */
+  .focus .sidebar { display: none; }
 }
 
 /* ── Offline indicator (fixed pill; does not affect grid) ── */

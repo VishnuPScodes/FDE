@@ -28,6 +28,42 @@ function readLocal(): Record<string, ProgressRow> {
 
 function writeLocal(rows: Record<string, ProgressRow>): void {
   try { localStorage.setItem(LOCAL_KEY, JSON.stringify(rows)); } catch { /* storage full or blocked */ }
+  window.dispatchEvent(new Event(PROGRESS_EVENT));
+}
+
+// ─── Live updates ────────────────────────────────────────────────────────────
+
+const PROGRESS_EVENT = 'fde-progress-changed';
+const PASSED_EVENT = 'fde-level-passed';
+
+let snapshotRaw: string | null = null;
+let snapshotRows: ProgressRow[] = [];
+
+/** Current rows; the same array is returned until the stored progress changes. */
+export function getProgressSnapshot(): ProgressRow[] {
+  let raw = '';
+  try { raw = localStorage.getItem(LOCAL_KEY) ?? ''; } catch { /* storage blocked */ }
+  if (raw !== snapshotRaw) {
+    snapshotRaw = raw;
+    snapshotRows = getLocalProgress();
+  }
+  return snapshotRows;
+}
+
+export function subscribeProgress(callback: () => void): () => void {
+  window.addEventListener(PROGRESS_EVENT, callback);
+  window.addEventListener('storage', callback);
+  return () => {
+    window.removeEventListener(PROGRESS_EVENT, callback);
+    window.removeEventListener('storage', callback);
+  };
+}
+
+/** Called once per level, the first time it is passed (never for replays or restored progress). */
+export function onLevelFirstPassed(callback: (levelId: string) => void): () => void {
+  const listener = (event: Event) => callback((event as CustomEvent<string>).detail);
+  window.addEventListener(PASSED_EVENT, listener);
+  return () => window.removeEventListener(PASSED_EVENT, listener);
 }
 
 /** Merge two rows for the same level, never downgrading a pass. */
@@ -46,9 +82,11 @@ export function mergeProgressRows(a: ProgressRow | undefined, b: ProgressRow): P
 
 function rememberLocally(update: Omit<ProgressRow, 'passed_at'>): void {
   const rows = readLocal();
+  const firstPass = update.status === 'passed' && rows[update.level_id]?.status !== 'passed';
   const passedAt = update.status === 'passed' ? new Date().toISOString() : null;
   rows[update.level_id] = mergeProgressRows(rows[update.level_id], { ...update, passed_at: passedAt });
   writeLocal(rows);
+  if (firstPass) window.dispatchEvent(new CustomEvent(PASSED_EVENT, { detail: update.level_id }));
 }
 
 /** Progress stored in this browser only. */

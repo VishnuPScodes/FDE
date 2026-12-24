@@ -1,30 +1,66 @@
-import { Outlet, NavLink, useNavigate } from 'react-router-dom';
+import { Suspense, useEffect, useRef } from 'react';
+import { Link, Outlet, NavLink, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
 import { useTheme } from '../contexts/ThemeContext';
+import { useDailyGoal } from '../hooks/useDailyGoal';
 import { useOnlineStatus } from '../hooks/useOnlineStatus';
+import { useProgress } from '../hooks/useProgress';
+import { useScrollMemory } from '../hooks/useScrollMemory';
+import { dayStreak, passedToday } from '../lib/engagement';
+import { getProgress } from '../lib/progress';
 import styles from './AppLayout.module.css';
 
+const NAV_ITEMS = [
+  { to: '/dashboard', id: 'dashboard', icon: '📊', label: 'Dashboard' },
+  { to: '/learn', id: 'learn', icon: '📚', label: 'Learn' },
+  { to: '/profile', id: 'profile', icon: '👤', label: 'Profile' },
+  { to: '/settings', id: 'settings', icon: '⚙️', label: 'Settings' },
+];
+
 export default function AppLayout() {
-  const { profile, signOut } = useAuth();
+  const { profile, session, signOut } = useAuth();
   const { theme, toggleTheme } = useTheme();
   const navigate = useNavigate();
+  const { pathname } = useLocation();
   const online = useOnlineStatus();
+  const { rows } = useProgress();
+  const [goal] = useDailyGoal();
+  const mainRef = useRef<HTMLElement>(null);
+  useScrollMemory(mainRef);
+
+  // Pull server progress into the local mirror; every page reads it from there.
+  useEffect(() => {
+    if (session?.access_token && online) void getProgress(session.access_token).catch(() => undefined);
+  }, [session?.access_token, online]);
 
   const handleSignOut = async () => {
     await signOut();
     void navigate('/');
   };
 
+  const focusMode = pathname.startsWith('/level/');
+  const streak = dayStreak(rows);
+  const today = passedToday(rows);
+  const goalDone = today >= goal;
+  const isActive = (to: string) => pathname.startsWith(to) || (to === '/learn' && focusMode);
+  const items = profile?.role === 'admin' ? [...NAV_ITEMS, { to: '/admin', id: 'admin', icon: '🛡️', label: 'Admin' }] : NAV_ITEMS;
+
   return (
-    <div className={styles.layout}>
+    <div className={`${styles.layout} ${focusMode ? styles.focus : ''}`}>
       {/* ── Header ── */}
       <header className={styles.header} id="app-header">
         <div className={styles.headerLeft}>
-          <NavLink to="/dashboard" className={styles.logo}>
+          <NavLink to="/dashboard" className={styles.logo} aria-label="FDE dashboard">
             <span className={styles.logoMark}>FDE</span>
           </NavLink>
         </div>
         <div className={styles.headerRight}>
+          <Link to="/dashboard" className={`${styles.chip} ${streak > 0 && today > 0 ? styles.chipLit : ''}`} aria-label={`${streak} day streak`} title={streak === 0 ? 'Pass a level to start a streak' : today > 0 ? `${streak} day streak` : `${streak} day streak. Pass a level today to extend it`}>
+            <span aria-hidden="true" className={styles.flame}>🔥</span>{streak}
+          </Link>
+          <Link to="/dashboard" className={`${styles.chip} ${goalDone ? styles.chipDone : ''}`} aria-label={`Daily goal: ${today} of ${goal} levels`} title="Levels passed today">
+            <span aria-hidden="true">{goalDone ? '✓' : '🎯'}</span>{today}/{goal}
+          </Link>
           <button
             className={styles.themeToggle}
             onClick={toggleTheme}
@@ -34,22 +70,20 @@ export default function AppLayout() {
             {theme === 'dark' ? '☀️' : '🌙'}
           </button>
           {profile && (
-            <div className={styles.userMenu}>
-              <NavLink to="/settings" className={styles.avatar} id="user-avatar">
-                {profile.avatar_url ? (
-                  <img
-                    src={profile.avatar_url}
-                    alt={profile.full_name}
-                    className={styles.avatarImg}
-                    referrerPolicy="no-referrer"
-                  />
-                ) : (
-                  <span className={styles.avatarFallback}>
-                    {profile.full_name.charAt(0).toUpperCase()}
-                  </span>
-                )}
-              </NavLink>
-            </div>
+            <NavLink to="/profile" className={styles.avatar} id="user-avatar" aria-label="Your profile">
+              {profile.avatar_url ? (
+                <img
+                  src={profile.avatar_url}
+                  alt=""
+                  className={styles.avatarImg}
+                  referrerPolicy="no-referrer"
+                />
+              ) : (
+                <span className={styles.avatarFallback}>
+                  {profile.full_name.charAt(0).toUpperCase()}
+                </span>
+              )}
+            </NavLink>
           )}
         </div>
       </header>
@@ -60,73 +94,36 @@ export default function AppLayout() {
         </div>
       )}
 
-      {/* ── Sidebar ── */}
+      {/* ── Navigation: sidebar on desktop, icon rail inside a level, bottom tabs on phones ── */}
       <nav className={styles.sidebar} aria-label="Main navigation" id="app-sidebar">
         <div className={styles.sidebarLinks}>
-          <NavLink
-            to="/dashboard"
-            className={({ isActive }) =>
-              `${styles.sidebarLink} ${isActive ? styles.sidebarLinkActive : ''}`
-            }
-            id="nav-dashboard"
-          >
-            <span className={styles.sidebarIcon}>📊</span>
-            <span>Dashboard</span>
-          </NavLink>
-          <NavLink
-            to="/learn"
-            className={({ isActive }) =>
-              `${styles.sidebarLink} ${isActive ? styles.sidebarLinkActive : ''}`
-            }
-            id="nav-learn"
-          >
-            <span className={styles.sidebarIcon}>📚</span>
-            <span>Learn</span>
-          </NavLink>
-          <NavLink
-            to="/settings"
-            className={({ isActive }) =>
-              `${styles.sidebarLink} ${isActive ? styles.sidebarLinkActive : ''}`
-            }
-            id="nav-settings"
-          >
-            <span className={styles.sidebarIcon}>⚙️</span>
-            <span>Settings</span>
-          </NavLink>
-          <NavLink
-            to="/profile"
-            className={({ isActive }) =>
-              `${styles.sidebarLink} ${isActive ? styles.sidebarLinkActive : ''}`
-            }
-            id="nav-profile"
-          >
-            <span className={styles.sidebarIcon}>👤</span>
-            <span>Profile</span>
-          </NavLink>
-          {profile?.role === 'admin' && (
-            <NavLink
-              to="/admin"
-              className={({ isActive }) =>
-                `${styles.sidebarLink} ${isActive ? styles.sidebarLinkActive : ''}`
-              }
-              id="nav-admin"
+          {items.map((item) => (
+            <Link
+              key={item.id}
+              to={item.to}
+              className={`${styles.sidebarLink} ${isActive(item.to) ? styles.sidebarLinkActive : ''}`}
+              aria-current={isActive(item.to) ? 'page' : undefined}
+              title={focusMode ? item.label : undefined}
+              id={`nav-${item.id}`}
             >
-              <span className={styles.sidebarIcon}>🛡️</span>
-              <span>Admin</span>
-            </NavLink>
-          )}
+              <span className={styles.sidebarIcon} aria-hidden="true">{item.icon}</span>
+              <span className={styles.sidebarLabel}>{item.label}</span>
+            </Link>
+          ))}
         </div>
         <div className={styles.sidebarBottom}>
-          <button className={styles.signOutBtn} onClick={() => void handleSignOut()} id="sign-out-btn">
-            <span className={styles.sidebarIcon}>🚪</span>
-            <span>Sign out</span>
+          <button className={styles.signOutBtn} onClick={() => void handleSignOut()} id="sign-out-btn" title={focusMode ? 'Sign out' : undefined}>
+            <span className={styles.sidebarIcon} aria-hidden="true">🚪</span>
+            <span className={styles.sidebarLabel}>Sign out</span>
           </button>
         </div>
       </nav>
 
       {/* ── Main Content ── */}
-      <main className={styles.main} id="app-main">
-        <Outlet />
+      <main className={styles.main} id="app-main" ref={mainRef}>
+        <Suspense fallback={<div className={`skeleton ${styles.pageSkeleton}`} role="status" aria-label="Loading page" />}>
+          <Outlet />
+        </Suspense>
       </main>
     </div>
   );

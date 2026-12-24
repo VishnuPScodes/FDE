@@ -18,6 +18,7 @@ const NotFoundPage = lazy(() => import('./pages/NotFoundPage'));
 // Protected pages
 const DashboardPage = lazy(() => import('./pages/DashboardPage'));
 const LearnPage = lazy(() => import('./pages/LearnPage'));
+const ModulePage = lazy(() => import('./pages/ModulePage'));
 const LevelPage = lazy(() => import('./pages/LevelPage'));
 const ProfilePage = lazy(() => import('./pages/ProfilePage'));
 const SettingsPage = lazy(() => import('./pages/SettingsPage'));
@@ -51,7 +52,7 @@ export default function App() {
             >
               <Route path="/dashboard" element={<DashboardPage />} />
               <Route path="/learn" element={<LearnPage />} />
-              <Route path="/learn/module/:moduleId" element={<LearnPage />} />
+              <Route path="/learn/module/:moduleId" element={<ModulePage />} />
               <Route path="/level/:levelId" element={<LevelPage />} />
               <Route path="/profile" element={<ProfilePage />} />
               <Route path="/settings" element={<SettingsPage />} />
