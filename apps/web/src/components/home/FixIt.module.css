@@ -1,0 +1,23 @@
+.wrap { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); gap: 5vw; align-items: center; padding: clamp(64px, 11vw, 150px) max(24px, calc((100vw - 1240px) / 2)); background: var(--lime); color: #11140a; --color-brand-500: #11140a; }
+.card { --color-brand-500: var(--lime); }
+.head h2 { color: #11140a; font-size: clamp(3rem, 8vw, 7rem); font-weight: 600; line-height: .92; letter-spacing: -.055em; }
+.head p { max-width: 36ch; margin-top: 24px; color: #2c3417; font-size: 1.15rem; }
+.card { min-width: 0; padding: clamp(18px, 3vw, 36px); border-radius: 28px; background: #11140f; color: #f4f5ee; }
+.card pre { padding: 0; border: 0; background: none; font-size: clamp(.86rem, 1.5vw, 1.15rem); line-height: 1.8; white-space: pre-wrap; overflow-wrap: anywhere; }
+.card code { color: inherit; font-size: inherit; }
+.card mark { padding: 3px 8px; border-radius: 7px; background: #5b1d12; color: #ffc9be; }
+.card .good { background: var(--lime); color: #11140a; }
+.options { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin: 26px 0 20px; }
+.options button { min-height: 56px; padding: 8px; border: 1px solid #4b5144; border-radius: 16px; background: #1d2119; color: #f4f5ee; font: 600 clamp(.85rem, 1.4vw, 1.05rem) var(--font-mono); cursor: pointer; transition: border-color .15s, transform .15s; }
+.options button:hover:not(:disabled) { border-color: var(--lime); transform: translateY(-2px); }
+.options button[aria-pressed='true'] { border-color: var(--lime); }
+.options button:disabled { cursor: default; }
+.result { min-height: 170px; }
+.result p { margin-top: 12px; color: #d3d6ca; }
+.result strong { color: #fff; }
+.idle { color: #a7ac9c !important; }
+.card .fail { color: #ff9c8a; }
+.card .pass { color: var(--lime); }
+.win a { display: inline-block; margin-top: 18px; padding: 14px 24px; border-radius: 99px; background: var(--lime); color: #11140a; font-weight: 700; }
+@media (max-width: 480px) { .options { gap: 6px; } .options button { padding: 4px; font-size: .78rem; white-space: nowrap; } .card mark { white-space: nowrap; padding: 3px 5px; } }
+@media (max-width: 860px) { .wrap { grid-template-columns: minmax(0, 1fr); gap: 32px; } }
