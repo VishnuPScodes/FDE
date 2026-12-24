@@ -303,8 +303,7 @@ export default function SignInPage() {
         <p className={styles.privacy}>
           By continuing, you agree to our{' '}
           <a href="/privacy" target="_blank">privacy notice</a> and{' '}
-          <a href="/terms" target="_blank">terms of use</a>. We collect device and login data to improve the
-          platform. You can view, export, or delete your data at any time.
+          <a href="/terms" target="_blank">terms of use</a>. You can view, download or delete your data at any time.
         </p>
       </div>
     </div>

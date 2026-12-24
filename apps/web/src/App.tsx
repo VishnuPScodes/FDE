@@ -1,6 +1,6 @@
 import { lazy, Suspense } from 'react';
-import { BrowserRouter, Route, Routes } from 'react-router-dom';
-import { AuthProvider } from './contexts/AuthContext';
+import { BrowserRouter, Navigate, Route, Routes, useLocation } from 'react-router-dom';
+import { AuthProvider, useAuth } from './contexts/AuthContext';
 import { ThemeProvider } from './contexts/ThemeContext';
 
 // Layouts
@@ -27,11 +27,23 @@ const AdminPage = lazy(() => import('./pages/AdminPage'));
 // Guards
 import ProtectedRoute from './components/ProtectedRoute';
 
+// Read once, before Supabase clears it from the address bar. Only this tab was opened from the email.
+const OPENED_FROM_RESET_LINK = /[#&](type=recovery|error_code=otp_expired)\b/.test(window.location.hash);
+
+/** Take people who follow a password-reset link to the form, even if the link opened another page. */
+function RecoveryRedirect() {
+  const { passwordRecovery, user, loading } = useAuth();
+  const { pathname } = useLocation();
+  const needed = OPENED_FROM_RESET_LINK && (passwordRecovery || (!loading && !user && pathname === '/'));
+  return needed && pathname !== '/reset-password' ? <Navigate to="/reset-password" replace /> : null;
+}
+
 export default function App() {
   return (
     <BrowserRouter>
       <ThemeProvider>
         <AuthProvider>
+          <RecoveryRedirect />
           <Suspense fallback={null}>
           <Routes>
             {/* ── Public routes ── */}
