@@ -85,7 +85,7 @@ export default function PrivacyPage() {
           <h2>Contact</h2>
           <p>
             For privacy questions or complaints, email:{' '}
-            <a href="mailto:privacy@fdeplatform.dev">privacy@fdeplatform.dev</a>
+            <a href="mailto:psvishnu131@gmail.com">psvishnu131@gmail.com</a>
           </p>
         </section>
       </div>

@@ -367,7 +367,7 @@ export default function LandingPage() {
               <a href="/roadmap">Full roadmap</a>
               <a href="/privacy">Privacy notice</a>
               <a href="/terms">Terms of use</a>
-              <a href="mailto:support@fdeplatform.dev">Contact</a>
+              <a href="mailto:psvishnu131@gmail.com">Contact</a>
             </nav>
             <p className={styles.footerCopy}>© 2026 FDE Platform. Built in India.</p>
           </div>

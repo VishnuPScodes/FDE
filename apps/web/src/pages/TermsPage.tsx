@@ -84,7 +84,7 @@ export default function TermsPage() {
         <section>
           <h2>Contact</h2>
           <p>
-            Questions? Email: <a href="mailto:support@fdeplatform.dev">support@fdeplatform.dev</a>
+            Questions? Email: <a href="mailto:psvishnu131@gmail.com">psvishnu131@gmail.com</a>
           </p>
         </section>
       </div>
