@@ -10,8 +10,13 @@ import { useCourse } from '../hooks/useCourse';
 import { useProgress } from '../hooks/useProgress';
 import { moduleOrderOf } from '../lib/engagement';
 import { onLevelFirstPassed } from '../lib/progress';
+import TopicStartCard from '../components/TopicStartCard';
+import { useTopicStart } from '../hooks/useTopicStart';
+import { nudgeFor } from '../lib/topic-start';
+import type { TopicStart } from '../lib/topic-start';
 import PassCelebration from '../components/PassCelebration';
 import { isLevelUnlocked, prerequisitesFor } from '../lib/unlocks';
+import LessonCards from '../components/LessonCards';
 import LessonRenderer from '../components/LessonRenderer';
 import styles from './LevelPage.module.css';
 
@@ -65,7 +70,16 @@ export default function LevelPage() {
   }, []);
   const { profile } = useAuth();
   const { curriculum, levels: allLevels } = useCourse();
-  const { passed: passedIds } = useProgress();
+  const { rows, passed: passedIds } = useProgress();
+  const [savedStart, chooseStart] = useTopicStart(level?.module ?? '');
+  const [showHints, setShowHints] = useState(false);
+  const [lessonOpened, setLessonOpened] = useState(false);
+  const [dismissedNudge, setDismissedNudge] = useState('');
+  const [startError, setStartError] = useState('');
+  const saveStart = async (value: TopicStart) => {
+    setStartError('');
+    try { await chooseStart(value); } catch (err) { setStartError(err instanceof Error ? err.message : String(err)); }
+  };
   const [celebrating, setCelebrating] = useState(false);
   const [mobileTab, setMobileTab] = useState<'learn' | 'practice'>('learn');
   const [openAnyway, setOpenAnyway] = useState(false);
@@ -86,6 +100,10 @@ export default function LevelPage() {
       setOpenAnyway(false);
       setCelebrating(false);
       setMobileTab('learn');
+      setShowHints(false);
+      setLessonOpened(false);
+      setDismissedNudge('');
+      setStartError('');
       try {
         const levelData = await loadLevel(levelId);
         setLevel(levelData);
@@ -192,6 +210,48 @@ export default function LevelPage() {
   const previousInModule = modulePosition > 0 ? moduleLevels[modulePosition - 1] : undefined;
   const nextInModule = modulePosition >= 0 ? moduleLevels[modulePosition + 1] : undefined;
 
+  // Ask only at the very start of a topic; otherwise default to the gentlest layout.
+  const askStart = profile !== null && !savedStart && allLevels.length > 0 && !moduleLevels.some((item) => passedIds.has(item.id));
+  const start = savedStart ?? 'never';
+  const lessonFirst = start === 'never';
+  const hintsVisible = start !== 'real' || showHints || hintsRevealed > 0;
+  const attempts = rows.find((row) => row.level_id === level.id)?.attempts ?? 0;
+  const suggestion = askStart ? null : nudgeFor({ start, levelId: level.id, moduleLevelIds: moduleLevels.map((item) => item.id), rows, hintsLeft: hintsRevealed < level.hints.length, hasLesson: lesson !== null && !lessonOpened });
+  // "Not now" hides help until the next failed attempt, and the faster start for the whole topic.
+  const nudgeKey = `${level.id}:${attempts}`;
+  const nudge = suggestion === 'faster' ? (fasterDeclined(level.module) ? null : suggestion) : suggestion;
+  const dismissNudge = () => {
+    setDismissedNudge(nudgeKey);
+    if (nudge === 'faster') declineFaster(level.module);
+  };
+  const takeNudge = () => {
+    setDismissedNudge(nudgeKey);
+    if (nudge === 'faster') { void saveStart('some').then(() => focusSection('level-task')); return; }
+    setMobileTab('learn');
+    if (nudge === 'hint') revealNextHint();
+    else setLessonOpened(true);
+    focusSection(nudge === 'hint' ? 'level-hints' : 'level-lesson');
+  };
+  // Beginners read first and have not reached the task yet, so take them to it.
+  const finishLesson = () => {
+    if (!lessonFirst) setMobileTab('practice');
+    focusSection('level-task');
+  };
+
+  const taskSection = (
+    <div className={styles.taskSection} id="level-task" tabIndex={-1}>
+      <h3 className={styles.sectionLabel}>Task</h3>
+      <div className={styles.taskContent}>
+        <LessonRenderer markdown={level.task} />
+      </div>
+    </div>
+  );
+  const lessonSection = lesson && (
+    <div className={styles.lessonSection} id="level-lesson" tabIndex={-1}>
+      <LessonCards key={`${level.id}:${start}:${lessonOpened}`} startClosed={!lessonFirst} startOpen={lessonOpened} lessonId={resolveRelativePath(level.id, level.lesson ?? '')} markdown={lesson} onDone={finishLesson} />
+    </div>
+  );
+
   if (locked) {
     return (
       <div className={styles.errorPage}>
@@ -266,29 +326,26 @@ export default function LevelPage() {
         <button type="button" aria-pressed={mobileTab === 'practice'} onClick={() => setMobileTab('practice')}>Practice</button>
       </div>
 
+      {nudge && dismissedNudge !== nudgeKey && (
+        <div className={styles.nudge} role="status">
+          <span>{nudge === 'hint' ? 'Not quite there yet. Want a hint?' : nudge === 'lesson' ? 'Want a quick look at the lesson?' : 'You are flying through these. Start with the task from now on?'}</span>
+          <button type="button" className="btn btn-primary btn-sm" onClick={takeNudge}>{nudge === 'hint' ? 'Show a hint' : nudge === 'lesson' ? 'Open lesson' : 'Yes, task first'}</button>
+          <button type="button" className="btn btn-ghost btn-sm" onClick={dismissNudge}>Not now</button>
+        </div>
+      )}
+
       {/* Split pane workspace */}
       <div className={styles.workspace} data-pane={mobileTab} id="level-workspace">
         {/* Left: Lesson + Task */}
         <div className={styles.leftPane} style={{ width: `${splitPos}%` }}>
           <div className={styles.leftPaneContent}>
-            {/* Task description */}
-            <div className={styles.taskSection}>
-              <h3 className={styles.sectionLabel}>Task</h3>
-              <div className={styles.taskContent}>
-                <LessonRenderer markdown={level.task} />
-              </div>
-            </div>
-
-            {/* Lesson content */}
-            {lesson && (
-              <div className={styles.lessonSection}>
-                <h3 className={styles.sectionLabel}>Lesson</h3>
-                <LessonRenderer markdown={lesson} />
-              </div>
-            )}
+            {askStart && <TopicStartCard key={level.module} moduleId={level.module} value={undefined} onChoose={(value) => saveStart(value).then(() => focusSection(value === 'never' ? 'level-lesson' : 'level-task'))} />}
+            {startError && <p className={styles.startError} role="alert">{startError}</p>}
+            {lessonFirst ? <>{lessonSection}{taskSection}</> : <>{taskSection}{lessonSection}</>}
 
             {/* Hints */}
-            <div className={styles.hintsSection}>
+            {hintsVisible ? (
+            <div className={styles.hintsSection} id="level-hints" tabIndex={-1}>
               <h3 className={styles.sectionLabel}>
                 Hints ({hintsRevealed}/{level.hints.length})
               </h3>
@@ -304,6 +361,9 @@ export default function LevelPage() {
                 </button>
               )}
             </div>
+            ) : (
+              <button type="button" className="btn btn-ghost" onClick={() => { setShowHints(true); focusSection('level-hints'); }}>Show hints</button>
+            )}
             <LevelFeedback levelId={level.id} />
             <button type="button" className={`btn btn-primary ${styles.toPractice}`} onClick={() => setMobileTab('practice')}>Start practising →</button>
           </div>
@@ -381,6 +441,25 @@ export default function LevelPage() {
       {celebrating && <PassCelebration level={level} nextLevel={nextLevel} levels={allLevels} onClose={closeCelebration} />}
     </div>
   );
+}
+
+/** Move focus (and the view) to a section once React has rendered it. */
+function focusSection(id: string): void {
+  requestAnimationFrame(() => {
+    const section = document.getElementById(id);
+    section?.focus({ preventScroll: true });
+    section?.scrollIntoView({ block: 'nearest' });
+  });
+}
+
+const fasterKey = (moduleId: string) => `fde-faster-declined:${moduleId}`;
+
+function fasterDeclined(moduleId: string): boolean {
+  try { return localStorage.getItem(fasterKey(moduleId)) === '1'; } catch { return false; }
+}
+
+function declineFaster(moduleId: string): void {
+  try { localStorage.setItem(fasterKey(moduleId), '1'); } catch { /* storage blocked */ }
 }
 
 /**

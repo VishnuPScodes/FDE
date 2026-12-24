@@ -22,6 +22,8 @@ interface UserProfile {
   unlock_all_levels?: boolean;
   /** Levels per day; null until chosen, undefined when the database has no such column yet. */
   daily_goal?: number | null;
+  /** Starting point per topic; undefined when the database has no such column yet. */
+  topic_starts?: Record<string, string>;
 }
 
 interface AuthContextValue {
@@ -47,6 +49,8 @@ interface AuthContextValue {
   acceptConsent: (version: string) => Promise<void>;
   /** Saves the daily goal to the learner's profile; rejects (and undoes it) if that fails. */
   saveDailyGoal: (goal: number) => Promise<void>;
+  /** Saves the starting point chosen for one topic; rejects (and undoes it) if that fails. */
+  saveTopicStart: (moduleId: string, start: string) => Promise<void>;
 }
 
 export type SignUpResult = 'confirm_email' | 'signed_in';
@@ -330,6 +334,19 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
   };
 
+  const saveTopicStart = async (moduleId: string, start: string) => {
+    if (MOCK_AUTH_ENABLED || !user) return;
+    const previous = profile?.topic_starts;
+    setProfile((current) => current ? { ...current, topic_starts: { ...current.topic_starts, [moduleId]: start } } : current);
+    // Merge into the latest saved answers so another device's choices are kept.
+    const latest = await supabase.from('profiles').select('topic_starts').eq('id', user.id).single<{ topic_starts: Record<string, string> }>();
+    const { error } = latest.error ? latest : await supabase.from('profiles').update({ topic_starts: { ...latest.data.topic_starts, [moduleId]: start } }).eq('id', user.id);
+    if (error) {
+      setProfile((current) => current ? { ...current, topic_starts: previous } : current);
+      throw new Error('Could not save your answer. Please try again.');
+    }
+  };
+
   return (
     <AuthContext.Provider
       value={{
@@ -351,6 +368,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         needsConsent,
         acceptConsent,
         saveDailyGoal,
+        saveTopicStart,
       }}
     >
       {children}

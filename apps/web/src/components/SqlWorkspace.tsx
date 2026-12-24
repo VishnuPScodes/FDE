@@ -169,7 +169,8 @@ export default function SqlWorkspace({ level, hintsUsed, onPassed }: SqlWorkspac
       hints_used: hintsUsed,
       time_spent_sec: timeSpentBase.current + Math.floor((Date.now() - startedAt.current) / 1000),
     }).catch(() => undefined);
-  }, [attempts, hintsUsed, level.id, session?.access_token]);
+    // Submitting saves its own attempt; saving here too would record it as failed before it is graded.
+  }, [hintsUsed, level.id, session?.access_token]);
 
   const execute = useCallback(async (sql: string): Promise<SqlQueryResult> => {
     if (!runtimeRef.current || !databaseReady) throw new Error('The SQL database is starting. Try again in a moment.');

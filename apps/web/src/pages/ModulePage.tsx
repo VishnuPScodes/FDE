@@ -1,7 +1,9 @@
 import { Link, useParams } from 'react-router-dom';
+import TopicStartCard from '../components/TopicStartCard';
 import { useAuth } from '../contexts/AuthContext';
 import { useCourse } from '../hooks/useCourse';
 import { useProgress } from '../hooks/useProgress';
+import { useTopicStart } from '../hooks/useTopicStart';
 import { isCoreLevel, levelXp, moduleOrderOf } from '../lib/engagement';
 import { formatMinutes, formatModuleName } from '../lib/format';
 import { phaseStyle } from '../lib/phases';
@@ -14,6 +16,7 @@ export default function ModulePage() {
   const { profile } = useAuth();
   const { curriculum, levels: allLevels, loading } = useCourse();
   const { passed } = useProgress();
+  const [start, chooseStart] = useTopicStart(moduleId);
 
   if (loading) return <div className={styles.page}><div className={`skeleton ${styles.moduleSkeleton}`} role="status" aria-label="Loading topic" /></div>;
 
@@ -60,6 +63,8 @@ export default function ModulePage() {
           <Link className="btn btn-primary" to={`/learn/module/${nextModule}`}>Next topic: {formatModuleName(nextModule)} →</Link>
         ) : null}
       </header>
+
+      {next && <TopicStartCard key={moduleId} moduleId={moduleId} value={start ?? (done > 0 ? 'never' : undefined)} onChoose={chooseStart} />}
 
       <ol className={styles.levelList}>
         {[...core, ...extras].map((level, index) => {
