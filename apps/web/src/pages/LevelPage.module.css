@@ -169,4 +169,35 @@
 .levelNav button:disabled { opacity: .35; cursor: not-allowed; }
 .taskContent > * > :last-child { margin-bottom: 0; }
 
-:global([data-theme='light']) .difficulty { color: #92400e; }
+
+/* Calm layout: surfaces instead of borders, larger reading text */
+.levelHeader { gap: 14px; padding: 14px 22px 12px; border: 0; background: var(--bg-surface); }
+.backBtn { width: 42px; height: 42px; border: 0; border-radius: 50%; background: var(--bg-elevated); color: var(--text-primary); }
+.backBtn:hover { background: var(--bg-overlay); }
+.levelId { color: var(--text-muted); font-size: .9rem; }
+.levelTitle { font-size: 1.45rem; font-weight: 600; line-height: 1.15; letter-spacing: -.035em; }
+.levelMeta { color: var(--text-muted); font-size: .95rem; }
+.levelNav { gap: 6px; }
+.steps { gap: 5px; padding: 0 22px 6px; border: 0; }
+.step::before { height: 7px; }
+.leftPane { border: 0; background: var(--bg-surface); }
+.leftPaneContent { max-width: 740px; margin: 0 auto; padding: 26px clamp(18px, 3vw, 40px) 60px; }
+.splitter { width: 10px; border: 0; background: var(--bg-surface); }
+.splitterHandle { width: 4px; height: 44px; background: var(--bg-muted); }
+.sectionLabel { margin-bottom: 14px; color: var(--text-primary); font-size: 1.35rem; font-weight: 600; letter-spacing: -.03em; text-transform: none; }
+.taskSection { margin-bottom: 38px; }
+.taskContent { padding: 24px 26px; border: 0; border-left: 6px solid var(--color-brand-500); border-radius: 8px 24px 24px 8px; background: var(--bg-elevated); }
+.taskContent > div { color: var(--text-primary); font-size: 1.12rem; }
+.hint { padding: 16px 18px; border: 0; border-radius: 20px; background: var(--bg-elevated); }
+.hint > div { font-size: 1.02rem; }
+.hint > div > :last-child { margin-bottom: 0; }
+.hintNumber { display: none; }
+.nudge { padding: 10px 22px; border: 0; background: var(--bg-overlay); font-size: 1rem; }
+@media (max-width: 768px) {
+  .levelHeader { padding: 10px 14px; }
+  .levelTitle { font-size: 1.2rem; }
+  .levelMeta { display: none; }
+  .steps { gap: 3px; padding: 0 14px 6px; }
+  .leftPaneContent { padding: 20px 16px 40px; }
+  .taskContent { padding: 18px; }
+}

@@ -1,273 +1,47 @@
-/* AppLayout.module.css */
+/* AppLayout.module.css: a slim rail on desktop, bottom tabs on phones */
+.layout { display: grid; grid-template-columns: 92px minmax(0, 1fr); grid-template-rows: var(--header-height) minmax(0, 1fr); height: 100vh; height: 100dvh; background: var(--bg-base); }
 
-.layout {
-  display: grid;
-  grid-template-columns: var(--sidebar-width) 1fr;
-  grid-template-rows: var(--header-height) minmax(0, 1fr);
-  height: 100vh;
-  height: 100dvh;
-}
+.header { grid-column: 1 / -1; display: flex; align-items: center; justify-content: space-between; padding: 0 var(--space-6) 0 0; }
+.headerLeft { width: 92px; text-align: center; }
+.headerRight { display: flex; align-items: center; gap: var(--space-2); }
+.logo { color: var(--text-primary); font-size: 1.4rem; font-weight: 700; letter-spacing: -.05em; }
+.logoMark { color: inherit; }
 
-/* Inside a level the sidebar shrinks to an icon rail so the work gets the space. */
-.focus { --sidebar-width: 64px; }
-.focus .main { padding: 0; overflow: hidden; }
-.focus .sidebarLinks, .focus .sidebarBottom { padding-left: var(--space-2); padding-right: var(--space-2); }
-.focus .sidebarLink, .focus .signOutBtn { justify-content: center; padding: var(--space-3) 0; }
-.focus .sidebarLabel { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; }
+.chip, .themeToggle { display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: 40px; padding: 0 var(--space-3); border: 0; border-radius: var(--radius-full); background: none; color: var(--text-secondary); font: inherit; font-weight: 700; font-variant-numeric: tabular-nums; cursor: pointer; transition: background var(--transition-fast); }
+.chip:hover, .themeToggle:hover { background: var(--bg-elevated); color: var(--text-primary); }
+.themeToggle { width: 40px; padding: 0; }
+.chipLit { color: var(--color-warning-500); }
+:global([data-theme='light']) .chipLit { color: #a84300; }
+.chipDone { color: var(--text-success); }
 
-/* ── Header ── */
-.header {
-  grid-column: 1 / -1;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 0 var(--space-6);
-  background: var(--bg-surface);
-  border-bottom: 1px solid var(--border-subtle);
-  position: sticky;
-  top: 0;
-  z-index: var(--z-sticky);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
-}
+.avatar { display: block; width: 38px; height: 38px; margin-left: var(--space-2); overflow: hidden; border-radius: var(--radius-full); }
+.avatarImg { width: 100%; height: 100%; object-fit: cover; }
+.avatarFallback { display: grid; place-items: center; width: 100%; height: 100%; background: var(--color-brand-500); color: var(--on-brand); font-weight: 700; }
 
-.headerLeft {
-  display: flex;
-  align-items: center;
-  gap: var(--space-4);
-}
+.sidebar { position: relative; display: flex; flex-direction: column; justify-content: space-between; min-height: 0; padding: var(--space-3) 0 var(--space-4); overflow-y: auto; }
+.sidebarLinks { display: grid; gap: var(--space-2); }
+.sidebarLink, .signOutBtn { display: grid; justify-items: center; gap: 4px; width: 100%; padding: var(--space-1) 0; border: 0; background: none; color: var(--text-muted); font: inherit; font-size: var(--text-xs); font-weight: 600; cursor: pointer; }
+.sidebarIcon { display: grid; place-items: center; width: 54px; height: 38px; border-radius: var(--radius-full); transition: background var(--transition-base), color var(--transition-base); }
+.sidebarLink:hover, .signOutBtn:hover { color: var(--text-primary); }
+.sidebarLink:hover .sidebarIcon, .signOutBtn:hover .sidebarIcon { background: var(--bg-elevated); }
+.sidebarLinkActive, .sidebarLinkActive:hover { color: var(--text-primary); }
+.sidebarLinkActive .sidebarIcon, .sidebarLinkActive:hover .sidebarIcon { background: #c9f73a; color: #11140a; }
 
-.headerRight {
-  display: flex;
-  align-items: center;
-  gap: var(--space-4);
-}
+.main { position: relative; /* contains .sr-only text, which would otherwise make the whole page scroll */ min-width: 0; min-height: 0; padding: var(--space-6) clamp(1rem, 4vw, 4rem) var(--space-16); overflow-y: auto; }
+.focus .main { padding: 0; overflow: hidden; border-top-left-radius: 28px; }
+.pageSkeleton { height: 240px; border-radius: var(--radius-2xl); }
 
-.logo {
-  display: flex;
-  align-items: center;
-  text-decoration: none;
-}
-
-.logoMark {
-  font-weight: 800;
-  font-size: var(--text-xl);
-  background: var(--text-brand);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  background-clip: text;
-  letter-spacing: -0.03em;
-}
-
-.themeToggle {
-  width: 36px;
-  height: 36px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: var(--bg-elevated);
-  border: 1px solid var(--border-default);
-  border-radius: var(--radius-md);
-  cursor: pointer;
-  font-size: var(--text-lg);
-  transition: all var(--transition-fast);
-}
-
-.themeToggle:hover {
-  border-color: var(--border-emphasis);
-  background: var(--bg-overlay);
-}
-
-/* Streak and daily goal */
-.chip {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-1);
-  height: 36px;
-  padding: 0 var(--space-3);
-  border: 1px solid var(--border-default);
-  border-radius: var(--radius-full);
-  background: var(--bg-elevated);
-  color: var(--text-secondary);
-  font-size: var(--text-sm);
-  font-weight: 700;
-  font-variant-numeric: tabular-nums;
-  text-decoration: none;
-  transition: border-color var(--transition-fast);
-}
-.chip:hover { border-color: var(--border-emphasis); color: var(--text-primary); }
-.flame { filter: grayscale(1); opacity: .6; }
-.chipLit { color: var(--text-primary); border-color: var(--color-warning-500); }
-.chipLit .flame { filter: none; opacity: 1; }
-.chipDone { color: var(--text-success); border-color: var(--color-success-500); }
-
-.pageSkeleton { height: 240px; border-radius: var(--radius-xl); }
-
-/* Avatar */
-.avatar {
-  display: flex;
-  width: 36px;
-  height: 36px;
-  border-radius: var(--radius-full);
-  overflow: hidden;
-  border: 2px solid var(--border-default);
-  transition: border-color var(--transition-fast);
-  text-decoration: none;
-}
-
-.avatar:hover {
-  border-color: var(--color-brand-500);
-}
-
-.avatarImg {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-
-.avatarFallback {
-  width: 100%;
-  height: 100%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: var(--color-brand-500);
-  color: var(--on-brand);
-  font-weight: 700;
-  font-size: var(--text-sm);
-}
-
-/* ── Sidebar ── */
-.sidebar {
-  position: relative;
-  background: var(--bg-surface);
-  border-right: 1px solid var(--border-subtle);
-  min-height: 0;
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  padding: var(--space-4) 0;
-  overflow-y: auto;
-}
-
-.sidebarLinks {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-1);
-  padding: 0 var(--space-3);
-}
-
-.sidebarLink {
-  display: flex;
-  align-items: center;
-  gap: var(--space-3);
-  padding: var(--space-3) var(--space-4);
-  border-radius: var(--radius-md);
-  font-size: var(--text-sm);
-  font-weight: 500;
-  color: var(--text-secondary);
-  text-decoration: none;
-  transition: all var(--transition-fast);
-}
-
-.sidebarLink:hover {
-  background: var(--bg-elevated);
-  color: var(--text-primary);
-}
-
-.sidebarLinkActive {
-  background: color-mix(in srgb, var(--color-brand-500) 10%, transparent);
-  color: var(--text-brand);
-  font-weight: 600;
-}
-
-.sidebarLinkActive:hover {
-  background: color-mix(in srgb, var(--color-brand-500) 15%, transparent);
-  color: var(--text-brand);
-}
-
-.sidebarIcon {
-  font-size: var(--text-lg);
-  width: 24px;
-  text-align: center;
-  flex-shrink: 0;
-}
-
-.sidebarBottom {
-  padding: 0 var(--space-3);
-  border-top: 1px solid var(--border-subtle);
-  padding-top: var(--space-4);
-  margin-top: var(--space-4);
-}
-
-.signOutBtn {
-  display: flex;
-  align-items: center;
-  gap: var(--space-3);
-  padding: var(--space-3) var(--space-4);
-  border-radius: var(--radius-md);
-  font-size: var(--text-sm);
-  font-weight: 500;
-  color: var(--text-muted);
-  background: none;
-  border: none;
-  cursor: pointer;
-  width: 100%;
-  font-family: var(--font-sans);
-  transition: all var(--transition-fast);
-}
-
-.signOutBtn:hover {
-  background: var(--bg-elevated);
-  color: var(--color-error-400);
-}
-
-/* ── Main ── */
-.main {
-  position: relative; /* contains .sr-only text, which would otherwise make the whole page scroll */
-  overflow-y: auto;
-  min-width: 0;
-  min-height: 0;
-  padding: var(--space-8);
-}
-
-/* ── Responsive: bottom tab bar on phones ── */
 @media (max-width: 768px) {
-  .layout, .focus {
-    grid-template-columns: minmax(0, 1fr);
-    grid-template-rows: var(--header-height) minmax(0, 1fr) auto;
-  }
-
+  .layout { grid-template-columns: minmax(0, 1fr); grid-template-rows: var(--header-height) minmax(0, 1fr) auto; }
   .header { padding: 0 var(--space-4); }
-  .headerRight { gap: var(--space-2); }
-
-  .main {
-    grid-row: 2;
-    padding: var(--space-4);
-  }
-
-  .sidebar {
-    grid-row: 3;
-    padding: 0 0 env(safe-area-inset-bottom);
-    border-right: 0;
-    border-top: 1px solid var(--border-default);
-    overflow: visible;
-  }
-
-  .sidebarLinks { flex-direction: row; gap: 0; padding: var(--space-1); }
-  .sidebarLink {
-    flex: 1;
-    flex-direction: column;
-    justify-content: center;
-    gap: 0;
-    min-width: 0;
-    padding: var(--space-2) 0;
-    font-size: var(--text-xs);
-  }
-  .sidebarBottom { display: none; }
-
-  /* A level has its own Back button and needs the height. */
-  .focus .sidebar { display: none; }
+  .headerLeft { width: auto; }
+  .headerRight { gap: 0; }
+  .main { grid-row: 2; padding: var(--space-3) var(--space-4) var(--space-10); }
+  .focus .main { border-radius: 0; }
+  .sidebar { grid-row: 3; padding: var(--space-2) var(--space-2) calc(var(--space-2) + env(safe-area-inset-bottom)); border-top: 1px solid var(--border-default); overflow: visible; }
+  .sidebarLinks { display: flex; }
+  .sidebarLink { flex: 1; min-width: 0; }
+  .sidebarBottom, .focus .sidebar { display: none; }
 }
 
 /* ── Offline indicator (fixed pill; does not affect grid) ── */

@@ -6,6 +6,7 @@ import { useProgress } from '../hooks/useProgress';
 import { dayStreak, levelXp, passedToday, rankFor, totalXp } from '../lib/engagement';
 import { passLine } from '../lib/zoya';
 import { useZoya } from '../hooks/useZoya';
+import Icon from './Icon';
 import ZoyaAvatar from './ZoyaAvatar';
 import styles from './PassCelebration.module.css';
 
@@ -58,8 +59,8 @@ export default function PassCelebration({ level, nextLevel, levels, onClose }: P
         <div className={styles.bar}><span style={{ width: `${rank.percent}%` }} /></div>
         <p className={styles.note}>{rank.next ? `${rank.toNext.toLocaleString()} XP to ${rank.next}` : 'Top rank reached'}</p>
         <ul className={styles.facts}>
-          <li>🔥 {streak} day streak</li>
-          <li>{today >= goal ? '✓ Daily goal reached' : `🎯 ${today}/${goal} today`}</li>
+          <li><Icon name="flame" size={20} />{streak} day streak</li>
+          <li><Icon name={today >= goal ? 'check' : 'target'} size={20} />{today >= goal ? 'Daily goal reached' : `${today}/${goal} today`}</li>
         </ul>
         <div className={styles.actions}>
           <Link className="btn btn-primary btn-lg" to={nextLevel ? `/level/${nextLevel.id}` : '/learn'}>{nextLevel ? `Next: ${nextLevel.title}` : 'Browse topics'} →</Link>

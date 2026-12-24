@@ -6,7 +6,9 @@ import { useProgress } from '../hooks/useProgress';
 import { useTopicStart } from '../hooks/useTopicStart';
 import { isCoreLevel, levelXp, moduleOrderOf } from '../lib/engagement';
 import { formatMinutes, formatModuleName } from '../lib/format';
-import { phaseStyle } from '../lib/phases';
+import Icon from '../components/Icon';
+import ZoyaAvatar from '../components/ZoyaAvatar';
+import { useZoya } from '../hooks/useZoya';
 import { isLevelUnlocked } from '../lib/unlocks';
 import styles from './LearnPage.module.css';
 
@@ -16,12 +18,12 @@ export default function ModulePage() {
   const { profile } = useAuth();
   const { curriculum, levels: allLevels, loading } = useCourse();
   const { passed } = useProgress();
+  const [zoya] = useZoya();
   const [start, chooseStart] = useTopicStart(moduleId);
 
   if (loading) return <div className={styles.page}><div className={`skeleton ${styles.moduleSkeleton}`} role="status" aria-label="Loading topic" /></div>;
 
   const phase = curriculum?.phases.find((item) => item.weeks.some((week) => week.modules.includes(moduleId)));
-  const week = phase?.weeks.find((item) => item.modules.includes(moduleId));
   const levels = allLevels.filter((level) => level.module === moduleId).sort((a, b) => a.order - b.order);
 
   if (levels.length === 0) {
@@ -45,42 +47,35 @@ export default function ModulePage() {
   const nextModule = order.slice(order.indexOf(moduleId) + 1).find((id) => allLevels.some((level) => level.module === id));
 
   return (
-    <div className={styles.page} style={{ '--phase-color': phaseStyle(phase?.id ?? 0).color } as React.CSSProperties}>
-      <Link to={phase ? `/learn?phase=${phase.id}` : '/learn'} className={styles.breadcrumb}>← {phase ? `Phase ${phase.id}: ${phase.title}` : 'All topics'}</Link>
-      <header className={styles.moduleHeader}>
-        {week && <span className={styles.moduleWeek}>Week {week.week} · {week.title}</span>}
-        <h1 className={styles.moduleTitle}>{formatModuleName(moduleId)}</h1>
-        <div className={styles.moduleBar} role="progressbar" aria-label="Topic progress" aria-valuemin={0} aria-valuemax={100} aria-valuenow={percent}>
-          <div className={styles.moduleBarFill} style={{ width: `${percent}%` }} />
-        </div>
-        <div className={styles.moduleMeta}>
-          <span>{done}/{core.length} levels passed</span>
-          <span>{next ? `About ${formatMinutes(minutesLeft)} left` : 'Topic complete 🎉'}</span>
-        </div>
+    <div className={`${styles.page} ${styles.topicPage}`}>
+      <div className={styles.topicSide}>
+        <Link to={phase ? `/learn?phase=${phase.id}` : '/learn'} className={styles.breadcrumb}><Icon name="back" size={20} />{phase ? phase.title : 'All topics'}</Link>
+        <h1 className={styles.topicTitle}>{formatModuleName(moduleId)}</h1>
+        <div className={styles.topicBar} role="progressbar" aria-label="Topic progress" aria-valuemin={0} aria-valuemax={100} aria-valuenow={percent}><span style={{ width: `${percent}%` }} /></div>
+        <p className={styles.topicMeta}>{next ? `${done} of ${core.length} done. About ${formatMinutes(minutesLeft)} left.` : 'All done. This one is yours now.'}</p>
         {next ? (
-          <Link className="btn btn-primary" to={`/level/${next.id}`}>{done === 0 ? 'Start' : 'Continue'}: {next.title} →</Link>
+          <Link className={`btn btn-primary ${styles.topicGo}`} to={`/level/${next.id}`}>{done === 0 ? 'Start' : 'Continue'}<Icon name="right" size={22} /></Link>
         ) : nextModule ? (
-          <Link className="btn btn-primary" to={`/learn/module/${nextModule}`}>Next topic: {formatModuleName(nextModule)} →</Link>
+          <Link className={`btn btn-primary ${styles.topicGo}`} to={`/learn/module/${nextModule}`}>Next: {formatModuleName(nextModule)}<Icon name="right" size={22} /></Link>
         ) : null}
-      </header>
+        {next && <div className={styles.topicStart}><TopicStartCard key={moduleId} moduleId={moduleId} value={start ?? (done > 0 ? 'never' : undefined)} onChoose={chooseStart} /></div>}
+      </div>
 
-      {next && <TopicStartCard key={moduleId} moduleId={moduleId} value={start ?? (done > 0 ? 'never' : undefined)} onChoose={chooseStart} />}
-
-      <ol className={styles.levelList}>
+      <ol className={styles.trail}>
         {[...core, ...extras].map((level, index) => {
           const isPassed = passed.has(level.id);
           const unlocked = isLevelUnlocked(level, allLevels, passed, profile?.unlock_all_levels);
           const isNext = level.id === next?.id;
           return (
-            <li key={level.id}>
-              <Link to={`/level/${level.id}`} className={`${styles.levelRow} ${isNext ? styles.levelNext : ''} ${unlocked ? '' : styles.lockedLink}`}>
-                <span className={`${styles.levelNumber} ${isPassed ? styles.levelNumberDone : ''}`} aria-hidden="true">{isPassed ? '✓' : !unlocked ? '🔒' : isCoreLevel(level) ? index + 1 : '★'}</span>
+            <li key={level.id} className={`${isPassed ? styles.levelDone : ''} ${isNext ? styles.levelNext : ''}`} style={{ '--shift': [0, 1, 2, 1][index % 4] } as React.CSSProperties}>
+              <Link to={`/level/${level.id}`}>
+                <span className={styles.levelNode} aria-hidden="true">{isPassed ? <Icon name="check" size={28} /> : !unlocked ? <Icon name="lock" /> : isCoreLevel(level) ? index + 1 : <Icon name="star" />}</span>
                 <span className={styles.levelName}>
-                  {level.title}
+                  <strong>{level.title}</strong>
                   <span className="sr-only">{isPassed ? ', passed' : unlocked ? '' : ', locked'}</span>
-                  <small>{isCoreLevel(level) ? '' : 'Real-world extra · '}{level.type} · {level.estimated_minutes} min</small>
+                  <small>{isCoreLevel(level) ? '' : 'Real-world extra, '}{isPassed ? `${levelXp(level)} XP earned` : `${level.estimated_minutes} min, +${levelXp(level)} XP`}</small>
                 </span>
-                <span className={isPassed ? styles.xpEarned : styles.xp}>{isPassed ? '' : '+'}{levelXp(level)} XP</span>
+                {isNext && zoya && <span className={styles.levelZoya}><ZoyaAvatar size={64} /></span>}
               </Link>
             </li>
           );

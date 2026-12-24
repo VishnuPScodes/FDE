@@ -3,6 +3,7 @@ import { useTheme } from '../contexts/ThemeContext';
 import { useRef, useState } from 'react';
 import { getLocalProgress, importProgressRows, parseProgressImport, serializeProgressExport } from '../lib/progress';
 import { useNavigate } from 'react-router-dom';
+import Icon from '../components/Icon';
 import ZoyaAvatar from '../components/ZoyaAvatar';
 import { useZoya } from '../hooks/useZoya';
 import AiKeySettings from '../components/AiKeySettings';
@@ -134,7 +135,7 @@ export default function SettingsPage() {
             onClick={() => setTheme('dark')}
             id="theme-dark"
           >
-            <span className={styles.themeIcon}>🌙</span>
+            <Icon name="moon" />
             <span>Dark</span>
           </button>
           <button
@@ -142,7 +143,7 @@ export default function SettingsPage() {
             onClick={() => setTheme('light')}
             id="theme-light"
           >
-            <span className={styles.themeIcon}>☀️</span>
+            <Icon name="sun" />
             <span>Light</span>
           </button>
         </div>

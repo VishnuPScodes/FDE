@@ -1,4 +1,4 @@
-.dialog { width: min(420px, calc(100vw - 2rem)); margin: auto; padding: 0; overflow: hidden; border: 1px solid var(--border-default); border-radius: var(--radius-xl); background: var(--bg-surface); color: var(--text-primary); box-shadow: var(--shadow-lg); animation: rise .3s ease-out; }
+.dialog { width: min(420px, calc(100vw - 2rem)); margin: auto; padding: 0; overflow: hidden; border: 1px solid var(--border-default); border-radius: 36px; background: var(--bg-surface); color: var(--text-primary); box-shadow: var(--shadow-lg); animation: rise .3s ease-out; }
 .dialog::backdrop { background: rgba(0, 0, 0, .65); }
 .body { position: relative; padding: var(--space-8) var(--space-6) var(--space-6); text-align: center; }
 .zoya { display: grid; place-items: center; margin-bottom: var(--space-3); animation: pop .45s both cubic-bezier(.3, 1.6, .6, 1); }
@@ -17,3 +17,5 @@
 @keyframes grow { from { transform: scaleX(0); } }
 @keyframes fall { 0% { opacity: 1; transform: none; } 100% { opacity: 0; transform: translateY(420px) rotate(400deg); } }
 @media (prefers-reduced-motion: reduce) { .confetti { display: none; } }
+
+.facts li { display: inline-flex; align-items: center; gap: 6px; }

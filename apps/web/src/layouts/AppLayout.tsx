@@ -1,5 +1,7 @@
 import { Suspense, useEffect, useRef } from 'react';
 import { Link, Outlet, NavLink, useLocation, useNavigate } from 'react-router-dom';
+import Icon from '../components/Icon';
+import type { IconName } from '../components/Icon';
 import { useAuth } from '../contexts/AuthContext';
 import { useTheme } from '../contexts/ThemeContext';
 import { useDailyGoal } from '../hooks/useDailyGoal';
@@ -10,11 +12,11 @@ import { dayStreak, passedToday } from '../lib/engagement';
 import { getProgress } from '../lib/progress';
 import styles from './AppLayout.module.css';
 
-const NAV_ITEMS = [
-  { to: '/dashboard', id: 'dashboard', icon: '📊', label: 'Dashboard' },
-  { to: '/learn', id: 'learn', icon: '📚', label: 'Learn' },
-  { to: '/profile', id: 'profile', icon: '👤', label: 'Profile' },
-  { to: '/settings', id: 'settings', icon: '⚙️', label: 'Settings' },
+const NAV_ITEMS: { to: string; id: string; icon: IconName; label: string }[] = [
+  { to: '/dashboard', id: 'dashboard', icon: 'home', label: 'Today' },
+  { to: '/learn', id: 'learn', icon: 'path', label: 'Learn' },
+  { to: '/profile', id: 'profile', icon: 'person', label: 'Profile' },
+  { to: '/settings', id: 'settings', icon: 'sliders', label: 'Settings' },
 ];
 
 export default function AppLayout() {
@@ -43,7 +45,7 @@ export default function AppLayout() {
   const today = passedToday(rows);
   const goalDone = today >= goal;
   const isActive = (to: string) => pathname.startsWith(to) || (to === '/learn' && focusMode);
-  const items = profile?.role === 'admin' ? [...NAV_ITEMS, { to: '/admin', id: 'admin', icon: '🛡️', label: 'Admin' }] : NAV_ITEMS;
+  const items = profile?.role === 'admin' ? [...NAV_ITEMS, { to: '/admin', id: 'admin', icon: 'shield' as const, label: 'Admin' }] : NAV_ITEMS;
 
   return (
     <div className={`${styles.layout} ${focusMode ? styles.focus : ''}`}>
@@ -56,10 +58,10 @@ export default function AppLayout() {
         </div>
         <div className={styles.headerRight}>
           <Link to="/dashboard" className={`${styles.chip} ${streak > 0 && today > 0 ? styles.chipLit : ''}`} aria-label={`${streak} day streak`} title={streak === 0 ? 'Pass a level to start a streak' : today > 0 ? `${streak} day streak` : `${streak} day streak. Pass a level today to extend it`}>
-            <span aria-hidden="true" className={styles.flame}>🔥</span>{streak}
+            <Icon name="flame" size={20} />{streak}
           </Link>
           <Link to="/dashboard" className={`${styles.chip} ${goalDone ? styles.chipDone : ''}`} aria-label={`Daily goal: ${today} of ${goal} levels`} title="Levels passed today">
-            <span aria-hidden="true">{goalDone ? '✓' : '🎯'}</span>{today}/{goal}
+            <Icon name={goalDone ? 'check' : 'target'} size={20} />{today}/{goal}
           </Link>
           <button
             className={styles.themeToggle}
@@ -67,7 +69,7 @@ export default function AppLayout() {
             aria-label={`Switch to ${theme === 'dark' ? 'light' : 'dark'} mode`}
             id="theme-toggle"
           >
-            {theme === 'dark' ? '☀️' : '🌙'}
+            <Icon name={theme === 'dark' ? 'sun' : 'moon'} size={20} />
           </button>
           {profile && (
             <NavLink to="/profile" className={styles.avatar} id="user-avatar" aria-label="Your profile">
@@ -103,17 +105,16 @@ export default function AppLayout() {
               to={item.to}
               className={`${styles.sidebarLink} ${isActive(item.to) ? styles.sidebarLinkActive : ''}`}
               aria-current={isActive(item.to) ? 'page' : undefined}
-              title={focusMode ? item.label : undefined}
               id={`nav-${item.id}`}
             >
-              <span className={styles.sidebarIcon} aria-hidden="true">{item.icon}</span>
+              <span className={styles.sidebarIcon}><Icon name={item.icon} /></span>
               <span className={styles.sidebarLabel}>{item.label}</span>
             </Link>
           ))}
         </div>
         <div className={styles.sidebarBottom}>
-          <button className={styles.signOutBtn} onClick={() => void handleSignOut()} id="sign-out-btn" title={focusMode ? 'Sign out' : undefined}>
-            <span className={styles.sidebarIcon} aria-hidden="true">🚪</span>
+          <button className={styles.signOutBtn} onClick={() => void handleSignOut()} id="sign-out-btn">
+            <span className={styles.sidebarIcon}><Icon name="out" /></span>
             <span className={styles.sidebarLabel}>Sign out</span>
           </button>
         </div>

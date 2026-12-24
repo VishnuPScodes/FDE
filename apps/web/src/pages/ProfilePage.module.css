@@ -1,5 +1,5 @@
-.page { max-width: 900px; }
-.heading { font-size: var(--text-3xl); font-weight: 700; margin-bottom: var(--space-8); }
+.page { max-width: 980px; margin: 0 auto; }
+.heading { font-size: clamp(2.6rem, 6vw, 5rem); font-weight: 600; line-height: .95; letter-spacing: -.06em; margin-bottom: var(--space-8); }
 
 /* Profile card */
 .profileCard {

@@ -10,6 +10,7 @@ import { useCourse } from '../hooks/useCourse';
 import { useProgress } from '../hooks/useProgress';
 import { moduleOrderOf } from '../lib/engagement';
 import { onLevelFirstPassed } from '../lib/progress';
+import Icon from '../components/Icon';
 import ZoyaAvatar from '../components/ZoyaAvatar';
 import { useZoya } from '../hooks/useZoya';
 import TopicStartCard from '../components/TopicStartCard';
@@ -243,7 +244,7 @@ export default function LevelPage() {
 
   const taskSection = (
     <div className={styles.taskSection} id="level-task" tabIndex={-1}>
-      <h3 className={styles.sectionLabel}>Task</h3>
+      <h2 className={styles.sectionLabel}>Your task</h2>
       <div className={styles.taskContent}>
         <LessonRenderer markdown={level.task} />
       </div>
@@ -278,27 +279,18 @@ export default function LevelPage() {
       )}
       {/* Level header bar */}
       <div className={styles.levelHeader}>
-        <button className={styles.backBtn} onClick={() => void navigate(modulePath)} aria-label={`Back to ${formatModuleName(level.module)}`} title={`Back to ${formatModuleName(level.module)}`}>
-          ←
-        </button>
+        <button className={styles.backBtn} onClick={() => void navigate(modulePath)} aria-label={`Back to ${formatModuleName(level.module)}`} title={`Back to ${formatModuleName(level.module)}`}><Icon name="back" size={22} /></button>
         <div className={styles.levelInfo}>
           <span className={styles.levelId}>
-            {modulePosition >= 0 ? `Level ${modulePosition + 1} of ${moduleLevels.length} in ${formatModuleName(level.module)}` : level.id}
+            {modulePosition >= 0 ? `${formatModuleName(level.module)}, ${modulePosition + 1} of ${moduleLevels.length}` : level.id}
           </span>
           <h1 className={styles.levelTitle}>{level.title}</h1>
         </div>
         <nav className={styles.levelNav} aria-label="Levels in this module">
-          <button className={styles.backBtn} disabled={!previousInModule} onClick={() => previousInModule && void navigate(`/level/${previousInModule.id}`)} aria-label="Previous level" title={previousInModule?.title}>‹</button>
-          <button className={styles.backBtn} disabled={!nextInModule} onClick={() => nextInModule && void navigate(`/level/${nextInModule.id}`)} aria-label="Next level" title={nextInModule?.title}>›</button>
+          <button className={styles.backBtn} disabled={!previousInModule} onClick={() => previousInModule && void navigate(`/level/${previousInModule.id}`)} aria-label="Previous level" title={previousInModule?.title}><Icon name="left" size={22} /></button>
+          <button className={styles.backBtn} disabled={!nextInModule} onClick={() => nextInModule && void navigate(`/level/${nextInModule.id}`)} aria-label="Next level" title={nextInModule?.title}><Icon name="right" size={22} /></button>
         </nav>
-        <div className={styles.levelMeta}>
-          <span className={`badge badge-brand`}>{level.type}</span>
-          <span className={styles.difficulty}>
-            {'★'.repeat(level.difficulty)}
-            {'☆'.repeat(5 - level.difficulty)}
-          </span>
-          <span className={styles.time}>~{level.estimated_minutes} min</span>
-        </div>
+        <p className={styles.levelMeta}>{level.estimated_minutes} min, {['', 'easy', 'easy', 'medium', 'hard', 'very hard'][level.difficulty] ?? 'medium'}</p>
         {isPassed && (
           <div className={styles.passedActions}>
             <span className="badge badge-success">✓ Passed</span>
@@ -351,7 +343,7 @@ export default function LevelPage() {
             {hintsVisible ? (
             <div className={styles.hintsSection} id="level-hints" tabIndex={-1}>
               <h3 className={styles.sectionLabel}>
-                Hints ({hintsRevealed}/{level.hints.length})
+                Stuck?
               </h3>
               {zoya && hintsRevealed > 0 && <div className={styles.hintHost}><ZoyaAvatar mood="thinking" size={44} /><span>{hintsRevealed === level.hints.length ? 'That’s everything I’ve got. You can do this.' : 'Try this first.'}</span></div>}
               {level.hints.slice(0, hintsRevealed).map((hint, idx) => (

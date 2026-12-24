@@ -1,5 +1,5 @@
-.page { max-width: 700px; }
-.heading { font-size: var(--text-3xl); font-weight: 700; margin-bottom: var(--space-10); }
+.page { max-width: 980px; margin: 0 auto; }
+.heading { font-size: clamp(2.6rem, 6vw, 5rem); font-weight: 600; line-height: .95; letter-spacing: -.06em; margin-bottom: var(--space-10); }
 .section { margin-bottom: var(--space-10); }
 .sectionTitle { font-size: var(--text-xl); font-weight: 700; margin-bottom: var(--space-2); }
 .sectionDesc { font-size: var(--text-sm); color: var(--text-secondary); margin-bottom: var(--space-6); line-height: var(--leading-relaxed); }

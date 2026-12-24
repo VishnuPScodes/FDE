@@ -5,7 +5,10 @@ import { useCourse } from '../hooks/useCourse';
 import { useProgress } from '../hooks/useProgress';
 import { isCoreLevel, orderedCoreLevels, readLastLevelId, resumeLevel } from '../lib/engagement';
 import { formatModuleName } from '../lib/format';
-import { phaseStyle } from '../lib/phases';
+import { PHASE_INFO } from '../prerender/phase-info';
+import Icon from '../components/Icon';
+import ZoyaAvatar from '../components/ZoyaAvatar';
+import { useZoya } from '../hooks/useZoya';
 import styles from './LearnPage.module.css';
 
 const MAX_RESULTS = 50;
@@ -75,16 +78,11 @@ export default function LearnPage() {
   return (
     <div className={styles.page}>
       <div className={styles.headerRow}>
-        <div>
-          <h1 className={styles.heading}>Learn</h1>
-          <p className={styles.subtitle}>
-            {curriculum.phases.flatMap((phase) => phase.weeks).length} weeks · {curriculum.phases.length} phases · Your path to becoming an FDE.
-          </p>
-        </div>
+        <h1 className={styles.heading}>{passed.size === 0 ? 'Your path starts here' : 'Your path'}</h1>
         <input
           type="search"
           className={styles.search}
-          placeholder="Search levels (title, topic, tool)…"
+          placeholder="Find a level, topic or tool"
           aria-label="Search levels"
           value={query}
           onChange={(event) => setQuery(event.target.value)}
@@ -92,7 +90,7 @@ export default function LearnPage() {
       </div>
 
       {searching ? <SearchResults query={query} levels={levels} passed={passed} /> : (
-        <div className={styles.phaseList}>
+        <div className={styles.road}>
           {curriculum.phases.map((phase) => (
             <PhaseAccordion
               key={phase.id}
@@ -143,49 +141,44 @@ function PhaseAccordion({ phase, levels, passed, currentModule, expanded, onTogg
   expanded: boolean;
   onToggle: () => void;
 }) {
-  const { color, icon } = phaseStyle(phase.id);
-  const modules = new Set(phase.weeks.flatMap((week) => week.modules));
-  const phaseLevels = levels.filter((level) => isCoreLevel(level) && modules.has(level.module));
+  const [zoya] = useZoya();
+  const modules = phase.weeks.flatMap((week) => week.modules);
+  const phaseLevels = levels.filter((level) => isCoreLevel(level) && modules.includes(level.module));
   const done = phaseLevels.filter((level) => passed.has(level.id)).length;
-  const percent = phaseLevels.length ? Math.round((done / phaseLevels.length) * 100) : 0;
+  const share = phaseLevels.length ? done / phaseLevels.length : 0;
+  const isCurrent = currentModule !== undefined && modules.includes(currentModule);
   const project = levels.find((level) => level.id === phase.project);
 
   return (
-    <div
+    <section
       id={`phase-${phase.id}`}
-      className={`${styles.phaseCard} ${expanded ? styles.phaseCardExpanded : ''}`}
-      style={{ '--phase-color': color } as React.CSSProperties}
+      className={`${styles.stop} ${expanded ? styles.stopOpen : ''} ${share === 1 ? styles.stopDone : ''} ${isCurrent ? styles.stopCurrent : ''}`}
+      style={{ '--done': share } as React.CSSProperties}
     >
-      <button id={`phase-${phase.id}-toggle`} className={styles.phaseHeader} onClick={onToggle} aria-expanded={expanded}>
-        <span className={styles.phaseIcon} aria-hidden="true">{icon}</span>
-        <span className={styles.phaseText}>
-          <span className={styles.phaseLabel}>Phase {phase.id} · {phase.weeks.length} week{phase.weeks.length !== 1 ? 's' : ''}</span>
-          <span className={styles.phaseTitle}>{phase.title}</span>
-          <span className={styles.phaseBar} aria-hidden="true"><span style={{ width: `${percent}%` }} /></span>
-        </span>
-        <span className={styles.phaseCount}>{done}/{phaseLevels.length}<span className="sr-only"> levels passed</span></span>
-        <span className={`${styles.chevron} ${expanded ? styles.chevronOpen : ''}`} aria-hidden="true">▾</span>
+      <span className={styles.node} aria-hidden="true">{share === 1 ? <Icon name="check" size={20} /> : null}</span>
+      <button id={`phase-${phase.id}-toggle`} className={styles.stopHeader} onClick={onToggle} aria-expanded={expanded}>
+        <span className={styles.stopTitle}>{phase.title}</span>
+        <span className={styles.stopCount}>{done}/{phaseLevels.length}<span className="sr-only"> levels passed</span></span>
+        <span className={styles.stopPromise}>{PHASE_INFO[phase.id]?.promise}</span>
       </button>
 
       {expanded && (
-        <div className={styles.phaseBody}>
+        <div className={styles.stopBody}>
           {phase.weeks.map((week) => (
-            <div key={week.week} className={styles.weekCard}>
-              <div className={styles.weekHeader}>
-                <span className={styles.weekNumber}>Week {week.week}</span>
-                <h2 className={styles.weekTitle}>{week.title}</h2>
-              </div>
-              <div className={styles.moduleList}>
+            <div key={week.week}>
+              <h2 className={styles.weekTitle}><span>Week {week.week}</span>{week.title}</h2>
+              <div className={styles.topics}>
                 {week.modules.map((mod) => {
                   const own = levels.filter((level) => level.module === mod && isCoreLevel(level));
                   const ownDone = own.filter((level) => passed.has(level.id)).length;
                   const complete = own.length > 0 && ownDone === own.length;
+                  const here = mod === currentModule;
                   return (
-                    <Link key={mod} to={`/learn/module/${mod}`} className={`${styles.moduleLink} ${mod === currentModule ? styles.moduleCurrent : ''}`}>
-                      <span className={`${styles.moduleDot} ${complete ? styles.moduleDotDone : ''}`} aria-hidden="true">{complete ? '✓' : ''}</span>
-                      <span>{formatModuleName(mod)}</span>
-                      {mod === currentModule && <span className={styles.hereTag}>You are here</span>}
-                      <small>{own.length === 0 ? 'Coming soon' : `${ownDone}/${own.length} levels`}</small>
+                    <Link key={mod} to={`/learn/module/${mod}`} className={`${styles.topic} ${here ? styles.topicHere : ''}`} style={{ '--done': own.length ? ownDone / own.length : 0 } as React.CSSProperties}>
+                      {here && zoya && <span className={styles.topicZoya}><ZoyaAvatar size={58} /></span>}
+                      <span className={styles.topicState}>{here ? 'You are here' : complete ? <><Icon name="check" size={18} /> Done</> : ''}</span>
+                      <strong>{formatModuleName(mod)}</strong>
+                      <span className={styles.topicCount}>{own.length === 0 ? 'Coming soon' : `${ownDone} of ${own.length}`}</span>
                     </Link>
                   );
                 })}
@@ -193,13 +186,13 @@ function PhaseAccordion({ phase, levels, passed, currentModule, expanded, onTogg
             </div>
           ))}
           {phase.project && (
-            <div className={styles.projectBadge}>
-              🏗️ Project checkpoint:{' '}
-              {project ? <Link to={`/level/${project.id}`}><strong>{project.title}</strong></Link> : <strong>{phase.project}</strong>}
-            </div>
+            <p className={styles.project}>
+              <span>You finish with</span>
+              {project ? <Link to={`/level/${project.id}`}>{project.title}</Link> : phase.project}
+            </p>
           )}
         </div>
       )}
-    </div>
+    </section>
   );
 }
