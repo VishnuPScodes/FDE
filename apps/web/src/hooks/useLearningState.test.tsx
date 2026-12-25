@@ -51,6 +51,20 @@ describe('useLearningState', () => {
     expect(result.current.state.days).toEqual({ [today]: 3 });
   });
 
+  it('tries a failed save again when the profile is loaded again, once', async () => {
+    auth.saveLearningState.mockRejectedValue(new Error('offline'));
+    setLearningOwner('fay');
+    localStorage.setItem('fde-learning:v1:fay', JSON.stringify({ days: { [today]: 3 } }));
+    auth.profile = { id: 'fay', learning_state: {} };
+    const { rerender } = renderHook(() => useLearningState());
+    await act(async () => { await Promise.resolve(); });
+    auth.profile = { id: 'fay', learning_state: {} };
+    rerender();
+    await act(async () => { await Promise.resolve(); });
+    rerender();
+    expect(auth.saveLearningState).toHaveBeenCalledTimes(2);
+  });
+
   it('ignores a profile that belongs to someone else during a change of account', () => {
     setLearningOwner('eve');
     auth.profile = { id: 'ann', learning_state: { days: { '2026-01-01': 4 } } };

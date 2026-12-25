@@ -3,7 +3,7 @@ import type { ReactNode } from 'react';
 import type { User, Session } from '@supabase/supabase-js';
 import { supabase } from '../lib/supabase';
 import { collectDeviceInfo } from '../lib/device-info';
-import { adoptGuestLearningState, mergeLearningState, parseLearningState, setLearningOwner } from '../lib/learning-state';
+import { adoptGuestLearningState, localDay, mergeLearningState, parseLearningState, setLearningOwner } from '../lib/learning-state';
 import type { LearningState } from '../lib/learning-state';
 import { adoptGuestProgress, setProgressOwner } from '../lib/progress';
 import { adoptGuestFiles } from '../lib/virtual-files';
@@ -46,6 +46,21 @@ function forgetOtherAccount(userId: string): void {
     }
     localStorage.setItem(LAST_USER_KEY, userId);
   } catch { /* storage blocked */ }
+}
+
+const LOGIN_KEY = 'fde-login-recorded';
+
+/**
+ * Supabase reports SIGNED_IN in every open tab each time one is looked at again.
+ * True only for a real sign-in, or the first use on a new day.
+ */
+function isNewLogin(user: User): boolean {
+  const login = `${user.id}:${user.last_sign_in_at ?? ''}:${localDay(new Date())}`;
+  try {
+    if (localStorage.getItem(LOGIN_KEY) === login) return false;
+    localStorage.setItem(LOGIN_KEY, login);
+  } catch { /* storage blocked */ }
+  return true;
 }
 
 interface AuthContextValue {
@@ -246,8 +261,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       applySession(s);
       if (s?.user) {
         await fetchProfile();
-        // Record login event on sign-in or token refresh
-        if (_event === 'SIGNED_IN' && s.access_token) {
+        if (_event === 'SIGNED_IN' && s.access_token && isNewLogin(s.user)) {
           void recordLoginEvent(s.access_token);
           // Update last_login_at
           await supabase
@@ -390,20 +404,29 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
   };
 
-  const saveLearningState = async (state: LearningState) => {
-    if (MOCK_AUTH_ENABLED || !user || profile?.learning_state === undefined) return;
-    const previous = profile.learning_state;
-    const mine = (current: UserProfile | null) => current?.id === user.id;
-    setProfile((current) => current && mine(current) ? { ...current, learning_state: state } : current);
-    // Merge into the latest saved state so another device's reviews are kept.
-    const latest = await supabase.from('profiles').select('learning_state').eq('id', user.id).single<{ learning_state: unknown }>();
-    const merged = latest.error ? state : mergeLearningState(parseLearningState(latest.data.learning_state), state);
-    const { error } = latest.error ? latest : await supabase.from('profiles').update({ learning_state: merged }).eq('id', user.id);
-    if (error) {
-      setProfile((current) => current && mine(current) && current.learning_state === state ? { ...current, learning_state: previous } : current);
-      throw new Error('Could not save this to your account. It is still saved in this browser.');
-    }
-    setProfile((current) => current && mine(current) ? { ...current, learning_state: mergeLearningState(merged, parseLearningState(current.learning_state)) } : current);
+  /** What still has to be sent, and the save that is running. Overlapping saves would overwrite each other. */
+  const unsavedLearning = useRef<{ id: string; state: LearningState } | null>(null);
+  const learningQueue = useRef<Promise<void>>(Promise.resolve());
+
+  const saveLearningState = (state: LearningState): Promise<void> => {
+    if (MOCK_AUTH_ENABLED || !user || profile?.learning_state === undefined) return Promise.resolve();
+    const { id } = user;
+    const waiting = unsavedLearning.current;
+    unsavedLearning.current = { id, state: waiting?.id === id ? mergeLearningState(waiting.state, state) : state };
+    const send = async () => {
+      const next = unsavedLearning.current;
+      if (next?.id !== id) return; // an earlier save took this change along
+      unsavedLearning.current = null;
+      // Merge into the latest saved state so another device's reviews are kept.
+      const latest = await supabase.from('profiles').select('learning_state').eq('id', id).single<{ learning_state: unknown }>();
+      const merged = latest.error ? next.state : mergeLearningState(parseLearningState(latest.data.learning_state), next.state);
+      const { error } = latest.error ? latest : await supabase.from('profiles').update({ learning_state: merged }).eq('id', id);
+      if (error) throw new Error('Could not save this to your account. It is still saved in this browser.');
+      setProfile((current) => current?.id === id ? { ...current, learning_state: merged } : current);
+    };
+    const saving = learningQueue.current.then(send, send);
+    learningQueue.current = saving;
+    return saving;
   };
 
   return (

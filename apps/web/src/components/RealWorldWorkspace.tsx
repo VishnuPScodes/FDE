@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useAuth } from '../contexts/AuthContext';
 import { useLevelSubmission, type SubmissionCheckResult } from '../hooks/useLevelSubmission';
 import type { LevelMeta } from '../lib/content-loader';
@@ -34,6 +34,7 @@ export default function RealWorldWorkspace({ level, hintsUsed, onPassed }: Props
   const [url, setUrl] = useState('');
   const [repo, setRepo] = useState('');
   const [running, setRunning] = useState(false);
+  const form = useRef<HTMLFormElement>(null);
   const [checkerToken, setCheckerToken] = useState<string | null>(null);
 
   const checks = level.checks as unknown as RealCheck[];
@@ -74,6 +75,8 @@ export default function RealWorldWorkspace({ level, hintsUsed, onPassed }: Props
   }
 
   async function runChecks() {
+    // The main button sits outside the form, so ask the form about empty or broken fields here.
+    if (running || form.current?.reportValidity() === false) return;
     if (!API_URL || !token) {
       setStatus('Real-world checks run on the platform server. Sign in (and make sure the API is configured) to run them.');
       return;
@@ -111,7 +114,8 @@ export default function RealWorldWorkspace({ level, hintsUsed, onPassed }: Props
           });
         }
       }
-      await submit(all);
+      // The result is known; saving it must not hold it back on a slow connection.
+      void submit(all);
     } catch {
       clearResults();
       setStatus('Could not reach the platform server. Check your connection and try again.');
@@ -139,6 +143,7 @@ export default function RealWorldWorkspace({ level, hintsUsed, onPassed }: Props
         <p>Build and deploy this on your own machine and free hosting. When it is live, enter the details below and run the checks.</p>
       </div>
       <form
+        ref={form}
         className={styles.form}
         onSubmit={(event) => {
           event.preventDefault();

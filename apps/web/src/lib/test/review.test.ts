@@ -13,14 +13,30 @@ const lesson = (n: number) => `phases/phase-0-foundations/week-01/lessons/0${n}.
 const level = (n: number) => ({ id: `p0-w01-py-00${n}`, lesson: `../../lessons/0${n}.md` }) as LevelMeta;
 const levels = [level(1), level(2), level(3)];
 const questions: ReviewQuestion[] = [1, 2, 3].flatMap((n) => [1, 2, 3].map((q) => ({ id: `l${n}-${q}`, lesson: lesson(n), prompt: 'p', options: ['a', 'b', 'c'], answer: 1, why: 'w' })));
+const row = (n: number, passed_at: string | null = null) => ({ level_id: `p0-w01-py-00${n}`, status: 'passed' as const, passed_at });
 const ids = (passed: number[], state: LearningState = EMPTY_LEARNING_STATE, at = now) =>
-  dueQuestions(questions, levels, new Set(passed.map((n) => `p0-w01-py-00${n}`)), state, at).map((question) => question.id);
+  dueQuestions(questions, levels, passed.map((n) => row(n)), state, at).map((question) => question.id);
 
 describe('dueQuestions', () => {
   it('asks only about lessons with a passed level', () => {
     expect(ids([])).toEqual([]);
     expect(ids([2])).toEqual(['l2-1', 'l2-2', 'l2-3']);
-    expect(dueQuestions([], levels, new Set(['p0-w01-py-001']), EMPTY_LEARNING_STATE, now)).toEqual([]);
+    expect(dueQuestions([], levels, [row(1)], EMPTY_LEARNING_STATE, now)).toEqual([]);
+  });
+  it('asks about a lesson from the day after its first level was passed', () => {
+    const at = (day: number, hour: number, minute = 0) => new Date(2026, 11, day, hour, minute);
+    const ask = (rows: ReturnType<typeof row>[], when: Date, state = EMPTY_LEARNING_STATE) => dueQuestions(questions, levels, rows, state, when).map((question) => question.id);
+    const late = row(1, at(24, 23, 59).toISOString());
+    expect(ask([late], at(24, 23, 59))).toEqual([]);
+    expect(ask([late], at(25, 0, 1))).toEqual(['l1-1', 'l1-2', 'l1-3']);
+    // No usable date: available.
+    expect(ask([row(1), row(2, 'oops')], now)).toHaveLength(5);
+    // A second level of the same lesson does not hold it back, and only passes count.
+    const twin = { ...level(4), lesson: '../../lessons/01.md' };
+    expect(dueQuestions(questions, [...levels, twin], [late, row(4, now.toISOString())], EMPTY_LEARNING_STATE, now)).toHaveLength(3);
+    expect(dueQuestions(questions, levels, [{ ...late, status: 'in_progress' }], EMPTY_LEARNING_STATE, now)).toEqual([]);
+    // A question already in the schedule keeps its own day.
+    expect(ask([row(1, now.toISOString())], now, { ...EMPTY_LEARNING_STATE, reviews: { 'l1-2': { box: 1, due: '2026-12-25' } } })).toEqual(['l1-2']);
   });
   it('spreads new questions over lessons and stops at five', () => {
     expect(ids([1, 2, 3])).toEqual(['l1-1', 'l2-1', 'l3-1', 'l1-2', 'l2-2']);

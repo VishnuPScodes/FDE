@@ -19,7 +19,7 @@ export default function PrivacyPage() {
             On every sign-in and session restore, we collect device and browser information: browser
             name and version, operating system, device type (desktop/tablet/mobile), screen size,
             language, timezone, and whether your device supports touch. Our server adds your IP
-            address, country, city and region (from Cloudflare request headers).
+            address, country, city and region (worked out from your connection).
           </p>
           <p>
             We collect this data to:
@@ -32,6 +32,12 @@ export default function PrivacyPage() {
           <p>
             We also store your learning progress (which levels you've completed, how many attempts,
             hints used, time spent) and code submissions (capped at 20 KB each, last 5 per level).
+          </p>
+          <p>
+            For the daily review and your streak, we store which review questions are due and when,
+            the steps you have finished in longer levels, and your minutes of learning per day. We use
+            this to bring questions back at the right time and to keep your progress the same on every
+            device. It is included when you export your data and removed when you delete your account.
           </p>
           <p>
             You can try the first five levels without an account. Until you sign in, your progress,
@@ -68,7 +74,7 @@ export default function PrivacyPage() {
           <h2>Your rights</h2>
           <p>Under the India Digital Personal Data Protection Act 2023 and general good practice:</p>
           <ul>
-            <li><strong>View:</strong> See all your data on your Profile page (login history, devices, progress)</li>
+            <li><strong>View:</strong> See your progress on your Profile page, and your devices and login history in Settings</li>
             <li><strong>Export:</strong> Download all your data as JSON from Settings → Export</li>
             <li><strong>Delete:</strong> Permanently delete your account and all data from Settings → Delete Account</li>
           </ul>
@@ -82,7 +88,7 @@ export default function PrivacyPage() {
           <h2>Data storage</h2>
           <p>
             Your data is stored in a Supabase Postgres database (hosted on AWS in Singapore).
-            The platform frontend and API are hosted on Cloudflare's global network. All connections
+            The website and API are hosted on Vercel. All connections
             use HTTPS.
           </p>
         </section>

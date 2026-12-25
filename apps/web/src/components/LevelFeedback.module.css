@@ -7,5 +7,5 @@
 .form textarea { width: 100%; padding: .5rem .65rem; border: 1px solid var(--border-default); border-radius: 8px; background: var(--bg-base); color: var(--text-primary); font: inherit; resize: vertical; }
 .form button { align-self: flex-start; }
 .note { margin: 0; font-size: .8rem; color: var(--text-muted); }
-.error { margin: 0; color: var(--color-error-400); font-size: .85rem; }
+.error { margin: 0; color: var(--terminal-err); font-size: .85rem; }
 .thanks { margin-top: 1.5rem; color: var(--text-secondary); font-size: .9rem; }

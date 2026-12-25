@@ -48,8 +48,11 @@ type View = 'idle' | 'result' | 'hint' | 'notice';
 const TASK_BESIDE = new Set<WorkspaceKind>(['python', 'ts', 'ai', 'writing', 'roleplay', 'realworld']);
 const LONG_TASK = 260;
 const LONG_HINT = 170;
-/** Checks to pass before a learner may see the answer. */
+/** Hints a learner must have used before they may see the answer. */
 const HINTS_BEFORE_SOLUTION = 3;
+
+/** What useLevelSubmission says once an attempt is saved. The result is on screen already, so this is not news. */
+const isSaveNote = (status: string) => /^(Level passed|Some checks need work)\./.test(status);
 
 /** The task, the workspace and the help bar. */
 export default function BuildStep({ level, passed, firstPass, passedCount, onPassed, hintsUsed, onHint, suggestLesson, onLesson, onContinue }: Props) {
@@ -100,7 +103,8 @@ export default function BuildStep({ level, passed, firstPass, passedCount, onPas
   // News that is not a result, such as "back to the starting files".
   const status = work?.status ?? '';
   useEffect(() => {
-    if (results) return;
+    // Typing on clears the results, so a slow save can land here too.
+    if (results || isSaveNote(status)) return;
     if (status) { setOutcome(null); setView('notice'); } else setView((current) => current === 'notice' ? 'idle' : current);
   }, [status]);
 
@@ -121,7 +125,8 @@ export default function BuildStep({ level, passed, firstPass, passedCount, onPas
     if (finePointer) actions.current?.focus?.();
   }, [ready, finePointer, actions]);
 
-  const run = useCallback(() => actions.current?.run(), [actions]);
+  // Not the promise: some workspaces finish theirs only once progress is saved, which can take a while.
+  const run = useCallback(() => { void actions.current?.run(); }, [actions]);
   useSubmitShortcut(run, ready && !work.busy);
 
   const hintsLeft = level.hints.length - hintsUsed;
@@ -144,6 +149,17 @@ export default function BuildStep({ level, passed, firstPass, passedCount, onPas
     return () => window.removeEventListener('keydown', onKey);
   }, [showHint]);
 
+  // Editors and terminals use Tab themselves, so Escape first lets Tab leave them.
+  useEffect(() => {
+    let leaving = false;
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === 'Tab' && leaving) event.stopPropagation();
+      if (event.key !== 'Shift') leaving = event.key === 'Escape';
+    };
+    window.addEventListener('keydown', onKey, true);
+    return () => window.removeEventListener('keydown', onKey, true);
+  }, []);
+
   const giveUp = async () => {
     setSolutionError('');
     try { setSolution(await actions.current?.loadSolution?.() ?? null); } catch (error) { setSolutionError((error as Error).message); }
@@ -155,15 +171,18 @@ export default function BuildStep({ level, passed, firstPass, passedCount, onPas
 
   const hintButton = (
     <button type="button" className={`btn ${view === 'result' && outcome && !outcome.passed ? 'btn-secondary' : 'btn-ghost'}`} title="Ctrl/Cmd + '" onClick={showHint}>
-      {hintsLeft <= 0 ? (mayGiveUp ? 'Hints, answer' : 'Hints') : hintsUsed === 0 ? 'Hint' : 'Next hint'}
+      {hintsLeft <= 0 ? (mayGiveUp && actions.current?.loadSolution ? 'Hints, answer' : 'Hints') : hintsUsed === 0 ? 'Hint' : 'Next hint'}
     </button>
   );
   const runButton = (
-    <button type="button" className="btn btn-primary" title={`${label} (Ctrl/Cmd+Enter)`} aria-keyshortcuts="Control+Enter Meta+Enter" disabled={!ready || work.busy} onClick={() => void run()}>
+    <button type="button" className="btn btn-primary" title={`${label} (Ctrl/Cmd+Enter)`} aria-keyshortcuts="Control+Enter Meta+Enter" disabled={!ready || work.busy} onClick={run}>
       {work?.busy ? 'Checking…' : view === 'result' && !showsPass && label === 'Run' ? 'Run again' : label}
     </button>
   );
   const details = outcome && <button type="button" className={styles.link} onClick={() => setSheet(sheet === 'details' ? null : 'details')}>Details</button>;
+
+  // The button moves on to the next hint, so the ones already used need their own way back.
+  const usedHints = hintsUsed > 0 && hintsLeft > 0 && <button type="button" className={styles.link} onClick={() => setSheet(sheet === 'help' ? null : 'help')}>Earlier hints</button>;
 
   let bar;
   if (slow) {
@@ -180,13 +199,13 @@ export default function BuildStep({ level, passed, firstPass, passedCount, onPas
     bar = (
       <HelpBar tone="bad" face={step ? 'hello' : 'oops'} title={step ? <>Step done: {step}</> : outcome.reason.title} messageKey={`try-${outcome.number}`}
         actions={<>{suggestLesson && <button type="button" className="btn btn-ghost" onClick={onLesson}>Lesson</button>}{hintButton}{runButton}</>}>
-        <InlineCode text={outcome.reason.body} /> {details}
+        <InlineCode text={outcome.reason.body} /> {details} {usedHints}
       </HelpBar>
     );
   } else if (view === 'hint' && hint) {
     bar = (
       <HelpBar tone="help" face="thinking" title={`Hint ${hintsUsed} of ${level.hints.length}`} messageKey={`hint-${hintsUsed}`} actions={<>{hintButton}{runButton}</>}>
-        {longHint(hint) ? 'Opened above.' : <LessonRenderer markdown={hint} />}
+        {longHint(hint) ? 'Opened above.' : <LessonRenderer markdown={hint} />} {(hintsUsed > 1 || longHint(hint)) && usedHints}
       </HelpBar>
     );
   } else {
@@ -196,7 +215,7 @@ export default function BuildStep({ level, passed, firstPass, passedCount, onPas
     bar = (
       <HelpBar messageKey={view === 'notice' ? status : 'idle'}
         actions={<>{passed ? <button type="button" className="btn btn-ghost" onClick={onContinue}>Next level</button> : hintButton}{runButton}</>}>
-        {view === 'notice' ? status : quiet}
+        {view === 'notice' ? status : quiet} {!passed && usedHints}
       </HelpBar>
     );
   }
@@ -205,6 +224,7 @@ export default function BuildStep({ level, passed, firstPass, passedCount, onPas
     <>
       <div className={`${styles.work} ${beside ? styles.split : ''}`}>
         <TaskStrip level={level} beside={beside} finished={finished} />
+        <p className="sr-only">To leave an editor or terminal, press Escape, then Tab.</p>
         <div className={styles.tool}><LevelWorkspace level={level} hintsUsed={hintsUsed} onPassed={onPassed} /></div>
         {isGuest && firstPass && showsPass && !sheet && <div className={styles.save}><SavePrompt passedCount={passedCount} /></div>}
         {sheet === 'details' && outcome && (

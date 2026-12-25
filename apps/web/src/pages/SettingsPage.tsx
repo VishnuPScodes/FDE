@@ -239,7 +239,7 @@ export default function SettingsPage() {
       {/* Links */}
       <section className={styles.section}>
         <h2 className={styles.sectionTitle}>Account</h2>
-        <button className="btn btn-secondary" onClick={() => { void signOut().then(() => navigate('/')); }}>Sign out</button>
+        <button className="btn btn-secondary" onClick={() => { signOut().then(() => navigate('/')).catch((err: unknown) => setAccountMessage(err instanceof Error ? err.message : 'Could not sign you out. Please try again.')); }}>Sign out</button>
       </section>
 
       <section className={styles.section}>

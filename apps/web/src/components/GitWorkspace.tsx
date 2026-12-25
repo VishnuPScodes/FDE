@@ -62,6 +62,14 @@ function GitWorkspaceInner({ level, hintsUsed, onPassed }: GitWorkspaceProps) {
     await saveWorkspaceFiles(remoteKey, { 'remote.json': JSON.stringify(next) });
   }, [remoteKey]);
 
+  /** Keeps what is typed in the editor. True when there was something to keep. */
+  const saveDraft = useCallback(async () => {
+    const file = snapshot?.files.find((item) => item.path === selectedFile);
+    if (!file || draft === file.content) return false;
+    await writeGitFile(workspaceKey, selectedFile, draft);
+    return true;
+  }, [draft, selectedFile, snapshot, workspaceKey]);
+
   const execute = useCallback(async (raw: string) => {
     const input = raw.trim();
     if (!input) return;
@@ -71,6 +79,8 @@ function GitWorkspaceInner({ level, hintsUsed, onPassed }: GitWorkspaceProps) {
     resetHistory();
     setBusy(true);
     try {
+      // The refresh below reloads the editor, which would throw away unsaved typing.
+      await saveDraft();
       const result = await runGitCommand(workspaceKey, input);
       setOutput((current) => `${current}${result}\n`);
       setMessage('');
@@ -79,7 +89,13 @@ function GitWorkspaceInner({ level, hintsUsed, onPassed }: GitWorkspaceProps) {
       setOutput((current) => `${current}${(error as Error).message}\n`);
       await refresh();
     } finally { setBusy(false); }
-  }, [refresh, resetHistory, workspaceKey]);
+  }, [refresh, resetHistory, saveDraft, workspaceKey]);
+
+  const openFile = (path: string) => {
+    rememberFile(workspaceKey, path);
+    void saveDraft().then((saved) => saved ? refresh() : undefined).catch((error: unknown) => setMessage((error as Error).message));
+    setSelectedFile(path);
+  };
 
   const saveFile = useCallback(async () => {
     if (!selectedFile) return;
@@ -118,7 +134,7 @@ function GitWorkspaceInner({ level, hintsUsed, onPassed }: GitWorkspaceProps) {
     setBusy(true);
     try {
       // Saving is easy to forget, and the draft is what the learner sees.
-      if (selectedFile && draft !== snapshot?.files.find((file) => file.path === selectedFile)?.content) await writeGitFile(workspaceKey, selectedFile, draft);
+      await saveDraft();
       const current = await getGitSnapshot(workspaceKey);
       setSnapshot(current);
       await record(gradeGitLevel(level.checks, current, remote).map((result) => ({ kind: 'git_state', ...result })));
@@ -141,7 +157,7 @@ function GitWorkspaceInner({ level, hintsUsed, onPassed }: GitWorkspaceProps) {
       {snapshot?.conflicts && <div className={styles.conflictNotice} role="status">Merge conflict detected. Edit the file to remove conflict markers, save it, then stage and commit the resolution.</div>}
       <div className={styles.main}>
         <div className={styles.editorPane}>
-          <div className={styles.fileTabs}>{snapshot?.files.map((file) => <button key={file.path} className={file.path === selectedFile ? styles.activeFile : ''} onClick={() => { rememberFile(workspaceKey, file.path); setSelectedFile(file.path); }}>{file.path}</button>)}</div>
+          <div className={styles.fileTabs}>{snapshot?.files.map((file) => <button key={file.path} className={file.path === selectedFile ? styles.activeFile : ''} onClick={() => openFile(file.path)}>{file.path}</button>)}</div>
           {activeFile ? <><textarea aria-label={`Edit ${selectedFile}`} className={styles.editor} value={draft} onChange={(event) => setDraft(event.target.value)} spellCheck={false} /><div className={styles.fileFooter}><span>{selectedFile}</span><button className="btn btn-secondary" onClick={() => void saveFile()}>Save file</button></div></> : <div className={styles.empty}>No files in this repository yet.</div>}
         </div>
         <div className={styles.terminalPane}>

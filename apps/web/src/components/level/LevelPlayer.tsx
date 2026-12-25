@@ -83,9 +83,11 @@ export default function LevelPlayer({ content, curriculum, levels }: Props) {
     if (lessonPath) markLessonRead(lessonPath);
     go({ step: question ? 'check' : 'build', card: 0 });
   };
-  const answerStart = async (value: TopicStart) => {
-    await chooseStart(value);
+  const answerStart = (value: TopicStart) => {
+    // Go on at once: a failed save only means the question comes back in the next level.
+    chooseStart(value).catch(() => undefined);
     go(stepAfterStart({ start: value, cards, hasQuestion: question !== undefined }));
+    return Promise.resolve();
   };
 
   // ─── Saving ───────────────────────────────────────────────────────────
@@ -132,7 +134,7 @@ export default function LevelPlayer({ content, curriculum, levels }: Props) {
   const onContinue = () => {
     const today = localDay(new Date());
     const found = firstPass && !continued.current
-      ? momentFor({ level, levels, passed: passedIds, missions, state: learning, streak: streakInfo(rows, learning).current, streakSeen: streakWasCelebrated(owner, today) })
+      ? momentFor({ level, levels, phases: curriculum.phases, passed: passedIds, missions, state: learning, streak: streakInfo(rows, learning).current, streakSeen: streakWasCelebrated(owner, today) })
       : null;
     continued.current = true;
     if (!found) { goNext(); return; }

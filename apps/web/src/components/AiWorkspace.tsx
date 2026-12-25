@@ -79,6 +79,14 @@ export default function AiWorkspace({ level, hintsUsed, onPassed }: Props) {
     return () => window.clearTimeout(timeout);
   }, [fileKey, files, ready]);
 
+  // Leaving within the moment above must not lose the last edit.
+  useEffect(() => {
+    if (!ready) return;
+    const save = () => { void saveWorkspaceFiles(fileKey, filesRef.current); };
+    window.addEventListener('pagehide', save);
+    return () => { window.removeEventListener('pagehide', save); save(); };
+  }, [fileKey, ready]);
+
   const { config, error: configError } = useMemo(() => readPromptConfig(files), [files]);
   const estimate = useMemo(() => {
     const inputTokens = estimateRequestTokens({ system: config.system, messages: [{ role: 'user', content: userMessage }] });

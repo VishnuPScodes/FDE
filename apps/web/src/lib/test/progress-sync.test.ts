@@ -168,6 +168,26 @@ describe('rows that did not reach the server', () => {
     expect(Object.keys(server.ana!)).toEqual(['b']);
   });
 
+  it('still sends a pass when the browser cannot store it', async () => {
+    progress.setProgressOwner('ana');
+    const full = vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => { throw new Error('full'); });
+    await progress.saveProgress(jwt('ana'), update('a'));
+    full.mockRestore();
+    expect(server.ana!.a).toMatchObject({ status: 'passed', passed_at: '2026-12-20T09:00:00.000Z' });
+  });
+
+  it('sends a pass again if the server was left with an older attempt', async () => {
+    progress.setProgressOwner('ana');
+    await progress.saveProgress(jwt('ana'), update('a'));
+    server.ana!.a = { ...update('a', 'in_progress'), passed_at: null }; // another tab's save landed last
+    await progress.getProgress(jwt('ana'));
+    await progress.flushProgress(jwt('ana'));
+    expect(server.ana!.a).toMatchObject({ status: 'passed', passed_at: '2026-12-20T09:00:00.000Z' });
+    await progress.getProgress(jwt('ana'));
+    await progress.flushProgress(jwt('ana'));
+    expect(posts).toHaveLength(2);
+  });
+
   it('keeps the guest copy when the browser refuses to store the move', async () => {
     await progress.saveProgress(null, update('a'));
     const full = vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => { throw new Error('full'); });

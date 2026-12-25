@@ -3,6 +3,7 @@ import { levelIdToPath } from './content-loader';
 import type { LevelMeta } from './content-loader';
 import { REVIEW_INTERVALS, REVIEW_SIZE, addDays, isReviewDue, localDay } from './learning-state';
 import type { LearningState } from './learning-state';
+import type { ProgressRow } from './progress';
 
 export interface ReviewQuestion {
   id: string;
@@ -94,19 +95,29 @@ function turns(questions: ReviewQuestion[]): Map<string, number> {
   }));
 }
 
+type PassedRow = Pick<ProgressRow, 'level_id' | 'status' | 'passed_at'>;
+
+/** Lessons whose first level was passed before today. Without a usable date the pass counts as earlier. */
+function lessonsBefore(levels: LevelMeta[], rows: PassedRow[], today: string): Set<string> {
+  const earlier = rows.filter(({ status, passed_at: at }) => status === 'passed' && (!at || Number.isNaN(Date.parse(at)) || localDay(new Date(at)) < today));
+  return new Set(passedLessons(levels, new Set(earlier.map((row) => row.level_id))));
+}
+
 /**
- * Questions to ask now, from lessons with a passed level. Scheduled ones come
+ * Questions to ask now, from lessons with a passed level. A lesson's questions
+ * start the day after its first level was passed. Scheduled ones come
  * first, longest overdue first. New ones fill the rest, at most `limit` a day,
  * so a long history does not turn into an endless review.
  */
-export function dueQuestions(questions: ReviewQuestion[], levels: LevelMeta[], passed: ReadonlySet<string>, state: LearningState, now = new Date(), limit = REVIEW_SIZE): ReviewQuestion[] {
+export function dueQuestions(questions: ReviewQuestion[], levels: LevelMeta[], rows: PassedRow[], state: LearningState, now = new Date(), limit = REVIEW_SIZE): ReviewQuestion[] {
   const today = localDay(now);
-  const lessons = new Set(passedLessons(levels, passed));
+  const lessons = new Set(passedLessons(levels, new Set(rows.filter((row) => row.status === 'passed').map((row) => row.level_id))));
+  const earlier = lessonsBefore(levels, rows, today);
   const open = questions.filter((question) => lessons.has(question.lesson) && isReviewDue(state, question.id, today));
   const dueOn = (question: ReviewQuestion) => state.reviews[question.id]?.due ?? '';
   const scheduled = open.filter(dueOn).sort((a, b) => dueOn(a).localeCompare(dueOn(b)));
   const turn = turns(questions);
-  const fresh = open.filter((question) => !dueOn(question)).sort((a, b) => turn.get(a.id)! - turn.get(b.id)!);
+  const fresh = open.filter((question) => !dueOn(question) && earlier.has(question.lesson)).sort((a, b) => turn.get(a.id)! - turn.get(b.id)!);
   const answeredToday = Object.values(state.reviews).filter(({ box, due }) => due === addDays(today, REVIEW_INTERVALS[box - 1] ?? 0)).length;
   return [...scheduled, ...fresh.slice(0, Math.max(0, limit - answeredToday))].slice(0, limit);
 }

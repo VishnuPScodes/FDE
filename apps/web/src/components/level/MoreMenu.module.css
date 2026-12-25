@@ -13,3 +13,4 @@
 .confirm span { flex-basis: 100%; }
 .panel > section, .panel > p { margin: 0; }
 @keyframes down { from { opacity: 0; transform: translateY(-6px); } }
+.panel .keys { color: var(--text-secondary); font-size: var(--text-sm); }

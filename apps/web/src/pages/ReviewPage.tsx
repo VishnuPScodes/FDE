@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import type { ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import Icon from '../components/Icon';
@@ -6,7 +6,7 @@ import { useDueQuestions } from '../hooks/useDueReview';
 import { useLearningState } from '../hooks/useLearningState';
 import { useProgress } from '../hooks/useProgress';
 import { streakInfo } from '../lib/engagement';
-import { reviewMinutes } from '../lib/learning-state';
+import { getLearningOwner, reviewMinutes, subscribeLearning } from '../lib/learning-state';
 import { shuffledOptions } from '../lib/review';
 import type { ReviewQuestion } from '../lib/review';
 import styles from './ReviewPage.module.css';
@@ -14,11 +14,14 @@ import styles from './ReviewPage.module.css';
 interface Answer { id: string; correct: boolean }
 
 export default function ReviewPage() {
-  const { questions, ready } = useDueQuestions();
+  const { questions, ready, startsTomorrow } = useDueQuestions();
+  const owner = useSyncExternalStore(subscribeLearning, getLearningOwner);
   const { passed } = useProgress();
   // Answers change what is due, so the questions are fixed when a review starts.
-  const [session, setSession] = useState<{ questions: ReviewQuestion[]; startedAt: Date } | null>(null);
-  if (!session && ready && questions.length) setSession({ questions, startedAt: new Date() });
+  const [session, setSession] = useState<{ questions: ReviewQuestion[]; startedAt: Date; owner: string | null } | null>(null);
+  if (!session && ready && questions.length) setSession({ questions, startedAt: new Date(), owner });
+  // Someone else is signed in now: their review is not this one.
+  if (session && session.owner !== owner) setSession(null);
 
   if (session) return <Review key={session.startedAt.getTime()} {...session} more={questions.length > 0} onRestart={() => setSession(null)} />;
   if (!ready) return <div className={`skeleton ${styles.loading}`} role="status" aria-label="Loading your review" />;
@@ -26,8 +29,10 @@ export default function ReviewPage() {
   return (
     <div className={styles.page}>
       <div className={`${styles.stage} ${styles.end}`}>
-        <h1>{started ? 'Nothing to review right now' : 'Your review starts after level one'}</h1>
-        <p>{started
+        <h1>{startsTomorrow ? 'Your first review is ready tomorrow' : started ? 'Nothing to review right now' : 'Your review starts after level one'}</h1>
+        <p>{startsTomorrow
+          ? 'Ideas come back the day after you learn them, so today’s are here as a few quick questions tomorrow.'
+          : started
           ? 'Ideas come back here after 1, 3, 7, 16 and 35 days, so you see them again before they fade.'
           : 'Pass your first level and its ideas come back here as quick questions. It takes about 3 minutes, and a phone is enough.'}</p>
         <Link className="btn btn-primary btn-lg" to={started ? '/dashboard' : '/learn'}>{started ? 'Back to Today' : 'See the levels'}</Link>
@@ -36,7 +41,7 @@ export default function ReviewPage() {
   );
 }
 
-function Review({ questions, startedAt, more, onRestart }: { questions: ReviewQuestion[]; startedAt: Date; more: boolean; onRestart: () => void }) {
+function Review({ questions, startedAt, owner, more, onRestart }: { questions: ReviewQuestion[]; startedAt: Date; owner: string | null; more: boolean; onRestart: () => void }) {
   const { state, recordReview } = useLearningState();
   const { rows } = useProgress();
   const [index, setIndex] = useState(0);
@@ -54,10 +59,14 @@ function Review({ questions, startedAt, more, onRestart }: { questions: ReviewQu
   const save = useRef(recordReview);
   useEffect(() => { save.current = recordReview; }, [recordReview]);
   const flush = useCallback(() => {
-    if (unsaved.current.length) save.current(unsaved.current);
+    // A guest's answers go to the account they sign in to; an account's never go to anyone else.
+    if (unsaved.current.length && (owner === null || owner === getLearningOwner())) save.current(unsaved.current);
     unsaved.current = [];
-  }, []);
-  useEffect(() => flush, [flush]);
+  }, [owner]);
+  useEffect(() => {
+    window.addEventListener('pagehide', flush); // closing the tab does not unmount anything
+    return () => { window.removeEventListener('pagehide', flush); flush(); };
+  }, [flush]);
 
   const choose = useCallback((choice: number) => {
     const option = options[choice];

@@ -125,14 +125,16 @@ export function mergeProgressRows(a: ProgressRow | undefined, b: ProgressRow): P
   };
 }
 
-function rememberLocally(who: string | null, update: Omit<ProgressRow, 'passed_at'>, unsent: boolean): void {
+/** Returns the row if the browser refused to store it. */
+function rememberLocally(who: string | null, update: Omit<ProgressRow, 'passed_at'>, unsent: boolean): ProgressRow | null {
   const rows = readLocal(who);
   const firstPass = update.status === 'passed' && rows[update.level_id]?.status !== 'passed';
   const passedAt = update.status === 'passed' ? new Date().toISOString() : null;
   const row = mergeProgressRows(rows[update.level_id], { ...update, passed_at: passedAt });
   rows[update.level_id] = unsent ? { ...row, unsent } : row;
-  writeLocal(who, rows);
+  const stored = writeLocal(who, rows);
   if (firstPass && who === owner) window.dispatchEvent(new CustomEvent(PASSED_EVENT, { detail: update.level_id }));
+  return stored ? null : withoutFlag(row);
 }
 
 const withoutFlag = ({ level_id, status, attempts, hints_used, time_spent_sec, passed_at }: StoredRow): ProgressRow =>
@@ -187,7 +189,8 @@ export async function getProgress(accessToken: string): Promise<ProgressRow[]> {
   for (const row of remote) {
     const local = rows[row.level_id];
     const merged = mergeProgressRows(local, withoutFlag(row));
-    rows[row.level_id] = local?.unsent && !covers(row, local) ? { ...merged, unsent: true } : merged;
+    // Also when it was sent before: two tabs saving at once can leave the server with the older attempt.
+    rows[row.level_id] = local && !covers(row, local) ? { ...merged, unsent: true } : merged;
   }
   writeLocal(who, rows);
   return Object.values(rows).map(withoutFlag);
@@ -249,8 +252,10 @@ function sendRow(token: string, who: string | null, levelId: string): Promise<vo
 export async function saveProgress(accessToken: string | null, update: Omit<ProgressRow, 'passed_at'>): Promise<void> {
   const who = ownerOf(accessToken);
   const mock = accessToken === MOCK_ACCESS_TOKEN;
-  rememberLocally(who, update, !mock);
-  if (accessToken && !mock) await sendRow(accessToken, who, update.level_id);
+  const notStored = rememberLocally(who, update, !mock);
+  if (!accessToken || mock) return;
+  // Without a browser copy the queue has nothing to read, so the row goes straight to the server.
+  await (notStored ? postRow(accessToken, who, notStored) : sendRow(accessToken, who, update.level_id));
 }
 
 /** Re-send rows that never reached the server. Rejects if the connection fails; what is left goes next time. */

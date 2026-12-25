@@ -2,6 +2,7 @@ import { useParams, Link } from 'react-router-dom';
 import LevelPlayer from '../components/level/LevelPlayer';
 import PlayerFrame from '../components/level/PlayerFrame';
 import { StageProvider } from '../components/level/stage';
+import { useAuth } from '../contexts/AuthContext';
 import { useCourse } from '../hooks/useCourse';
 import { useLevelContent } from '../hooks/useLevelContent';
 import styles from './LevelPage.module.css';
@@ -9,6 +10,7 @@ import styles from './LevelPage.module.css';
 /** Loads a level, then hands it to the player. */
 export default function LevelPage() {
   const { levelId } = useParams<{ levelId: string }>();
+  const { user } = useAuth();
   const { content, error: levelError } = useLevelContent(levelId);
   const { curriculum, levels, error: courseError } = useCourse();
   const error = levelError || courseError;
@@ -28,5 +30,6 @@ export default function LevelPage() {
   if (!content || !curriculum || !levels.length) {
     return <PlayerFrame closeTo="/learn" closeLabel="Back to the course"><div className={styles.message} role="status" aria-label="Loading level"><i className={styles.spinner} /></div></PlayerFrame>;
   }
-  return <StageProvider key={content.level.id}><LevelPlayer content={content} curriculum={curriculum} levels={levels} /></StageProvider>;
+  // A new account in this tab starts afresh too, or the last person's files would be saved over theirs.
+  return <StageProvider key={`${user?.id ?? 'guest'}:${content.level.id}`}><LevelPlayer content={content} curriculum={curriculum} levels={levels} /></StageProvider>;
 }

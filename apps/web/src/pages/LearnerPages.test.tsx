@@ -2,6 +2,9 @@ import { render, screen, waitFor, within } from '@testing-library/react';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { getProgressSnapshot, saveProgress, setProgressOwner } from '../lib/progress';
+import { loadAllLevels } from '../lib/content-loader';
+import { isCoreLevel } from '../lib/engagement';
+import { PHASE_INFO } from '../prerender/phase-info';
 import DashboardPage from './DashboardPage';
 import LandingPage from './LandingPage';
 import LearnPage from './LearnPage';
@@ -100,6 +103,19 @@ describe('missions on the path', () => {
 });
 
 describe('Profile for a guest', () => {
+  it('shows a phase once every core level in it is passed', async () => {
+    const own = (await loadAllLevels()).filter((level) => level.phase === 0 && isCoreLevel(level));
+    for (const level of own.slice(1)) await pass(level.id);
+    const { unmount } = show('/profile');
+    await screen.findByRole('heading', { name: 'Projects' });
+    expect(screen.queryByRole('heading', { name: 'What you can do now' })).toBeNull();
+    unmount();
+    await pass(own[0]!.id);
+    show('/profile');
+    await screen.findByRole('heading', { name: 'What you can do now' });
+    expect(screen.getByText(PHASE_INFO[0]!.promise)).toBeInTheDocument();
+  });
+
   it('counts missions and days without an account', async () => {
     await pass('p0-w01-py-001');
     await pass('p0-w01-py-002');

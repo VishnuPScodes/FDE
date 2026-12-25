@@ -131,7 +131,8 @@ export default function WritingWorkspace({ level, hintsUsed, onPassed }: Props) 
     setGrading(true);
     try {
       const graded = await gradeWritingLevel(level.checks, { files, defaultFile: primaryFile, ticks: meta.ticks, timerStartedAt: meta.timerStartedAt, now: Date.now(), ai });
-      await submit(graded);
+      // The result is known; saving it must not hold it back on a slow connection.
+      void submit(graded);
     } finally {
       setGrading(false);
     }

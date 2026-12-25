@@ -129,7 +129,30 @@ describe('changing account in one browser', () => {
   });
 });
 
+describe('looking at the tab again', () => {
+  it('does not count as another sign-in', async () => {
+    const calls: string[] = [];
+    vi.stubGlobal('fetch', (url: string) => { calls.push(url); return Promise.resolve(new Response('{}')); });
+    await open('/dashboard');
+    await change('ana');
+    await change('ana'); // Supabase sends SIGNED_IN each time the tab is shown
+    await change('ana');
+    expect(fake.updates.filter(({ values }) => 'last_login_at' in values)).toHaveLength(1);
+    expect(calls.filter((url) => url.endsWith('/session/login-event')).length).toBeLessThanOrEqual(1);
+    await change('ben');
+    expect(fake.updates.filter(({ values }) => 'last_login_at' in values)).toHaveLength(2);
+  });
+});
+
 describe('learning state on the profile', () => {
+  it('sends changes made together as one save, so none overwrites another', async () => {
+    fake.session = session('ana');
+    await open('/dashboard');
+    const one = withCheckpoint(EMPTY_LEARNING_STATE, 'x', 'One', 5);
+    await act(async () => { await Promise.all([auth.saveLearningState(one), auth.saveLearningState(withCheckpoint(one, 'x', 'Two', 5))]); });
+    expect(fake.updates).toHaveLength(1);
+    expect(fake.profiles.ana!.learning_state).toMatchObject({ checkpoints: { x: ['One', 'Two'] } });
+  });
   it('merges with what another device saved', async () => {
     fake.session = session('ana');
     await open('/dashboard');

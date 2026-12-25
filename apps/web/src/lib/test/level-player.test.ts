@@ -79,7 +79,8 @@ describe('what a pass celebrates', () => {
   const level = (id: string, order: number, difficulty = 1) => ({ id, module: 'm', order, difficulty, estimated_minutes: 3 }) as LevelMeta;
   const levels = [level('a', 1), level('b', 2), level('c', 3), level('real', 90)];
   const mission = { id: 'x', module: 'm', title: 'T', customer: 'Meera', problem: 'P', reply: 'Thanks', levels: ['a', 'b'] };
-  const base = { level: levels[1]!, levels, passed: new Set(['a', 'b']), missions: [mission], state: EMPTY_LEARNING_STATE, streak: 1, streakSeen: false };
+  const phases = [{ id: 0, title: 'Foundations', weeks: [{ week: 1, title: 'W', modules: ['m', 'n'] }] }];
+  const base = { level: levels[1]!, levels, phases, passed: new Set(['a', 'b']), missions: [mission], state: EMPTY_LEARNING_STATE, streak: 1, streakSeen: false };
 
   it('is quiet for an ordinary level', () => {
     expect(momentFor({ ...base, level: levels[0]!, passed: new Set(['a']) })).toBeNull();
@@ -92,6 +93,13 @@ describe('what a pass celebrates', () => {
   it('celebrates a finished topic, leaving optional real-world levels out', () => {
     expect(momentFor({ ...base, level: levels[2]!, passed: new Set(['a', 'b', 'c']) })).toMatchObject({ topic: true, mission: undefined });
     expect(momentFor({ ...base, level: levels[3]!, passed: new Set(['a', 'b', 'c', 'real']) })?.topic ?? false).toBe(false);
+  });
+  it('notices the last core level of a phase, whichever topic it is in', () => {
+    const more = [...levels, { ...level('d', 1), module: 'n' }];
+    const last = { ...base, level: levels[2]!, levels: more };
+    expect(momentFor({ ...last, passed: new Set(['a', 'b', 'c']) })).toMatchObject({ topic: true, phase: undefined });
+    expect(momentFor({ ...last, passed: new Set(['a', 'b', 'c', 'd']) })?.phase).toEqual({ id: 0, title: 'Foundations' });
+    expect(momentFor({ ...last, level: levels[3]!, passed: new Set(['a', 'b', 'c', 'd', 'real']) })?.phase).toBeUndefined();
   });
   it('celebrates each full week once', () => {
     expect(momentFor({ ...base, missions: [], streak: 7 })?.streak).toBe(7);

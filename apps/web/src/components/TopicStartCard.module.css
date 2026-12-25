@@ -8,4 +8,4 @@
 .summary { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-3); margin-bottom: var(--space-5); color: var(--text-muted); font-size: var(--text-sm); }
 .summary button { padding: var(--space-1) 0; border: 0; background: none; color: var(--text-brand); font: inherit; font-weight: 600; cursor: pointer; }
 .summary button:hover { text-decoration: underline; }
-.error { margin-top: var(--space-3); color: var(--color-error-500); font-size: var(--text-sm); }
+.error { margin-top: var(--space-3); color: var(--terminal-err); font-size: var(--text-sm); }

@@ -148,7 +148,8 @@ function PythonWorkspaceInner({ level, hintsUsed, onPassed }: PythonWorkspacePro
       const checks = await gradePythonLevel(level, current, run);
       const shown = await done.get(RUN_MAIN);
       if (!testsOnly && shown && !shown.stdout && !shown.stderr) terminal?.write('(It finished without printing anything.)\r\n');
-      await submit(checks);
+      // The result is known; saving it must not hold it back on a slow connection.
+      void submit(checks);
     } catch (error) {
       // Not a wrong answer: nothing was graded.
       clearResults();

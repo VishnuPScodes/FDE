@@ -6,7 +6,7 @@ export default function TermsPage() {
       <div className={styles.container}>
         <a href="/" className={styles.backLink}>← Back to home</a>
         <h1>Terms of Use</h1>
-        <p className={styles.lastUpdated}>Last updated: October 2026</p>
+        <p className={styles.lastUpdated}>Last updated: December 2026</p>
 
         <section>
           <h2>What this platform is</h2>
@@ -34,6 +34,11 @@ export default function TermsPage() {
           <p>
             Code you write in the platform is yours. We store code submissions (capped at 20 KB) to
             track your progress. You can delete them at any time.
+          </p>
+          <p>
+            We also store your daily review schedule, finished steps and minutes of learning, so your
+            streak and reviews work on every device. The <a href="/privacy">privacy notice</a> explains
+            what we keep and how to export or delete it.
           </p>
         </section>
 

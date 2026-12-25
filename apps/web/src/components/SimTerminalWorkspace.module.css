@@ -95,7 +95,7 @@
 .err { color: var(--terminal-err); }
 .dim { margin: 0; color: var(--terminal-muted); }
 .commandRow { display: flex; align-items: center; gap: var(--space-2); padding: var(--space-2) var(--space-4); border-top: 1px solid var(--border-default); background: var(--bg-surface); }
-.commandRow label { color: var(--color-brand-400); font-family: var(--font-mono, monospace); }
+.commandRow label { color: var(--terminal-accent); font-family: var(--font-mono, monospace); }
 .commandRow input {
   flex: 1;
   min-width: 0;
@@ -115,8 +115,8 @@
 .row { display: flex; align-items: baseline; justify-content: space-between; gap: var(--space-2); font-family: var(--font-mono, monospace); font-size: var(--text-xs); }
 .row span:first-child { min-width: 0; overflow-wrap: anywhere; }
 .badge { flex: none; color: var(--text-secondary); }
-.good { color: var(--color-success-400); }
-.warn { color: var(--color-warning-400); }
-.bad { color: var(--color-error-400); }
+.good { color: var(--text-success); }
+.warn { color: var(--terminal-warn); }
+.bad { color: var(--terminal-err); }
 .empty { margin: 0; color: var(--text-muted); font-size: var(--text-xs); }
 .picker { width: 100%; margin-bottom: var(--space-3); padding: .3rem .5rem; border: 1px solid var(--border-default); border-radius: var(--radius-sm); color: var(--text-primary); background: var(--bg-base); font: inherit; }

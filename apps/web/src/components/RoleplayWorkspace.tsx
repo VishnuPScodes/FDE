@@ -143,7 +143,8 @@ export default function RoleplayWorkspace({ level, hintsUsed, onPassed }: Props)
       delete learnerFiles['persona.json'];
       const transcript = meta.state.turns.map((turn) => `Q: ${turn.question}\nA: ${turn.reply}`).join('\n\n');
       const graded = await gradeRoleplayLevel(level.checks, meta.state, { files: { ...learnerFiles, 'transcript.md': transcript }, ticks: meta.ticks, now: Date.now(), ai });
-      await submit(graded);
+      // The result is known; saving it must not hold it back on a slow connection.
+      void submit(graded);
     } finally {
       setGrading(false);
     }

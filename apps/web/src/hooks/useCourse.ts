@@ -1,5 +1,4 @@
 import { useEffect, useState } from 'react';
-import { loadAllLevels, loadCurriculum } from '../lib/content-loader';
 import type { Curriculum, LevelMeta } from '../lib/content-loader';
 
 /** Curriculum and level index, loaded once and cached by the content loader. */
@@ -11,7 +10,9 @@ export function useCourse(): { curriculum: Curriculum | null; levels: LevelMeta[
 
   useEffect(() => {
     let active = true;
-    Promise.all([loadCurriculum(), loadAllLevels()])
+    // Loaded on demand: the app shell uses this hook, and the loader is too big for the first download.
+    import('../lib/content-loader')
+      .then(({ loadAllLevels, loadCurriculum }) => Promise.all([loadCurriculum(), loadAllLevels()]))
       .then(([loadedCurriculum, loadedLevels]) => {
         if (!active) return;
         setCurriculum(loadedCurriculum);

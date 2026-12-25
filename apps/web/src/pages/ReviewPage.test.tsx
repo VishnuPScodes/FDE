@@ -6,7 +6,7 @@ import type { ReviewQuestion } from '../lib/review';
 import ReviewPage from './ReviewPage';
 
 const course = vi.hoisted(() => ({ levels: [] as unknown[], loading: false }));
-const progress = vi.hoisted(() => ({ rows: [], passed: new Set<string>() }));
+const progress = vi.hoisted(() => ({ rows: [] as { level_id: string; status: string; passed_at: string | null }[], passed: new Set<string>() }));
 const content = vi.hoisted(() => ({ questions: [] as unknown[] }));
 vi.mock('../contexts/AuthContext', () => ({ useAuth: () => ({ profile: null, saveLearningState: vi.fn() }) }));
 vi.mock('../hooks/useCourse', () => ({ useCourse: () => course }));
@@ -21,6 +21,10 @@ const show = async () => {
   await act(async () => { await Promise.resolve(); });
   return view;
 };
+const pass = (passed_at: string | null) => {
+  progress.passed = new Set(['p0-w01-py-001']);
+  progress.rows = [{ level_id: 'p0-w01-py-001', status: 'passed', passed_at }];
+};
 const option = (name: RegExp) => screen.getByRole('button', { name });
 const press = (key: string, init = {}) => fireEvent.keyDown(document.body, { key, ...init });
 
@@ -29,7 +33,7 @@ describe('ReviewPage', () => {
     localStorage.clear();
     setLearningOwner(null);
     course.levels = [{ id: 'p0-w01-py-001', lesson: '../../lessons/01.md' }];
-    progress.passed = new Set(['p0-w01-py-001']);
+    pass(null);
     content.questions = [question(1), question(2)];
   });
 
@@ -71,6 +75,38 @@ describe('ReviewPage', () => {
     expect(Object.keys(getLearningSnapshot().reviews)).toEqual(['q1']);
   });
 
+  it('keeps answered questions when the tab is closed', async () => {
+    await show();
+    press('1');
+    act(() => { window.dispatchEvent(new Event('pagehide')); });
+    expect(Object.keys(getLearningSnapshot().reviews)).toEqual(['q1']);
+  });
+
+  it('never saves one account’s answers for the next person', async () => {
+    setLearningOwner('ana');
+    const { unmount } = await show();
+    press('1');
+    act(() => setLearningOwner(null)); // signed out in another tab
+    expect(screen.getByText('1 of 2')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Continue' })).toBeNull();
+    unmount();
+    expect(getLearningSnapshot().reviews).toEqual({});
+  });
+
+  it('gives a guest’s answers to the account they sign in to', async () => {
+    await show();
+    press('1');
+    act(() => setLearningOwner('ana'));
+    expect(Object.keys(getLearningSnapshot().reviews)).toEqual(['q1']);
+  });
+
+  it('says the first review comes tomorrow on the day of the first level', async () => {
+    pass(new Date().toISOString());
+    await show();
+    expect(screen.getByRole('heading', { name: 'Your first review is ready tomorrow' })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Back to Today' })).toHaveAttribute('href', '/dashboard');
+  });
+
   it('has a way on when nothing is due, content is missing or nothing is passed', async () => {
     content.questions = [];
     const { unmount } = await show();
@@ -78,6 +114,7 @@ describe('ReviewPage', () => {
     expect(screen.getByRole('link', { name: 'Back to Today' })).toHaveAttribute('href', '/dashboard');
     unmount();
     progress.passed = new Set();
+    progress.rows = [];
     await show();
     expect(screen.getByRole('link', { name: 'See the levels' })).toHaveAttribute('href', '/learn');
   });

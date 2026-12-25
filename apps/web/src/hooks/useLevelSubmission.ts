@@ -30,8 +30,9 @@ interface Options {
  * - records each submission (attempts, hints, time); guests keep it in this browser
  */
 export function useLevelSubmission({ levelId, hintsUsed, onPassed }: Options) {
-  const { session } = useAuth();
+  const { session, user } = useAuth();
   const token = session?.access_token;
+  const userId = user?.id;
   const startedAt = useRef(Date.now());
   const timeBase = useRef(0);
   const attemptsRef = useRef(0);
@@ -48,6 +49,10 @@ export function useLevelSubmission({ levelId, hintsUsed, onPassed }: Options) {
     setResults(null);
     setPassStats(null);
     setStatus('');
+  }, [levelId, userId]);
+
+  // Apart from the reset above: a new token arrives every hour and must not clear the results on screen.
+  useEffect(() => {
     let active = true;
     const restore = (rows: ProgressRow[]) => {
       const row = rows.find((item) => item.level_id === levelId);
@@ -55,7 +60,9 @@ export function useLevelSubmission({ levelId, hintsUsed, onPassed }: Options) {
       // Never go backwards: an attempt may have been made while the server was answering.
       attemptsRef.current = Math.max(attemptsRef.current, row.attempts);
       setAttempts(attemptsRef.current);
-      timeBase.current = Math.max(timeBase.current, row.time_spent_sec);
+      // Time from this visit may already be in the saved row; do not count it twice.
+      const elapsed = Math.floor((Date.now() - startedAt.current) / 1000);
+      if (row.time_spent_sec > timeBase.current + elapsed) timeBase.current = row.time_spent_sec;
       if (row.status === 'passed') onPassed();
     };
     restore(getLocalProgress());
@@ -63,7 +70,7 @@ export function useLevelSubmission({ levelId, hintsUsed, onPassed }: Options) {
     return () => {
       active = false;
     };
-  }, [levelId, onPassed, token]);
+  }, [levelId, onPassed, token, userId]);
 
   /** Record graded results. Returns true when every check passed. */
   const submit = useCallback(

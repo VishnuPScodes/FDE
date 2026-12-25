@@ -3,7 +3,7 @@ import { useAuth } from '../contexts/AuthContext';
 import { getLearningOwner, getLearningSnapshot, mergeLearningState, parseLearningState, saveLearningLocally, serializeLearningState, subscribeLearning, withCheckpoint, withReview } from '../lib/learning-state';
 import type { LearningState } from '../lib/learning-state';
 
-/** The last state sent, so several mounted hooks send a change once and a failed save is not repeated in a loop. */
+/** The last state sent, so several mounted hooks send a change once. */
 let lastSent = '';
 
 /**
@@ -30,8 +30,8 @@ export function useLearningState(): {
     const sent = `${owner}\n${text}`;
     if (sent === lastSent || text === serializeLearningState(remote)) return;
     lastSent = sent;
-    // The browser copy is kept, and goes along with the next change or the next visit.
-    saveLearningState(next).catch(() => undefined);
+    // The browser copy is kept. It is tried again with the next change, page or profile refresh, never in a loop.
+    saveLearningState(next).catch(() => { if (lastSent === sent) lastSent = ''; });
   }, [owner, remote, saveLearningState]);
 
   useEffect(() => { send(state); }, [send, state]);

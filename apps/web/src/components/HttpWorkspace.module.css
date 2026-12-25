@@ -9,8 +9,8 @@
 .response { margin:0 var(--space-4) var(--space-4); border:1px solid var(--border-subtle); border-radius:var(--radius-lg); overflow:hidden; background:var(--bg-surface); }
 .responseBar { display:flex; align-items:center; gap:.8rem; padding:.65rem .8rem; border-bottom:1px solid var(--border-subtle); color:var(--text-muted); font-size:var(--text-xs); }
 .responseBar strong { color:var(--text-primary); font-size:var(--text-sm); }
-.goodStatus { color:var(--color-success-600, #16834a); font-weight:700; }
-.badStatus { color:var(--color-danger-600, #c0392b); font-weight:700; }
+.goodStatus { color:var(--text-success); font-weight:700; }
+.badStatus { color:var(--terminal-err); font-weight:700; }
 .responseHeaders { padding:.55rem .8rem; border-bottom:1px solid var(--border-subtle); color:var(--text-muted); font-size:var(--text-xs); }
 .response pre { max-height:14rem; overflow:auto; margin:0; padding:.8rem; white-space:pre-wrap; overflow-wrap:anywhere; font:var(--text-xs)/1.5 var(--font-mono); }
 .empty { padding:.8rem; color:var(--text-muted); font-size:var(--text-sm); }

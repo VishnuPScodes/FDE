@@ -51,6 +51,15 @@ const GUEST = 'guest:';
 export async function adoptGuestFiles(userId: string): Promise<void> {
   const newKey = (key: string) => `${userId}:${key.slice(GUEST.length)}`;
   try {
+    // Copies that saveWorkspaceFiles kept here because IndexedDB was not available.
+    const prefix = `fde-files:${GUEST}`;
+    for (const key of Object.keys(localStorage).filter((name) => name.startsWith(prefix))) {
+      const target = `fde-files:${newKey(key.slice('fde-files:'.length))}`;
+      if (localStorage.getItem(target) === null) localStorage.setItem(target, localStorage.getItem(key)!);
+      localStorage.removeItem(key);
+    }
+  } catch { /* storage full or blocked: keep the guest copy */ }
+  try {
     const db = await openDatabase();
     await new Promise<void>((resolve, reject) => {
       const transaction = db.transaction(STORE_NAME, 'readwrite');
@@ -70,5 +79,5 @@ export async function adoptGuestFiles(userId: string): Promise<void> {
       transaction.oncomplete = () => resolve();
       transaction.onerror = () => reject(transaction.error ?? new Error('Could not move workspace files.'));
     });
-  } catch { /* No storage: there is nothing to move. */ }
+  } catch { /* IndexedDB is not available */ }
 }

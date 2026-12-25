@@ -7,7 +7,7 @@ function Controls() {
   const { state, actions, resetWorkspace } = useStage();
   return (
     <>
-      <button type="button" disabled={!state || state.disabled} onClick={() => void actions.current?.run()}>{state?.label ?? 'Loading'}</button>
+      <button type="button" disabled={!state || state.disabled} aria-busy={state?.busy ?? false} onClick={() => void actions.current?.run()}>{state?.label ?? 'Loading'}</button>
       {resetWorkspace && <button type="button" onClick={resetWorkspace}>Reset level</button>}
       <CheckResultsPanel results={state?.results ?? null} status={state?.status} stats={state?.stats} />
     </>

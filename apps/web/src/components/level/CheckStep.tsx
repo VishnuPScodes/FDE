@@ -27,6 +27,8 @@ export default function CheckStep({ question, onBack, onDone }: Props) {
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
       if (event.metaKey || event.ctrlKey || event.altKey) return;
+      // Digits typed in the feedback box are not answers.
+      if (event.target instanceof Element && event.target.closest('input, textarea, select, dialog, [contenteditable]')) return;
       const index = Number(event.key) - 1;
       if (options[index]) setTried((current) => current.some((item) => options[item]!.correct) ? current : [...current.filter((item) => item !== index), index]);
     };

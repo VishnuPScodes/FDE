@@ -10,6 +10,7 @@ import { formatModuleName } from '../lib/format';
 import { signUpPath } from '../lib/guest';
 import { localDay } from '../lib/learning-state';
 import { finishedMissions } from '../lib/missions';
+import { PHASE_INFO } from '../prerender/phase-info';
 import styles from './ProfilePage.module.css';
 
 const ACTIVITY_WEEKS = 26;
@@ -35,6 +36,11 @@ export default function ProfilePage() {
   const projects = (curriculum?.phases ?? []).flatMap((phase) => {
     const level = levels.find((item) => item.id === phase.project);
     return level ? [{ level, phase: phase.title, shipped: passed.has(level.id) }] : [];
+  });
+  const phases = (curriculum?.phases ?? []).filter((phase) => {
+    const modules = new Set(phase.weeks.flatMap((week) => week.modules));
+    const own = levels.filter((level) => modules.has(level.module) && isCoreLevel(level));
+    return own.length > 0 && own.every((level) => passed.has(level.id));
   });
   const shipped = projects.filter((project) => project.shipped).length;
   const skills = moduleOrderOf(curriculum).flatMap((module) => {
@@ -67,6 +73,15 @@ export default function ProfilePage() {
         <div><dt>Longest streak</dt><dd>{streak.longest}<span>{streak.longest === 1 ? 'day' : 'days'}</span></dd></div>
         <div><dt>Days of learning</dt><dd>{streak.totalDays}</dd></div>
       </dl>
+
+      {phases.length > 0 && (
+        <section aria-labelledby="phases-title">
+          <h2 id="phases-title">What you can do now</h2>
+          <ul className={styles.missions}>
+            {phases.map((phase) => <li key={phase.id}><Link to={`/learn?phase=${phase.id}`}><strong>{phase.title}</strong><span>{PHASE_INFO[phase.id]?.promise}</span></Link></li>)}
+          </ul>
+        </section>
+      )}
 
       <section aria-labelledby="projects-title">
         <h2 id="projects-title">Projects</h2>

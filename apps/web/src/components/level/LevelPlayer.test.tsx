@@ -1,11 +1,17 @@
-import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import LevelPage from '../../pages/LevelPage';
 import { loadLevelContent } from '../../hooks/useLevelContent';
 import { getLocalProgress, saveProgress } from '../../lib/progress';
 
-vi.mock('../../contexts/AuthContext', () => ({ useAuth: () => ({ user: null, profile: null, session: null, isGuest: true }) }));
+const guest = { user: null, profile: null, session: null, isGuest: true };
+const auth = vi.hoisted((): { value: object; changed: Set<() => void> } => ({ value: {}, changed: new Set<() => void>() }));
+vi.mock('../../contexts/AuthContext', async () => {
+  const { useSyncExternalStore } = await import('react');
+  const subscribe = (callback: () => void) => { auth.changed.add(callback); return () => auth.changed.delete(callback); };
+  return { useAuth: () => useSyncExternalStore(subscribe, () => auth.value) };
+});
 
 const QUIZ = 'p1-w04-jwt-005';
 const open = (id: string) => render(<MemoryRouter initialEntries={[`/level/${id}`]}><Routes><Route path="/level/:levelId" element={<LevelPage />} /><Route path="*" element={<p>Elsewhere</p>} /></Routes></MemoryRouter>);
@@ -16,6 +22,7 @@ const message = () => within(screen.getByRole('contentinfo')).getByRole('status'
 describe('playing a level', () => {
   beforeEach(() => {
     localStorage.clear();
+    auth.value = guest;
     HTMLDialogElement.prototype.showModal = function showModal() { this.open = true; };
     Element.prototype.scrollTo = vi.fn() as never;
     window.matchMedia = vi.fn().mockReturnValue({ matches: false, addEventListener: vi.fn(), removeEventListener: vi.fn() });
@@ -27,6 +34,7 @@ describe('playing a level', () => {
     open(QUIZ);
     expect((await screen.findByRole('progressbar')).getAttribute('aria-valuetext')).toBe(`Read, 1 of ${cards}`);
     expect(screen.queryByRole('radio')).toBeNull();
+    await act(() => Promise.resolve()); // key handlers attach just after the first paint
     fireEvent.keyDown(window, { key: 'Enter' });
     expect(screen.getByRole('progressbar').getAttribute('aria-valuetext')).toBe(`Read, 2 of ${cards}`);
     for (let card = 2; card <= cards; card += 1) fireEvent.click(button('Continue'));
@@ -63,6 +71,25 @@ describe('playing a level', () => {
     expect(await screen.findByText('No, never', { exact: false }).catch(() => screen.getAllByRole('button')[2])).toBeTruthy();
     expect(screen.getByRole('progressbar').getAttribute('aria-valuetext')).toBe('Start');
     expect(screen.queryByRole('region', { name: 'Your task' })).toBeNull();
+  });
+
+  it('goes on after the topic question even when the answer cannot be saved', async () => {
+    auth.value = { user: { id: 'me' }, profile: { topic_starts: {} }, session: null, isGuest: false, saveTopicStart: () => Promise.reject(new Error('offline')) };
+    open(QUIZ);
+    fireEvent.click((await screen.findAllByRole('button', { pressed: false }))[0]!);
+    await waitFor(() => expect(screen.getByRole('progressbar').getAttribute('aria-valuetext')).toMatch(/^Read, 1/));
+  });
+
+  it('starts afresh when another account signs in on the same page', async () => {
+    const { level } = await loadLevelContent(QUIZ);
+    localStorage.setItem('fde-topic-starts', JSON.stringify({ [level.module]: 'real' }));
+    open(QUIZ);
+    fireEvent.click((await screen.findAllByRole('radio'))[0]!);
+    const chosen = () => screen.getAllByRole<HTMLInputElement>('radio').some((radio) => radio.checked);
+    expect(chosen()).toBe(true);
+    act(() => { auth.value = { ...guest, user: { id: 'someone' }, isGuest: false }; auth.changed.forEach((callback) => callback()); });
+    await screen.findAllByRole('radio');
+    expect(chosen()).toBe(false);
   });
 
   it('opens a passed level at the task, with the lesson one tap away', async () => {

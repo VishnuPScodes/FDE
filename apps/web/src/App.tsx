@@ -47,7 +47,8 @@ function ReturnRedirect() {
   const navigate = useNavigate();
   const ready = !loading && user !== null && !needsConsent;
   useEffect(() => {
-    if (!ready) return;
+    // Consent first: it opens the dashboard itself, and only then is it time to carry on.
+    if (!ready || pathname === '/consent') return;
     const next = takeReturnPath();
     if (next && pathname === '/dashboard') void navigate(next, { replace: true });
   }, [ready, pathname, navigate]);

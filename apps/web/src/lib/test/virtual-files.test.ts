@@ -13,4 +13,10 @@ describe('adoptGuestFiles', () => {
     // The next person to sign in on this browser gets nothing.
     expect(await loadWorkspaceFiles('guest:p0-w01-py-001', {})).toEqual({});
   });
+  it('also moves files kept in localStorage', async () => {
+    localStorage.setItem('fde-files:guest:a', '{"main.py":"guest"}');
+    await adoptGuestFiles('me');
+    expect(localStorage.getItem('fde-files:me:a')).toBe('{"main.py":"guest"}');
+    expect(localStorage.getItem('fde-files:guest:a')).toBeNull();
+  });
 });

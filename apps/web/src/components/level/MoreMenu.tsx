@@ -48,6 +48,7 @@ export default function MoreMenu({ level, position, previous, next }: Props) {
             {previous && <Link to={`/level/${previous.id}`}><small>Previous level</small>{previous.title}</Link>}
             {next && <Link to={`/level/${next.id}`}><small>Next level</small>{next.title}</Link>}
           </nav>
+          <p className={styles.keys}>{"Ctrl/Cmd+Enter checks your work. Ctrl/Cmd+' gives a hint. Escape, then Tab, leaves the editor."}</p>
           {resetWorkspace && (confirming ? (
             <div className={styles.confirm} role="group" aria-label="Confirm reset">
               <span>Erase your work on this level?</span>
