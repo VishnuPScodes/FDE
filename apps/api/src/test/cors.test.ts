@@ -11,6 +11,11 @@ describe('CORS origins', () => {
     expect(res.headers.get('access-control-allow-origin')).toBe('http://localhost:5173');
   });
 
+  it('allows the live site without any setting', async () => {
+    const res = await preflight('https://forwarddeployedengineer.vercel.app', base);
+    expect(res.headers.get('access-control-allow-origin')).toBe('https://forwarddeployedengineer.vercel.app');
+  });
+
   it('allows origins from ALLOWED_ORIGINS (trimmed, trailing slash ignored)', async () => {
     const env = { ...base, ALLOWED_ORIGINS: ' https://fde.vercel.app/ , https://fde.example.com' };
     expect((await preflight('https://fde.vercel.app', env)).headers.get('access-control-allow-origin')).toBe(

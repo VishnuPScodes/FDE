@@ -18,6 +18,23 @@ describe('GET /health', () => {
   });
 });
 
+describe('GET /health/db', () => {
+  const env = { ENVIRONMENT: 'test', SUPABASE_URL: 'https://p.supabase.co', SUPABASE_SERVICE_ROLE_KEY: 'k' };
+  it.each([
+    ['ok', 200, 206, '0-0/3'],
+    ['no access', 503, 200, '*/0'],
+    ['error', 503, 401, '*/*'],
+  ])('reports %s', async (database, status, upstream, range) => {
+    const realFetch = globalThis.fetch;
+    globalThis.fetch = (() => Promise.resolve(new Response(null, { status: upstream, headers: { 'content-range': range } })));
+    try {
+      const res = await app.request('/health/db', {}, env);
+      expect(res.status).toBe(status);
+      expect(await res.json()).toEqual({ database });
+    } finally { globalThis.fetch = realFetch; }
+  });
+});
+
 describe('scheduled keep-alive', () => {
   it('pings Supabase with the service key', async () => {
     const { default: worker } = await import('../index');

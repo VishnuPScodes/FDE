@@ -40,6 +40,7 @@ app.use(
   cors({
     origin: (origin, c: Context<AppEnv>) => {
       const allowed = [
+        'https://forwarddeployedengineer.vercel.app',
         'https://fde-platform.pages.dev',
         'http://localhost:5173',
         'http://localhost:4173',

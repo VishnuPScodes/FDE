@@ -28,13 +28,18 @@ export const LoginEventSchema = z.object({
   userAgentRaw: text(512),
 }).partial();
 
+/** Vercel sends city names percent-encoded. */
+function decodeHeader(value: string | undefined): string {
+  try { return decodeURIComponent(value ?? ''); } catch { return value ?? ''; }
+}
+
 interface CfProperties { city?: string; region?: string; asn?: number | string }
 
 /**
  * POST /session/login-event
  * Records a login event with device info and upserts the device
  * (deduplicated by device_hash), incrementing its login count.
- * IP and geo data come from Cloudflare request headers.
+ * IP and geo data come from Cloudflare or Vercel request headers.
  */
 sessionRouter.post('/login-event', authMiddleware, async (c) => {
   const userId = c.get('userId');
@@ -42,8 +47,9 @@ sessionRouter.post('/login-event', authMiddleware, async (c) => {
   if (!parsed.success) return c.json({ error: 'Invalid login event' }, 400);
   const body = parsed.data;
 
-  const ip = c.req.header('cf-connecting-ip') ?? c.req.header('x-forwarded-for') ?? '';
-  const country = c.req.header('cf-ipcountry') ?? '';
+  // Cloudflare or Vercel, whichever is hosting. x-forwarded-for can list several hops; the first is the visitor.
+  const ip = c.req.header('cf-connecting-ip') ?? c.req.header('x-forwarded-for')?.split(',')[0]?.trim() ?? '';
+  const country = c.req.header('cf-ipcountry') ?? c.req.header('x-vercel-ip-country') ?? '';
   const cf = (c.req.raw as unknown as { cf?: CfProperties }).cf;
 
   const supabase = getSupabaseAdmin(c);
@@ -51,8 +57,8 @@ sessionRouter.post('/login-event', authMiddleware, async (c) => {
     user_id: userId,
     ip,
     country,
-    city: cf?.city ?? '',
-    region: cf?.region ?? '',
+    city: cf?.city ?? decodeHeader(c.req.header('x-vercel-ip-city')),
+    region: cf?.region ?? c.req.header('x-vercel-ip-country-region') ?? '',
     asn: String(cf?.asn ?? ''),
     browser: body.browser ?? '',
     browser_version: body.browserVersion ?? '',
