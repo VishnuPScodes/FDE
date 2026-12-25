@@ -84,3 +84,25 @@ html{scroll-behavior:smooth}
 .g .r-mix ol{flex-direction:column}.r-mix a{flex-direction:row;align-items:center;justify-content:flex-start;gap:.9rem;width:calc(56% + var(--h)*1.2%);height:46px;padding:.4rem .9rem;white-space:nowrap}}
 @media(max-width:560px){.g-logo span{display:none}.g-head nav{gap:1rem;font-size:.9rem;white-space:nowrap}.g-head nav a:first-child{display:none}.g-head .g-btn{padding:.55rem .95rem}.g .r-picks{grid-template-columns:minmax(0,1fr)}.g .r-picks li{min-height:0;flex-direction:row;align-items:center;gap:1rem}.r-picks span{white-space:nowrap}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.r-reel{overflow-x:auto}.r-reel div{animation:none}}
+
+/* Comic guides */
+.c-strip{margin:1.8rem 0 2.2rem}.c-strip figcaption{margin-bottom:.8rem;color:var(--text-brand);font-weight:600}
+.g .c-strip ol{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:0;padding:0;list-style:none}
+.g .c-strip li{display:flex;flex-direction:column;justify-content:space-between;gap:1rem;margin:0;padding:1rem;border-radius:22px;background:var(--bg-elevated)}
+.g .c-strip li:last-child:nth-child(odd){grid-column:1/-1}
+.c-strip li>div{display:flex;align-items:center;gap:.8rem;color:var(--text-secondary);font-size:.88rem;font-weight:600;line-height:1.3}
+.c-bubble{position:relative;margin:0;padding:.9rem 1.1rem;border-radius:18px;background:#f4f5ee;color:#11140a;font-size:1.12rem;font-weight:600;line-height:1.35}
+.c-strip .c-bubble::after{content:'';position:absolute;left:34px;bottom:-13px;border:7px solid transparent;border-top-color:#f4f5ee}
+.c-zoya .c-bubble{background:var(--lime)}.c-strip .c-zoya .c-bubble::after{border-top-color:var(--lime)}
+.c-q{margin:1rem 0;padding:1.3rem 1.4rem;border-radius:22px;background:var(--bg-elevated)}.g .c-q h3,.g .c-project h3{margin:0 0 .8rem;color:var(--text-primary);font-size:1.25rem;line-height:1.3;letter-spacing:-.02em}
+.c-weak b{display:block;color:var(--text-muted);font-size:.88rem}.c-q summary{width:fit-content;margin-top:1rem;padding:.6rem 1.1rem;border-radius:99px;background:var(--btn-bg);color:var(--btn-fg);font-weight:700;cursor:pointer}
+.c-q details>div{margin-top:1rem;color:var(--text-primary)}.c-q details p+p{margin-top:.8rem}.c-q pre{margin:.8rem 0;overflow-x:auto}.c-why{margin-top:.8rem;color:var(--text-secondary)}
+.c-source{color:var(--text-muted);font-size:.9rem}
+.c-days{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:1rem 0 1.4rem}.c-days section{padding:1.3rem;border-radius:22px;background:var(--bg-elevated)}.g .c-days h3{margin:.7rem 0}.g .c-days ol{margin:0;padding:0;list-style:none}.g .c-days li{margin:.8rem 0}.c-days b{display:block;color:var(--text-brand)}
+.c-quiz fieldset{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 1.4rem;border:0}.c-quiz legend{margin-bottom:.6rem;color:var(--text-primary);font-weight:600}
+.c-quiz label{position:relative;cursor:pointer}.c-quiz input{position:absolute;opacity:0}.c-quiz span{display:block;height:100%;padding:.9rem 1.1rem;border:2px solid var(--border-emphasis);border-radius:16px;color:var(--text-primary)}
+.c-quiz span:hover{border-color:var(--text-muted)}.c-quiz input:checked+span{border-color:var(--lime);background:var(--lime);color:var(--ink);font-weight:600}.c-quiz input:focus-visible+span{outline:3px solid var(--text-primary);outline-offset:2px}
+.g .c-result{min-height:4.4em;padding:1.1rem 1.3rem;border-radius:18px;background:var(--bg-elevated);color:var(--text-primary);font-size:1.15rem;font-weight:600}html:not(.js) .c-result{display:none}
+.c-project{margin:1.2rem 0;padding:1.4rem;border-radius:24px;background:var(--bg-elevated)}.c-project header{display:flex;align-items:center;gap:1rem;margin-bottom:1.2rem}.c-project h3 span{margin-left:.4rem;color:var(--text-brand);font-size:.95rem;font-weight:600}
+.c-project dl{display:grid;gap:.7rem;margin-top:1rem}.c-project dt{color:var(--text-muted);font-size:.88rem;font-weight:600}.c-project dd{margin:0;color:var(--text-primary)}
+@media(max-width:560px){.g .c-strip ol,.c-days,.c-quiz fieldset{grid-template-columns:minmax(0,1fr)}.c-bubble{font-size:1.05rem}}

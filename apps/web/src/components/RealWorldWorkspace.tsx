@@ -1,3 +1,4 @@
+import { API_URL } from '../lib/api-url';
 import { useEffect, useRef, useState } from 'react';
 import { useAuth } from '../contexts/AuthContext';
 import { useLevelSubmission, type SubmissionCheckResult } from '../hooks/useLevelSubmission';
@@ -20,7 +21,6 @@ interface RealCheck {
 interface ApiCheck { name: string; passed: boolean; expected: string; actual: string }
 interface ApiResult { passed?: boolean; error?: string; checks?: ApiCheck[] }
 
-const API_URL = import.meta.env.VITE_API_URL;
 
 /**
  * Real-world levels: the learner deploys something real, then the platform
@@ -58,7 +58,7 @@ export default function RealWorldWorkspace({ level, hintsUsed, onPassed }: Props
   }, [repo, storageKey, url]);
 
   async function post<T>(path: string, body: unknown): Promise<T & { status: number }> {
-    const res = await fetch(`${API_URL ?? ''}${path}`, {
+    const res = await fetch(`${API_URL}${path}`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token ?? ''}` },
       body: JSON.stringify(body),

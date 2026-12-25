@@ -1,3 +1,4 @@
+import { API_URL } from '../lib/api-url';
 import { createContext, useContext, useEffect, useRef, useState, useCallback } from 'react';
 import type { ReactNode } from 'react';
 import type { User, Session } from '@supabase/supabase-js';
@@ -9,7 +10,6 @@ import { adoptGuestProgress, setProgressOwner } from '../lib/progress';
 import { adoptGuestFiles } from '../lib/virtual-files';
 import { MOCK_AUTH_ENABLED, createMockSession } from '../lib/mock-auth';
 
-const API_URL = import.meta.env.VITE_API_URL ?? '';
 const MOCK_CONSENT_KEY = 'fde-mock-consent';
 
 interface UserProfile {

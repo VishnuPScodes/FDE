@@ -1,42 +1,9 @@
-import type { CSSProperties, ReactNode } from 'react';
+import type { CSSProperties } from 'react';
 import PhaseScene from './PhaseScene';
+import { FIRST_LEVEL, Shell } from './Shell';
 import { PHASE_INFO } from './phase-info';
 import { phaseHours, phaseLevels, phasePath, weekRange } from './site';
 import type { PhaseData } from './site';
-
-/** Open to guests, so start links need no account. */
-const FIRST_LEVEL = '/level/p0-w01-py-001';
-
-/** Public, script-free pages written to HTML at build time by scripts/prerender.mjs. */
-function Shell({ crumbs, wide = false, cta = true, children }: { crumbs: [string, string][]; wide?: boolean; cta?: boolean; children: ReactNode }) {
-  return (
-    <div className="g">
-      <header className="g-head">
-        <a href="/" className="g-logo">FDE<span>Learning Platform</span></a>
-        <nav aria-label="Main navigation">
-          <a href="/what-is-a-forward-deployed-engineer">The role</a>
-          <a href="/roadmap">Roadmap</a>
-          <a href="/sign-in">Sign in</a>
-          <a href={FIRST_LEVEL} className="g-btn">Start free</a>
-        </nav>
-      </header>
-      <main className={wide ? 'g-wide' : undefined}>
-        <nav className="g-crumbs" aria-label="Breadcrumb">{crumbs.map(([name, href]) => <span key={href}><a href={href}>{name}</a> / </span>)}</nav>
-        {children}
-        {cta && (
-          <aside className="g-cta">
-            <h2>Learn it by doing it. Free.</h2>
-            <p>Write real code in your browser and get instant feedback. No videos, no card, and no account to start.</p>
-            <a href={FIRST_LEVEL} className="g-btn g-btn-dark">Start the first level</a>
-          </aside>
-        )}
-      </main>
-      <footer>
-        <a href="/">Home</a><a href="/what-is-a-forward-deployed-engineer">What is an FDE?</a><a href="/roadmap">Roadmap</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a>
-      </footer>
-    </div>
-  );
-}
 
 export function WhatIsPage() {
   return (
@@ -63,7 +30,7 @@ export function WhatIsPage() {
           <tr><th>Customer contact</th><td>Daily or weekly</td><td>Occasional</td><td>Daily</td></tr>
         </tbody>
       </table></div>
-      <p>Titles vary between companies, so read the job description. “Forward deployed software engineer” usually means the same role.</p>
+      <p>Titles vary between companies, so read the job description. “Forward deployed software engineer” usually means the same role. Torn between the two customer jobs? Here is <a href="/forward-deployed-engineer-vs-solutions-engineer">FDE vs solutions engineer</a>, with cartoons.</p>
 
       <h2>What skills do you need?</h2>
       <ul>
@@ -84,8 +51,8 @@ export function WhatIsPage() {
         <li>Practise connecting systems you do not control, including slow, old and badly documented ones.</li>
         <li>Deploy something and keep it running.</li>
         <li>Build one AI feature and measure how well it works.</li>
-        <li>Solve a real problem for a real person, then write it up as a case study.</li>
-        <li>Practise breaking down open-ended problems out loud, because many FDE interviews test this.</li>
+        <li>Solve a real problem for a real person, then write it up as a case study. Here are <a href="/forward-deployed-engineer-projects">six project ideas</a>.</li>
+        <li>Practise breaking down open-ended problems out loud, because many FDE interviews test this. Start with these <a href="/forward-deployed-engineer-interview-questions">interview questions</a>.</li>
       </ol>
 
       <h2>Common questions</h2>

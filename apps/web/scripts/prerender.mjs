@@ -32,7 +32,6 @@ const phases = yaml.load(fs.readFileSync(path.join(content, 'curriculum.yaml'), 
 const escape = (text) => text.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 const template = fs.readFileSync(path.join(dist, 'app.html'), 'utf8').replace(/\s*<meta name="robots"[^>]*>/, '');
 const guideCss = fs.readFileSync(path.join(web, 'src/prerender/guide.css'), 'utf8');
-const roadmapScript = fs.readFileSync(path.join(web, 'src/prerender/roadmap.client.js'), 'utf8');
 // The class shows parts that need JavaScript from the first paint, so they do not push the page down later.
 const themeScript = `<script>document.documentElement.classList.add('js');try{var t=localStorage.getItem('fde-theme')||'dark';document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>`;
 
@@ -65,7 +64,7 @@ for (const page of pages) {
       .replace(/\s*<link rel="modulepreload"[^>]*>/g, '')
       .replace(/<script id="vite-plugin-pwa:register-sw"[^>]*><\/script>/, '');
   }
-  if (page.path === '/roadmap') html = html.replace('</body>', () => `<script>${roadmapScript}</script>\n  </body>`);
+  if (page.script) html = html.replace('</body>', () => `<script>${fs.readFileSync(path.join(web, 'src/prerender', page.script), 'utf8')}</script>\n  </body>`);
   if (!html.includes(page.html) || !html.includes(escape(page.title))) throw new Error(`Prerendering ${page.path} failed: the HTML template changed.`);
   const file = page.path === '/' ? path.join(dist, 'index.html') : path.join(dist, page.path, 'index.html');
   fs.mkdirSync(path.dirname(file), { recursive: true });

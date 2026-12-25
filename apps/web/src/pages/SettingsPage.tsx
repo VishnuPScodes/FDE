@@ -1,3 +1,4 @@
+import { API_URL } from '../lib/api-url';
 import { useAuth } from '../contexts/AuthContext';
 import { useTheme } from '../contexts/ThemeContext';
 import { useRef, useState } from 'react';
@@ -10,7 +11,6 @@ import AiKeySettings from '../components/AiKeySettings';
 import SecuritySettings from '../components/SecuritySettings';
 import styles from './SettingsPage.module.css';
 
-const API_URL = import.meta.env.VITE_API_URL ?? '';
 
 /** Remove learner data this browser holds (workspaces, progress mirror, AI key). */
 async function clearLocalLearnerData(): Promise<void> {

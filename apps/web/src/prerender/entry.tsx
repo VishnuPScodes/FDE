@@ -3,6 +3,7 @@ import LandingPage from '../pages/LandingPage';
 import PrivacyPage from '../pages/PrivacyPage';
 import TermsPage from '../pages/TermsPage';
 import { formatModuleName } from '../lib/format';
+import { InterviewPage, ProjectsPage, VersusPage } from './FunGuides';
 import { PhasePage, RoadmapPage, WhatIsPage } from './GuidePages';
 import { phaseLevels, phasePath, weekRange } from './site';
 import type { PhaseData } from './site';
@@ -19,6 +20,8 @@ export interface PublicPage {
   /** The day the page's words last changed, for the sitemap. Update it only for real changes, or search engines stop trusting it. */
   updated: string;
   jsonLd: object[];
+  /** A small script in src/prerender to put at the end of the page. */
+  script?: string;
 }
 
 const SITE_NAME = 'FDE Learning Platform';
@@ -39,6 +42,13 @@ export function publicPages(phases: PhaseData[], site: string): PublicPage[] {
     offers: { '@type': 'Offer', category: 'Free', price: 0, priceCurrency: 'USD' },
     hasCourseInstance: { '@type': 'CourseInstance', courseMode: 'Online', courseSchedule: { '@type': 'Schedule', repeatCount: weeks, repeatFrequency: 'Weekly' } },
   };
+  const guide = (path: string, title: string, headline: string, description: string, html: string, script?: string): PublicPage => ({
+    path, title, description, html, script, isStatic: true, updated: '2026-12-25',
+    jsonLd: [
+      { '@context': 'https://schema.org', '@type': 'Article', headline, description, datePublished: '2026-12-25', dateModified: '2026-12-25', author: provider, publisher: provider, image: `${site}/og.png`, mainEntityOfPage: `${site}${path}` },
+      crumbs(['Home', '/'], [headline, path]),
+    ],
+  });
   return [
     {
       path: '/', isStatic: false, updated: '2026-12-25', html: renderToStaticMarkup(<LandingPage />),
@@ -53,11 +63,20 @@ export function publicPages(phases: PhaseData[], site: string): PublicPage[] {
       jsonLd: [crumbs(['Home', '/'], ['What is a Forward Deployed Engineer?', '/what-is-a-forward-deployed-engineer'])],
     },
     {
-      path: '/roadmap', isStatic: true, updated: '2026-12-25', html: renderToStaticMarkup(<RoadmapPage phases={phases} />),
+      path: '/roadmap', script: 'roadmap.client.js', isStatic: true, updated: '2026-12-25', html: renderToStaticMarkup(<RoadmapPage phases={phases} />),
       title: `Forward Deployed Engineer Roadmap (Free, ${weeks} Weeks)`,
       description: `A free week-by-week Forward Deployed Engineer roadmap: ${phases.length} phases and ${levels} hands-on levels, from Python and SQL to AWS, RAG, agents, capstone and interviews.`,
       jsonLd: [crumbs(['Home', '/'], ['Roadmap', '/roadmap'])],
     },
+    guide('/forward-deployed-engineer-interview-questions', 'Forward Deployed Engineer Interview Questions & Answers', 'Forward Deployed Engineer interview questions',
+      '11 Forward Deployed Engineer interview questions with weak answers, strong answers and cartoons: coding, decomposition, AI, angry customers and behavioural.',
+      renderToStaticMarkup(<InterviewPage />)),
+    guide('/forward-deployed-engineer-vs-solutions-engineer', 'Forward Deployed Engineer vs Solutions Engineer (FDE vs SE)', 'Forward Deployed Engineer vs solutions engineer',
+      'FDE vs solutions engineer, explained with cartoons: who shows up before the sale, who builds after it, a day in each job, and a quick quiz to see which suits you.',
+      renderToStaticMarkup(<VersusPage />), 'quiz.client.js'),
+    guide('/forward-deployed-engineer-projects', '6 Forward Deployed Engineer Projects for Your Portfolio', 'Forward Deployed Engineer projects',
+      'Six Forward Deployed Engineer portfolio projects with a customer, a mess and a number to show, plus the classic trap in each and how to write the README.',
+      renderToStaticMarkup(<ProjectsPage />)),
     ...phases.map((phase) => ({
       path: phasePath(phase.id), isStatic: true, updated: '2026-12-25', html: renderToStaticMarkup(<PhasePage phase={phase} phases={phases} />),
       title: `${phase.title} for Forward Deployed Engineers`,

@@ -45,7 +45,7 @@ export default defineConfig(({ isSsrBuild }) => ({
         maximumFileSizeToCacheInBytes: 4 * 1024 * 1024,
         // Public pages and files are served as they are; everything else is the signed-in app.
         navigateFallback: '/app.html',
-        navigateFallbackDenylist: [/^\/(?:roadmap|what-is-a-forward-deployed-engineer|privacy|terms)(?:\/|$)/, /\.[a-z0-9]+$/i],
+        navigateFallbackDenylist: [/^\/(?:roadmap|what-is-a-forward-deployed-engineer|forward-deployed-engineer-[a-z-]+|privacy|terms)(?:\/|$)/, /\.[a-z0-9]+$/i],
         directoryIndex: null,
         globPatterns: ['**/*.{css,html,ico,png,svg,woff2}'],
         globIgnores: ['**/*.js', 'index.html', 'google*.html', 'og.png', '**/assets/PythonWorkspace-*.js'],

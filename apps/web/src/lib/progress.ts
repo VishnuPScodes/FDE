@@ -1,3 +1,4 @@
+import { API_URL } from './api-url';
 import { supabase } from './supabase';
 import { MOCK_ACCESS_TOKEN } from './mock-auth';
 
@@ -10,7 +11,6 @@ export interface ProgressRow {
   passed_at: string | null;
 }
 
-const API_URL = import.meta.env.VITE_API_URL;
 const LEGACY_KEY = 'fde-progress:v1';
 const keyFor = (who: string | null): string => `fde-progress:v2:${who ?? 'guest'}`;
 

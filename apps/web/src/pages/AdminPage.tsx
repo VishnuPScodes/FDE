@@ -1,10 +1,10 @@
+import { API_URL } from '../lib/api-url';
 import { useEffect, useMemo, useState } from 'react';
 import { Navigate } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
 import { MOCK_AUTH_ENABLED } from '../lib/mock-auth';
 import styles from './AdminPage.module.css';
 
-const API_URL = import.meta.env.VITE_API_URL ?? '';
 
 interface LevelRow {
   level_id: string;
