@@ -89,6 +89,7 @@ checks:
 hints:
   - Use "you" and short sentences. Avoid technical words.
   - '"When the tool is wrong" should promise no blame, and one easy action.'
+cheer: "A loan officer can read it, use it and know what to do when the tool is wrong."
 solution: solution/
 unlocks:
 - p4-w19-adopt-009

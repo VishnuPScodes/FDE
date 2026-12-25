@@ -31,8 +31,21 @@ hints:
   - "Slice the last `window` calls with `calls[-window:]`, build their keys, and check that every key equals the first."
   - "Use `call.get(\"arguments\") or {}` so both a missing key and `None` become an empty dict."
 feedback:
-  - when: { stdout_contains: "test_different_arguments_are_progress" }
+  - when:
+      stdout_contains: "where True = is_looping([{'arguments': {'customer_id': 'CUST-7', 'status': 'open'}, 'name': 'search_orders'}, {'arguments': {'customer_id': 'C..."
     message: Compare the arguments too, not just the tool name. Looking up different customers is progress, not a loop.
+cheer: "Your agent stops hammering the same search. Your token bill says thanks."
+checkpoints:
+  - title: "Build a stable key for a call"
+    minutes: 7
+    tests: [test_call_key_ignores_argument_order]
+  - title: "Spot the loop"
+    minutes: 13
+    tests: [test_three_identical_calls_in_a_row_is_a_loop, test_argument_key_order_does_not_matter, test_different_arguments_are_progress, test_only_the_last_window_counts, test_too_few_calls, test_missing_arguments_are_treated_as_empty, test_custom_window_and_validation]
+  - title: "Write the stop message"
+    minutes: 5
+    tests: [test_message_names_the_tool_and_count]
+    checks: [0]
 solution: solution/
 unlocks: [p3-w13-agent-014]
 tags: [agents, agent-loop, loop-detection, insurance]

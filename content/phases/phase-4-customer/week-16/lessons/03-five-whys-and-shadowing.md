@@ -2,15 +2,18 @@
 title: "Five whys and workflow shadowing"
 week: 16
 module: discovery-interviews
+voice: zoya
 ---
 
 ## What you're about to do
+
+"Our patients just forget." I've heard sentences like that in many offices, said with total confidence. There is usually something behind it.
 
 You'll find the root cause of missed appointments at a Pune clinic using five whys. Then you'll write up a morning spent watching a dispatch desk at a logistics company in Kozhikode.
 
 ## Five whys
 
-Five whys is simple. Take a problem and ask "why?" Take the answer and ask "why?" again. Keep going until you reach a cause the team can change.
+Five whys is simple. Take a problem and ask "why?" Take the answer and ask "why?" again. It's like following a water stain back to the leaking pipe. Keep going until you reach a cause the team can change.
 
 Five is a guide, not a rule. Sometimes you get there in three. Sometimes it takes six. Stop when the answer is something you can fix and test.
 

@@ -1,0 +1,54 @@
+- id: w15-tracing-llm-1
+  lesson: phases/phase-3-ai/week-15/lessons/01-tracing-llm.md
+  prompt: "An `agent` span took 900 ms, and 800 ms of that was a model call inside it. How much is the agent's self time?"
+  options: ["900 ms", "100 ms", "800 ms"]
+  answer: 1
+  why: "Self time is the span's duration minus the time of its direct children: 900 minus 800."
+- id: w15-tracing-llm-2
+  lesson: phases/phase-3-ai/week-15/lessons/01-tracing-llm.md
+  prompt: "You want a 40-character preview of a chat message in the trace. What do you do first?"
+  options: ["Replace phone numbers and emails, then cut the text", "Cut to 40 characters, then replace phone numbers and emails", "Log the full message and tidy it up later"]
+  answer: 0
+  why: "If you cut first, half a phone number may stay behind."
+- id: w15-tracing-llm-3
+  lesson: phases/phase-3-ai/week-15/lessons/01-tracing-llm.md
+  prompt: "Code inside a span raises an error. What should the tracer do?"
+  options: ["Catch it so the request can carry on", "Delete the span, since the step never finished", "Record the error on the span, then re-raise it"]
+  answer: 2
+  why: "A tracer that hides failures is worse than none."
+- id: w15-cost-latency-1
+  lesson: phases/phase-3-ai/week-15/lessons/02-cost-and-latency.md
+  prompt: "What does a p95 latency of 6 seconds tell you?"
+  options: ["The average request takes 6 seconds", "1 in 20 requests waits longer than 6 seconds", "95 in 100 requests take longer than 6 seconds"]
+  answer: 1
+  why: "The p95 is the wait that 1 in 20 users go past."
+- id: w15-cost-latency-2
+  lesson: phases/phase-3-ai/week-15/lessons/02-cost-and-latency.md
+  prompt: "Your cache key is the model plus the prompt. Users ask \"what is my balance?\". What is the risk?"
+  options: ["One customer can be shown another customer's balance", "The cache will never get a hit", "The provider will charge cached answers at double"]
+  answer: 0
+  why: "The answer depends on the user, so the key must include the user, or you do not cache it."
+- id: w15-cost-latency-3
+  lesson: phases/phase-3-ai/week-15/lessons/02-cost-and-latency.md
+  prompt: "You want to send simple questions to a cheaper model. What should you do before switching?"
+  options: ["Route by which questions feel easy to you", "Check the average latency of the large model", "Run your eval set against the cheap model"]
+  answer: 2
+  why: "Route only where the eval scores hold."
+- id: w15-prompt-versioning-1
+  lesson: phases/phase-3-ai/week-15/lessons/03-prompt-versioning.md
+  prompt: "What does rolling back a prompt do?"
+  options: ["Deletes the bad version", "Moves the active pointer to the previous version", "Overwrites the bad version with the old text"]
+  answer: 1
+  why: "Rollback never deletes the bad version, because you will want to study it."
+- id: w15-prompt-versioning-2
+  lesson: phases/phase-3-ai/week-15/lessons/03-prompt-versioning.md
+  prompt: "A template has `{amount}` but no value was given for it. What should the code do?"
+  options: ["Send it as it is and let the model cope", "Replace the hole with an empty string", "Fail loudly with an error"]
+  answer: 2
+  why: "A raw or empty hole invites the model to invent an amount."
+- id: w15-prompt-versioning-3
+  lesson: phases/phase-3-ai/week-15/lessons/03-prompt-versioning.md
+  prompt: "The new prompt scores higher on average, but several golden cases got clearly worse. What should the A/B gate do?"
+  options: ["Block it, because there are too many regressions", "Ship it, because the average went up", "Run the old prompt on easier cases and compare again"]
+  answer: 0
+  why: "A good average can hide broken cases, so the gate needs both a minimum gain and few regressions."

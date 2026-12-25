@@ -69,6 +69,11 @@ checks:
 hints:
   - "Write steps with times: \"8:30 opened the WhatsApp group\"."
   - Save your opinions for the last section. Observations first.
+cheer: "You kept what Shabeer did apart from what you think he needs."
+checkpoints:
+  - { title: "Record what you saw", minutes: 12, checks: [0, 1, 2] }
+  - { title: "Add your interpretation", minutes: 4, checks: [3] }
+  - { title: "Tighten and submit", minutes: 4, checks: [0, 1, 2, 3, 4] }
 solution: solution/
 unlocks:
   - p4-w16-disc-010

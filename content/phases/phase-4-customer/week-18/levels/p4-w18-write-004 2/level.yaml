@@ -106,6 +106,11 @@ checks:
 hints:
   - Put the ask first. A CEO may stop reading after two lines.
   - Decision needed must include a date, or it will sit in the inbox.
+cheer: "Dr. Rao has two minutes, and your answer is in the first ten seconds."
+checkpoints:
+  - { title: "Outline the headings", minutes: 4, checks: [0, 1, 2, 3, 4] }
+  - { title: "Draft each section", minutes: 12, checks: [6, 7, 8, 9, 10] }
+  - { title: "Final: check length and submit", minutes: 4, checks: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13] }
 solution: solution/
 unlocks:
 - p4-w18-write-007

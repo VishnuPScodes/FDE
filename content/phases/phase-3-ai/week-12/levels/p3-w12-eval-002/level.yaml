@@ -57,6 +57,11 @@ checks:
 hints:
 - '`collections.Counter` counts ids for you. Report a duplicate id once, not once per extra copy.'
 - 'Use `r.get("tags", [])` so rows without tags do not crash, and `.strip()` before checking if a question is empty.'
+feedback:
+  - when:
+      stdout_contains: "Left contains one more item: 'duplicate_id:a'"
+    message: "Report each duplicate id once, even when it appears three times."
+cheer: "Duplicates and empty rows caught before they could quietly bend a score."
 solution: solution/
 unlocks:
 - p3-w12-eval-003

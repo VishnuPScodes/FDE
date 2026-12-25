@@ -66,6 +66,11 @@ checks:
 hints:
   - The owner asked about billing and GST. Name both words in your Non-goals.
   - An alternative needs a reason. "Because" is a good word to use.
+cheer: "\"Will it also do GST returns?\" is now answered in writing."
+checkpoints:
+  - { title: "Outline the headings", minutes: 4, checks: [0, 1] }
+  - { title: "Draft each section", minutes: 12, checks: [3, 4] }
+  - { title: "Final: check length and submit", minutes: 4, checks: [0, 1, 2, 3, 4, 5, 6] }
 solution: solution/
 unlocks:
 - p4-w18-write-003

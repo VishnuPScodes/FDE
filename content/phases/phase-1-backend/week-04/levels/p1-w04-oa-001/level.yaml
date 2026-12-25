@@ -29,3 +29,4 @@ hints:
   - Exchange the one-time code, then verify the ID token. Changing state, verifier, or redirect URI should cause validation to fail.
 unlocks: [p1-w04-oa-002]
 tags: [oauth, oidc, pkce, authorization-code]
+cheer: "PKCE, state and nonce all checked. That is the full sign-in handshake."

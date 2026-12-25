@@ -92,6 +92,17 @@ hints:
   - "Prices are per **million** tokens, so divide token counts by 1,000,000 after multiplying."
   - "Split the input: `fresh = input_tokens - cached`. Fresh tokens pay full price, cached tokens pay `price * 0.1`."
   - "In the report, keep a running total per model without rounding, and round only when you build the final dict."
+feedback:
+  - when: { stdout_contains: "test_simple_call" }
+    message: "Prices are per million tokens, so divide by 1,000,000. Input and output each have their own price."
+  - when: { stdout_contains: "test_cached_tokens_cost_ten_percent" }
+    message: "Cached tokens are part of `input_tokens`. Take them out of the full-price count, then bill them at 10%."
+  - when: { stdout_contains: "test_report_sums_unrounded_costs" }
+    message: "Add the unrounded costs first, and round to 4 places only at the end."
+cheer: "You turned tokens into rupees, which is the unit finance actually reads."
+checkpoints:
+  - { title: "Price one call", minutes: 15, tests: [test_simple_call, test_small_call_is_rounded_to_four_places, test_cached_tokens_cost_ten_percent, test_custom_exchange_rate, test_unknown_model] }
+  - { title: "Add up the report", minutes: 10, tests: [test_simple_call, test_small_call_is_rounded_to_four_places, test_cached_tokens_cost_ten_percent, test_custom_exchange_rate, test_unknown_model, test_report_sums_unrounded_costs, test_empty_report] }
 solution: solution/
 unlocks: [p3-w15-ops-006]
 tags: [cost, tokens, inr]

@@ -1,0 +1,162 @@
+- id: w02-select-1
+  lesson: phases/phase-0-foundations/week-02/lessons/01-selecting-data.md
+  prompt: "Which query lists customer names from A to Z?"
+  options:
+    - "`SELECT customer_name FROM customers ORDER BY customer_name;`"
+    - "`SELECT customers FROM customer_name ORDER BY customer_name;`"
+    - "`SELECT customer_name FROM customers LIMIT customer_name;`"
+  answer: 0
+  why: "Columns go after `SELECT`, the table after `FROM`, and `ORDER BY` sorts."
+- id: w02-select-2
+  lesson: phases/phase-0-foundations/week-02/lessons/01-selecting-data.md
+  prompt: "Why add `LIMIT` while exploring a large table?"
+  options:
+    - "To make the table itself smaller"
+    - "To sort the rows before showing them"
+    - "To see a few rows instead of all of them"
+  answer: 2
+  why: "`LIMIT` caps what comes back. It changes nothing in the table."
+- id: w02-select-3
+  lesson: phases/phase-0-foundations/week-02/lessons/01-selecting-data.md
+  prompt: "Why name columns instead of `SELECT *` in application code?"
+  options:
+    - "A table change is less likely to break it"
+    - "`*` returns only the first column"
+    - "`*` does not work with `ORDER BY`"
+  answer: 0
+  why: "Named columns keep the output the same when someone adds a column."
+- id: w02-filters-1
+  lesson: phases/phase-0-foundations/week-02/lessons/02-filters-and-null.md
+  prompt: "Which condition finds rows with no `shipping_note`?"
+  options:
+    - "`shipping_note = NULL`"
+    - "`shipping_note IS NULL`"
+    - "`shipping_note = ''`"
+  answer: 1
+  why: "`NULL` means unknown, and only `IS NULL` matches it."
+- id: w02-filters-2
+  lesson: phases/phase-0-foundations/week-02/lessons/02-filters-and-null.md
+  prompt: "`WHERE status = 'delivered' AND total_amount >= 500`. Is a delivered order of 500 kept?"
+  options:
+    - "Yes, `>=` includes 500"
+    - "No, it must be above 500"
+    - "Only if the status is not delivered"
+  answer: 0
+  why: "`>=` means greater than or equal to."
+- id: w02-filters-3
+  lesson: phases/phase-0-foundations/week-02/lessons/02-filters-and-null.md
+  prompt: "Which keeps Mumbai or Kochi customers who joined in 2026?"
+  options:
+    - "`city = 'Mumbai' OR city = 'Kochi' AND created_at >= '2026-01-01'`"
+    - "`city = 'Mumbai' AND city = 'Kochi' AND created_at >= '2026-01-01'`"
+    - "`(city = 'Mumbai' OR city = 'Kochi') AND created_at >= '2026-01-01'`"
+  answer: 2
+  why: "`AND` is applied before `OR`, so the city choice needs parentheses."
+- id: w02-aggregates-1
+  lesson: phases/phase-0-foundations/week-02/lessons/03-aggregates.md
+  prompt: "Which clause filters groups by their count?"
+  options:
+    - "`WHERE`"
+    - "`HAVING`"
+    - "`ORDER BY`"
+  answer: 1
+  why: "`WHERE` runs before grouping. `HAVING` runs after, when counts exist."
+- id: w02-aggregates-2
+  lesson: phases/phase-0-foundations/week-02/lessons/03-aggregates.md
+  prompt: "What does `GROUP BY status` with `COUNT(*)` return?"
+  options:
+    - "One row per order, with the total count"
+    - "One row per status, with its number of orders"
+    - "One row holding the number of statuses"
+  answer: 1
+  why: "Each group collapses into a single row."
+- id: w02-aggregates-3
+  lesson: phases/phase-0-foundations/week-02/lessons/03-aggregates.md
+  prompt: "`SELECT status, city, COUNT(*)` with `GROUP BY status`. What happens?"
+  options:
+    - "One row per status with the first city"
+    - "One row per city, ignoring status"
+    - "An error, because `city` is neither grouped nor aggregated"
+  answer: 2
+  why: "Every selected column must be grouped or wrapped in an aggregate."
+- id: w02-joins-1
+  lesson: phases/phase-0-foundations/week-02/lessons/04-joins-and-cte.md
+  prompt: "Which join keeps customers who have no orders, with `customers` on the left?"
+  options:
+    - "`LEFT JOIN`"
+    - "`JOIN`"
+    - "`RIGHT JOIN`"
+  answer: 0
+  why: "A left join keeps every left row and fills the missing side with `NULL`."
+- id: w02-joins-2
+  lesson: phases/phase-0-foundations/week-02/lessons/04-joins-and-cte.md
+  prompt: "What does `WITH delivered AS (...)` do?"
+  options:
+    - "Saves a new table in the database"
+    - "Filters the rows after the final result"
+    - "Names a subquery so the query below can use it"
+  answer: 2
+  why: "A CTE lasts only for that one query."
+- id: w02-joins-3
+  lesson: phases/phase-0-foundations/week-02/lessons/04-joins-and-cte.md
+  prompt: "After a left join, what does `COUNT(orders.order_id)` give a customer with no orders?"
+  options:
+    - "0"
+    - "1"
+    - "`NULL`"
+  answer: 0
+  why: "Counting a column skips `NULL`. `COUNT(*)` would count the empty row as 1."
+- id: w02-windows-1
+  lesson: phases/phase-0-foundations/week-02/lessons/05-window-functions.md
+  prompt: "How does a window function differ from `GROUP BY`?"
+  options:
+    - "It returns one row per group"
+    - "It keeps every row while calculating across them"
+    - "It only works on text columns"
+  answer: 1
+  why: "`GROUP BY` collapses rows. A window adds a value beside each one."
+- id: w02-windows-2
+  lesson: phases/phase-0-foundations/week-02/lessons/05-window-functions.md
+  prompt: "What does `PARTITION BY customer_id` do?"
+  options:
+    - "Starts a separate window for each customer"
+    - "Removes duplicate customers"
+    - "Sorts the final result by customer"
+  answer: 0
+  why: "Numbering and totals restart for every customer."
+- id: w02-windows-3
+  lesson: phases/phase-0-foundations/week-02/lessons/05-window-functions.md
+  prompt: "Which function reads a value from an earlier row?"
+  options:
+    - "`SUM`"
+    - "`ROW_NUMBER`"
+    - "`LAG`"
+  answer: 2
+  why: "`LAG` looks back along the window order."
+- id: w02-models-1
+  lesson: phases/phase-0-foundations/week-02/lessons/06-models-indexes-transactions.md
+  prompt: "After `BEGIN` and an `UPDATE`, what does `ROLLBACK` do?"
+  options:
+    - "Saves the change"
+    - "Discards the change"
+    - "Deletes the updated row"
+  answer: 1
+  why: "`COMMIT` keeps a transaction. `ROLLBACK` throws it away."
+- id: w02-models-2
+  lesson: phases/phase-0-foundations/week-02/lessons/06-models-indexes-transactions.md
+  prompt: "What does an index cost?"
+  options:
+    - "Slower lookups on the indexed column"
+    - "Storage, and slower writes"
+    - "Duplicate rows in the table"
+  answer: 1
+  why: "The index must be stored and updated on every write."
+- id: w02-models-3
+  lesson: phases/phase-0-foundations/week-02/lessons/06-models-indexes-transactions.md
+  prompt: "`EXPLAIN` shows a sequential scan on a ten-row table. What is true?"
+  options:
+    - "The query has failed"
+    - "An index must be missing"
+    - "It can be the right plan"
+  answer: 2
+  why: "Reading a tiny table directly is often cheapest."

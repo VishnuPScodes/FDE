@@ -16,7 +16,9 @@ describe('explainPython', () => {
     expect(fail('', 'x', "KeyError: 'phone'")).toContain("'phone'");
   });
   it('reads a failed test from the pytest output', () => {
-    expect(fail('E   AssertionError: assert None == 2400', '')).toContain('different');
+    expect(fail('E   AssertionError: assert None == 2400', '')).toBe('The test got `None` and wanted `2400`. Did a function forget its return?');
+    expect(fail("E   assert ['a...z'] == ['a...z']", '')).toContain('in the middle');
+    expect(fail('AssertionError', '')).toContain('different');
   });
   it('compares output when nothing crashed', () => {
     expect(fail('', 'Vishnu\n')).toContain('print()');
@@ -39,6 +41,8 @@ describe('Zoya’s lines', () => {
     const base = { passedCount: 5, streak: 0, today: 0, goal: 2, topic: 'SQL Foundations' };
     expect(greeting({ ...base, passedCount: 0 })).toContain('I’m Zoya');
     expect(greeting({ ...base, today: 2 })).toContain('goal');
+    expect(greeting({ ...base, today: 7, goal: 10 })).toContain('close to today’s goal');
+    expect(greeting({ ...base, today: 3, goal: 10 })).toBe('Good start today. Shall we carry on with SQL Foundations?');
     expect(greeting(base)).toBe('Good to see you. We were in SQL Foundations. Want to pick it up?');
   });
   it('has something of its own to say for every Python Basics level', async () => {

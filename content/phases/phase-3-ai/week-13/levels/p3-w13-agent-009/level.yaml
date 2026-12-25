@@ -33,6 +33,19 @@ hints:
   - "Keep a dict `cache = {}` from the call key to the tool message you got the first time."
   - "For a repeat, copy the cached message and swap in the new id: `{**cached, \"tool_call_id\": call[\"id\"]}`."
   - "`dispatch()` never raises, so a plain loop already isolates failures."
+feedback:
+  - when:
+      stdout_contains: "['Pune', 'Pune', 'Kochi']"
+    message: "The same call ran twice. Key each call on name and sorted arguments, and reuse the result."
+cheer: "Three warehouses, one turn, and Delhi's timeout didn't sink the others."
+checkpoints:
+  - title: "Return one message per call"
+    minutes: 12
+    tests: [test_one_message_per_call_in_order, test_one_failure_does_not_block_others, test_agent_sends_all_results_before_next_model_call]
+  - title: "Run identical calls only once"
+    minutes: 13
+    tests: [test_identical_calls_run_once]
+    checks: [0]
 solution: solution/
 unlocks: [p3-w13-agent-010]
 tags: [agents, parallel-tool-calls, e-commerce]

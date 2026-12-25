@@ -2,11 +2,12 @@
 title: "Customer sims and your story bank"
 week: 23
 module: story-bank
+voice: zoya
 ---
 
 ## What you're about to do
 
-You will handle an angry CFO and a vague operations head in two simulations. Then you will write your behavioural story bank.
+Some customers arrive cross, some arrive foggy. You will handle an angry CFO and a vague operations head in two simulations. Then you will write your behavioural story bank.
 
 ## Customer simulation
 
@@ -18,7 +19,7 @@ With an angry customer, do not defend yourself first. Ask what happened, what it
 
 Behavioural rounds ask about ambiguity, failure, conflict and impact. Answer with STAR. Situation: the context in one or two sentences. Task: what you owned. Action: what you did, using "I", not "we". Result: what changed, with a number if you can.
 
-Prepare eight stories. Use your capstone and your projects. One story can cover two themes, but you need variety.
+Prepare eight stories. Use your capstone and your projects. One story can cover two themes, but you need variety. A story bank is like a packed tiffin: ready before you are hungry.
 
 ## A small example
 

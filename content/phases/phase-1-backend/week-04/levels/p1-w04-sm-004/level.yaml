@@ -26,3 +26,4 @@ hints:
   - Deleting a commit does not undo exposure; only a new secret does.
 unlocks: [p1-w04-sm-005]
 tags: [secrets, rotation, incident-response]
+cheer: "Rotate first. A leaked key is a burnt key."

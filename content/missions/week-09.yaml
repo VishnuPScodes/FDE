@@ -1,0 +1,40 @@
+- id: w09-structured-logging-1
+  module: structured-logging
+  title: "Customer call: why are payments failing?"
+  customer: "Kavita Joshi, support head, Pune fintech"
+  problem: "Customers say their payments are failing and all I have is a wall of log lines."
+  reply: "You told me which service, which error and what happened to Meera's payment. I could answer her the same morning."
+  levels: [p2-w09-obs-001, p2-w09-obs-002, p2-w09-obs-003, p2-w09-obs-004]
+  finale: true
+- id: w09-metrics-tracing-1
+  module: metrics-tracing
+  title: "Put numbers on the pain"
+  customer: "Kavita Joshi, support head, Pune fintech"
+  problem: "My team says the system feels slow and unstable, and I need numbers before I promise anything."
+  reply: "Now I have the error rate and the slow tail as numbers, and we know why the pods kept restarting."
+  levels: [p2-w09-obs-005, p2-w09-obs-006, p2-w09-obs-007]
+  finale: false
+- id: w09-metrics-tracing-2
+  module: metrics-tracing
+  title: "Customer call: hear it before I do"
+  customer: "Kavita Joshi, support head, Pune fintech"
+  problem: "Last time, customers called us about the outage before anyone on our side was paged."
+  reply: "The alert fires within minutes without crying wolf, and you traced the expired certificate. That is the warning I wanted."
+  levels: [p2-w09-obs-008, p2-w09-obs-009, p2-w09-obs-010]
+  finale: true
+- id: w09-security-posture-1
+  module: security-posture
+  title: "Close the easy doors"
+  customer: "Deepak Sharma, founder, RupeeRoute, Jaipur"
+  problem: "An auditor asked about our threats, keys and permissions, and I had no answer."
+  reply: "We can name our threats, we revoke leaked keys first, and each job gets only what it needs. I can say that to the auditor."
+  levels: [p2-w09-sec-001, p2-w09-sec-002, p2-w09-sec-003]
+  finale: false
+- id: w09-security-posture-2
+  module: security-posture
+  title: "Customer call: go live honestly"
+  customer: "Deepak Sharma, founder, RupeeRoute, Jaipur"
+  problem: "Before refunds go live I want to know the risks, what we learned from the outage, and that you can run a real service."
+  reply: "I have the threats on one page, a fair account of the outage, and your ETL service answering on a live link. Well done."
+  levels: [p2-w09-sec-004, p2-w09-sec-005, p2-w09-project-001]
+  finale: true

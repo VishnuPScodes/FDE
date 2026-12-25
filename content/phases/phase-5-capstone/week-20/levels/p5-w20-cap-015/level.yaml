@@ -75,6 +75,14 @@ hints:
 - 'Collect the heading texts into a set first: strip the leading # characters and spaces, then lower-case them.'
 - 'Mentioning a section name in a sentence must not count. Only lines that start with # are headings.'
 - For metric_ok, check for any digit and for any of the words week, month or day.
+feedback:
+  - when:
+      stdout_contains: "assert ['Success Metric'] =="
+    message: "`### success metric` is there in lower case. Compare headings and required names in the same case."
+  - when:
+      stdout_contains: "where True = metric_ok('Under 10%')"
+    message: "`Under 10%` has a number but no time window. A metric needs both."
+cheer: "Your scope can't sneak past you with a missing heading now."
 solution: solution/
 unlocks:
 - p5-w20-cap-009

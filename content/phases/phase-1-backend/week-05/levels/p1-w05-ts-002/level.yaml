@@ -38,3 +38,4 @@ hints:
 solution: solution/
 unlocks: [p1-w05-ts-003]
 tags: [typescript, async, api]
+cheer: "You waited for the data, then used it. That is async."

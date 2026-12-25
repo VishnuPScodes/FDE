@@ -6,10 +6,9 @@ import { loadStarterText, useAiClient } from '../lib/craft-workspace';
 import { askPersona, createRoleplayState, gradeRoleplayLevel, maxTurns, parsePersona, rephraseReply, type Persona, type RoleplayState } from '../lib/roleplay-engine';
 import { loadWorkspaceFiles, saveWorkspaceFiles } from '../lib/virtual-files';
 import { countWords } from '../lib/writing-grader';
-import CheckResultsPanel from './CheckResultsPanel';
-import { ResetControl, RubricPanel, RubricScores, SelfReview } from './CraftWorkspaceParts';
+import { RubricPanel, RubricScores, SelfReview } from './CraftWorkspaceParts';
 import styles from './WritingWorkspace.module.css';
-import { useSubmitShortcut, submitButtonProps } from '../hooks/useSubmitShortcut';
+import { useWorkspaceReset, useWorkspaceStage } from './level/stage';
 
 interface Props { level: LevelMeta; hintsUsed: number; onPassed: () => void }
 
@@ -128,14 +127,14 @@ export default function RoleplayWorkspace({ level, hintsUsed, onPassed }: Props)
     updateMeta({ ...meta, ticks: { ...meta.ticks, [key]: list } });
   };
 
-  const reset = () => {
+  useWorkspaceReset(() => {
     const nextMeta = freshMeta();
     setFiles(starter);
     setMeta(nextMeta);
     persist(starter, nextMeta, true);
     clearResults();
-    setStatus('The meeting has been reset. Your notes are back to the template.');
-  };
+    setStatus('The meeting starts again, and your notes are back to the template.');
+  });
 
   const handleSubmit = async () => {
     setGrading(true);
@@ -150,7 +149,7 @@ export default function RoleplayWorkspace({ level, hintsUsed, onPassed }: Props)
     }
   };
 
-  useSubmitShortcut(handleSubmit, !grading);
+  useWorkspaceStage({ run: handleSubmit, busy: grading, disabled: !ready || !persona, busyText: ai ? 'Reading the call and scoring it. This can take half a minute.' : 'Checking the call.', results, stats: passStats, status });
   if (!ready) return <div className={styles.loading}>Setting up the meeting…</div>;
   if (loadError || !persona) return <div className={styles.loading} role="alert">{loadError || 'Persona missing.'}</div>;
 
@@ -161,16 +160,11 @@ export default function RoleplayWorkspace({ level, hintsUsed, onPassed }: Props)
 
   return (
     <section className={styles.workspace} aria-label="Discovery roleplay workspace">
-      <div className={styles.toolbar}>
-        <strong>Discovery call</strong>
-        <span className={styles.wordCount}>Turn {turns.length} of {limit}</span>
-        <button type="button" className="btn btn-primary" {...submitButtonProps} onClick={() => void handleSubmit()} disabled={grading} aria-busy={grading}>{grading ? 'Checking…' : 'Submit'}</button>
-      </div>
-
       <div className={styles.persona}>
         <h3>{persona.name}</h3>
         <p>{persona.role}{persona.company && `, ${persona.company}`}</p>
         <div className={styles.stats} aria-label="Interview progress">
+          <span className={styles.chip}>Turn {turns.length} of {limit}</span>
           <span className={`${styles.chip} ${uncovered.length ? styles.chipGood : ''}`}>{uncovered.length} {uncovered.length === 1 ? 'fact' : 'facts'} uncovered</span>
           <span className={styles.chip}>{leadingCount} leading/closed</span>
         </div>
@@ -183,7 +177,7 @@ export default function RoleplayWorkspace({ level, hintsUsed, onPassed }: Props)
             {turns.map((turn, index) => (
               <Fragment key={index}>
                 <p className={`${styles.bubble} ${styles.me}`}><span className={styles.who}>You</span>{turn.question}</p>
-                {turn.coaching && <p className={styles.coach}><span aria-hidden="true">⚑ </span><span className="sr-only">Coaching: </span>{turn.coaching}</p>}
+                {turn.coaching && <p className={styles.coach}><span className="sr-only">Coaching: </span>{turn.coaching}</p>}
                 <p className={`${styles.bubble} ${styles.them}`}>
                   <span className={styles.who}>{persona.name}</span>
                   {meta.aiMode && turn.aiReply ? turn.aiReply : turn.reply}
@@ -224,14 +218,10 @@ export default function RoleplayWorkspace({ level, hintsUsed, onPassed }: Props)
       <div className={styles.side}>
         <SelfReview checks={level.checks} ticks={meta.ticks} onToggle={toggleTick} idPrefix={level.id} />
         <RubricPanel checks={level.checks} ai={ai} />
-        <div className={styles.footerRow}>
-          <span className={styles.muted}>Never paste real customer data here. This persona is fictional.</span>
-          <ResetControl onReset={reset} label="Reset level" />
-        </div>
+        <p className={styles.muted}>This person is fictional. Never paste real customer data here.</p>
       </div>
 
       <RubricScores results={results} />
-      <CheckResultsPanel results={results} status={status} stats={passStats} />
     </section>
   );
 }

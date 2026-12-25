@@ -68,6 +68,14 @@ checks:
 hints:
 - Remove page lines first with a multi-line regex like `^\s*page\s+\d+\s+of\s+\d+\s*$` and `re.IGNORECASE | re.MULTILINE`.
 - 'Fix hyphenated breaks before you split into paragraphs: `re.sub(r"(\w)-\n(\w)", r"\1\2", text)`.'
+feedback:
+  - when:
+      stdout_contains: "report un authorised"
+    message: "The split word became two words. Remove the hyphen and the line break together."
+  - when:
+      stdout_contains: "'cooperative bank'"
+    message: "co-operative must keep its hyphen. Join only when the hyphen sits right before a line break."
+cheer: "That circular went in as PDF soup and came out as two readable paragraphs."
 solution: solution/
 unlocks:
 - p3-w11-rag-002

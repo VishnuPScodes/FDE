@@ -7,6 +7,7 @@ import Icon from '../components/Icon';
 import ZoyaAvatar from '../components/ZoyaAvatar';
 import { useZoya } from '../hooks/useZoya';
 import AiKeySettings from '../components/AiKeySettings';
+import SecuritySettings from '../components/SecuritySettings';
 import styles from './SettingsPage.module.css';
 
 const API_URL = import.meta.env.VITE_API_URL ?? '';
@@ -229,6 +230,10 @@ export default function SettingsPage() {
           )}
         </div>
         {accountMessage && <p role="status" className={styles.sectionDesc}>{accountMessage}</p>}
+      </section>
+
+      <section className={styles.section}>
+        <SecuritySettings />
       </section>
 
       {/* Links */}

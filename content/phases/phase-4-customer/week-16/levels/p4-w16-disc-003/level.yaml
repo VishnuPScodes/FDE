@@ -38,6 +38,7 @@ hints:
     Open questions start with how, what, or "walk me through". They can't be answered with yes or
     no.
   - A stated solution hides a problem. Ask what it would change.
+cheer: "Your question gets a story back, not a yes."
 solution: solution/
 unlocks:
   - p4-w16-disc-004

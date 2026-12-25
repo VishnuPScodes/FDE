@@ -54,6 +54,30 @@ hints:
 - Split on commas, then split each part on whitespace and check the first token with isdigit().
 - If the second token lowercased is one of the known units, it is the unit and the item is the rest. Otherwise the unit is pcs.
 - Join the remaining tokens with a space and lowercase them, so "Soap bar" becomes "soap bar".
+feedback:
+  - when:
+      stdout_contains: "invalid literal for int()"
+    message: "`hello`, `some` and `2.5` are not whole numbers. Check `.isdigit()` before `int()` and skip that part."
+  - when:
+      stdout_contains: "IndexError"
+    message: "An empty or one-word part has nothing after the first word. Check the length first."
+  - when:
+      stdout_contains: "'item': 'l milk'"
+    message: "`L` is a unit in capitals. Lower-case the second word before you look it up."
+  - when:
+      stdout_contains: "'unit': 'pcs', 'item': 'milk'"
+    message: "`L` is a unit in capitals. Lower-case the second word before you look it up."
+  - when:
+      stdout_contains: "'item': 'bar'"
+    message: "`Soap bar` lost its first word. Join every word after the quantity and unit."
+cheer: "\"Soap bar\" stayed one item and \"some rice\" was skipped. Solid round."
+checkpoints:
+  - title: "Read quantities and units"
+    minutes: 15
+    tests: [test_with_and_without_unit, test_case_and_spaces]
+  - title: "Skip the noise"
+    minutes: 10
+    tests: [test_with_and_without_unit, test_case_and_spaces, test_skips_noise, test_empty]
 solution: solution/
 unlocks:
 - p6-w24-mock-010

@@ -132,10 +132,21 @@ checks:
   - kind: "sim_state"
     path: "plan_clean"
     label: "Plan shows no changes"
+  - kind: "sim_command_used"
+    command: "terraform plan"
+    label: "Ran terraform plan"
 hints:
   - "terraform plan starts with a note about changes made outside Terraform. Read which attribute moved."
   - "Your configuration is the source of truth here. Do not copy the console value into main.tf."
   - "Run terraform apply -auto-approve, then add output \"sg_id\" { value = aws_security_group.web.id } and apply again."
+cheer: "Drift spotted and put back. The console edit didn't survive."
+checkpoints:
+  - title: "Run terraform plan and read the drift"
+    minutes: 6
+    checks: [3]
+  - title: "Put the group back and output sg_id"
+    minutes: 12
+    checks: [0, 1, 2, 3]
 solution: solution/
 unlocks: [p2-w08-tf-006]
 tags: [terraform, drift, security-group]

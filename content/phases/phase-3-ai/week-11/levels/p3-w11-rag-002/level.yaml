@@ -64,6 +64,19 @@ hints:
 - 'Subclass `HTMLParser` and track a `skip_depth` counter: add one on a skipped start tag, subtract on its end tag.'
 - Collect text only while you are inside a block tag. `" ".join(text.split())` collapses whitespace.
 - '`HTMLParser(convert_charrefs=True)` (the default) turns `&amp;` and `&#8377;` into characters for you.'
+feedback:
+  - when:
+      stdout_contains: "'p { color"
+    message: "Style and script text leaked in. Count how deep you are inside skipped tags and ignore text there."
+cheer: "Menus, scripts and footers gone. Only what a reader actually sees made it through."
+checkpoints:
+  - title: "Collect plain paragraphs"
+    minutes: 8
+    tests: [test_plain_paragraph]
+  - title: "Handle headings, skipped tags and entities"
+    minutes: 12
+    tests: [test_blocks]
+    checks: [0]
 solution: solution/
 unlocks:
 - p3-w11-rag-003

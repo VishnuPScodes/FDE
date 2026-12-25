@@ -10,7 +10,7 @@ type: sql
 environment: sql
 lesson: ../../lessons/03-aggregates.md
 task: |
-  Find customers who have placed at least two delivered orders. Return the customer ID and count.
+  Find customers who have placed at least two delivered orders. Return `customer_id` and the count, named `delivered_orders`.
 starter_files:
   - path: main.sql
     content: "-- Use HAVING to filter customer order counts\n"
@@ -28,3 +28,4 @@ hints:
 solution: solution/
 unlocks: [p0-w02-sql-006]
 tags: [sql, having, group-by]
+cheer: "HAVING found your repeat customers."

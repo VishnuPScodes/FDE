@@ -20,3 +20,4 @@ hints:
   - A 500 response can represent a temporary upstream problem.
   - Retry this GET request once and compare the response status and body.
 tags: [http, retries, status-codes]
+cheer: "One 500, one calm retry, one 200."

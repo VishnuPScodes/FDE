@@ -3,7 +3,7 @@ import type { PythonRunResult } from './python-runtime';
 import type { WorkspaceFiles } from './virtual-files';
 import { checkText, toText } from './check-values';
 
-export interface CheckResult { kind: string; label: string; passed: boolean; actual: string; expected: string; feedback?: string; error?: string }
+export interface CheckResult { kind: string; label: string; passed: boolean; actual: string; expected: string; feedback?: string; error?: string; tests?: Record<string, boolean> }
 
 export async function gradePythonLevel(level: { checks: Check[]; feedback?: FeedbackRule[] }, files: WorkspaceFiles, run: (command: string) => Promise<PythonRunResult>): Promise<CheckResult[]> {
   const results: CheckResult[] = [];
@@ -23,6 +23,7 @@ async function evaluateCheck(check: Check, files: WorkspaceFiles, run: (command:
   let output = '';
   let errors = '';
   let passed = false;
+  let tests: Record<string, boolean> | undefined;
   if (kind === 'file_exists') {
     const path = checkText(check.path);
     actual = String(Object.hasOwn(files, path));
@@ -37,6 +38,7 @@ async function evaluateCheck(check: Check, files: WorkspaceFiles, run: (command:
     output = result.stdout;
     errors = result.stderr;
     passed = result.exitCode === 0;
+    tests = result.tests;
   } else {
     const result = await run(typeof check.run === 'string' ? check.run : 'python main.py');
     output = result.stdout;
@@ -58,7 +60,7 @@ async function evaluateCheck(check: Check, files: WorkspaceFiles, run: (command:
       actual = `Unsupported check: ${kind}`;
     }
   }
-  return { kind, label, passed, actual, expected, ...(passed ? {} : { feedback: matchingFeedback(feedbackRules, output, errors), ...(errors ? { error: errors } : {}) }) };
+  return { kind, label, passed, actual, expected, ...(tests ? { tests } : {}), ...(passed ? {} : { feedback: matchingFeedback(feedbackRules, output, errors), ...(errors ? { error: errors } : {}) }) };
 }
 
 function normalize(value: string, options: unknown): string {

@@ -1,18 +1,25 @@
-# Run apps on Kubernetes
+---
+title: "Run apps on Kubernetes"
+week: 8
+module: kubernetes-basics
+voice: zoya
+---
 
-Imagine a food delivery app on the night of IPL final. Traffic jumps ten times. One server cannot cope, and you cannot sit there starting copies by hand. Kubernetes is a manager that does this for you. You tell it what you want. It keeps making the cluster match, even when machines or programs fail.
+## A manager that never sleeps
 
-The smallest unit is a pod: one or more containers that run together. You rarely make pods yourself. You write a Deployment, which says "keep three copies of this image running". If a pod dies, the Deployment starts another. You describe it in a YAML file and send it with kubectl apply -f.
+Picture a food delivery app on IPL final night. Traffic jumps ten times, and you can't sit there starting copies by hand. Kubernetes is a manager: you say what you want, and it keeps the cluster matching, even when machines or programs fail.
+
+The smallest unit is a pod, one or more containers that run together. You rarely make pods yourself. A Deployment says "keep three copies of this image running", and replaces any pod that dies. You write it in YAML and send it in:
 
     kubectl apply -f deployment.yaml
     kubectl get pods
 
-Pods come and go, and each new pod gets a new address. A Service gives them one steady name. It finds pods by labels. If the labels in the Service do not match the labels on the pods, you get no endpoints and no traffic. An Ingress sits in front and sends web requests to the right Service by host name and path.
+Pods come and go, each with a new address. A Service gives them one steady name and finds them by labels. If its labels don't match the pods', you get no endpoints and no traffic. I've stared at that one for a long while. An Ingress sits in front and sends web requests to the right Service by host name and path.
 
-Settings live outside the image. A ConfigMap holds plain settings. A Secret holds passwords. Pods read them as environment variables, so one image runs in every environment.
+Settings live outside the image. A ConfigMap holds plain settings, a Secret holds passwords, and pods read them as environment variables. One image, every environment.
 
-When something is wrong, read before you guess. kubectl get pods shows the status. kubectl describe pod shows the events, such as "Insufficient cpu" or "ImagePullBackOff". kubectl logs shows what the program printed before it crashed.
+When something is wrong, read before you guess. `kubectl get pods` shows status. `kubectl describe pod` shows events, such as "Insufficient cpu" or "ImagePullBackOff". `kubectl logs` shows what the program printed before it crashed.
 
-A new release is a rolling update. Kubernetes starts new pods and stops old ones in small steps. If the new pods never become ready, the old ones keep serving. Run kubectl rollout status to watch, and kubectl rollout undo to go back.
+A new release is a rolling update: new pods start and old ones stop in small steps. If the new ones never become ready, old ones keep serving. Watch with `kubectl rollout status`, go back with `kubectl rollout undo`.
 
-The cluster in this level is a small simulation. It runs in your browser and cannot touch any real machine.
+This cluster is a small simulation in your browser. It cannot touch a real machine.

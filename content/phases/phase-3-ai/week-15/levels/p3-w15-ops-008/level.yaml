@@ -86,6 +86,15 @@ hints:
   - "Lower-case the prompt once (`text = prompt.lower()`) and check each keyword with `in`. Check tier 3 words before tier 2 words."
   - "`min(eligible, key=lambda m: (m[\"inr_per_call\"], m[\"name\"]))` handles the cost and the alphabetical tie in one line."
   - "Check the budget last, after you have chosen a model. Return `None` rather than a cheaper model that cannot do the job."
+feedback:
+  - when: { stdout_contains: "test_cheapest_eligible" }
+    message: "Keep the models whose tier is high enough, then pick the cheapest of those, not the biggest."
+  - when: { stdout_contains: "test_fallback_to_best_tier_when_none_qualifies" }
+    message: "If no model reaches the tier, pick the cheapest among the highest tier you have."
+cheer: "Branch hours no longer get the expensive model. Your budget noticed."
+checkpoints:
+  - { title: "Score the question", minutes: 10, tests: [test_difficulty_levels] }
+  - { title: "Pick a model within budget", minutes: 15, tests: [test_difficulty_levels, test_cheapest_eligible, test_tie_is_alphabetical, test_fallback_to_best_tier_when_none_qualifies, test_budget_cap_returns_none, test_empty_models] }
 solution: solution/
 unlocks: [p3-w15-ops-009]
 tags: [routing, cost, models]

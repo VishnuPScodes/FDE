@@ -45,3 +45,4 @@ hints:
 solution: solution/
 unlocks: [p1-w05-ts-012]
 tags: [typescript, unknown, type-guards]
+cheer: "Bad rows got stopped at the door and the total stayed clean."

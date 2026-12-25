@@ -1,0 +1,189 @@
+- id: w01-printing-1
+  lesson: phases/phase-0-foundations/week-01/lessons/01-printing.md
+  prompt: "Which line prints the word `hello`?"
+  options:
+    - "`print(hello)`"
+    - "`\"print(hello)\"`"
+    - "`print(\"hello\")`"
+  answer: 2
+  why: "Quotes mark `hello` as text. Without them Python looks for something named `hello`."
+- id: w01-printing-2
+  lesson: phases/phase-0-foundations/week-01/lessons/01-printing.md
+  prompt: "What does `SyntaxError: unterminated string literal` usually mean?"
+  options:
+    - "A quote was opened and never closed"
+    - "The word `print` is spelled wrong"
+    - "The brackets have nothing inside them"
+  answer: 0
+  why: "Python is still waiting for the matching quote."
+- id: w01-printing-3
+  lesson: phases/phase-0-foundations/week-01/lessons/01-printing.md
+  prompt: "What happens when you run `print(Meera)` and nothing is named `Meera`?"
+  options:
+    - "It prints `Meera`"
+    - "It prints an empty line"
+    - "Python raises a `NameError`"
+  answer: 2
+  why: "Without quotes `Meera` is treated as a name, and no such name exists."
+- id: w01-values-1
+  lesson: phases/phase-0-foundations/week-01/lessons/02-values-and-strings.md
+  prompt: "What does `print(\"1000\" + \"180\")` show?"
+  options:
+    - "`1000180`"
+    - "`1180`"
+    - "`1000 180`"
+  answer: 0
+  why: "Both values are text, so `+` joins them end to end."
+- id: w01-values-2
+  lesson: phases/phase-0-foundations/week-01/lessons/02-values-and-strings.md
+  prompt: "With `customer = \"Meera\"`, which line prints `Hi Meera`?"
+  options:
+    - "`print(\"Hi {customer}\")`"
+    - "`print(f\"Hi {customer}\")`"
+    - "`print(f\"Hi customer\")`"
+  answer: 1
+  why: "The `f` switches on the braces, and the braces pull in the value."
+- id: w01-values-3
+  lesson: phases/phase-0-foundations/week-01/lessons/02-values-and-strings.md
+  prompt: "`amount = 1200`. What does `print(\"Total: \" + amount)` do?"
+  options:
+    - "Raises a `TypeError`"
+    - "Prints `Total: 1200`"
+    - "Prints `Total: amount`"
+  answer: 0
+  why: "Python will not join text and a number with `+`. Use an f-string."
+- id: w01-control-1
+  lesson: phases/phase-0-foundations/week-01/lessons/03-control-flow.md
+  prompt: "```python\namount = 500\nif amount > 500:\n    print(\"check it\")\nelse:\n    print(\"fine\")\n```\nWhat prints?"
+  options:
+    - "`check it`"
+    - "Nothing"
+    - "`fine`"
+  answer: 2
+  why: "500 is not greater than 500, so Python goes to `else`."
+- id: w01-control-2
+  lesson: phases/phase-0-foundations/week-01/lessons/03-control-flow.md
+  prompt: "```python\ntotal = 0\nfor bill in [100, 200]:\n    total += bill\nprint(total)\n```\nWhat prints?"
+  options:
+    - "`200`"
+    - "`300`"
+    - "`100`, then `300`"
+  answer: 1
+  why: "The `print` is outside the loop, so it runs once, after both bills are added."
+- id: w01-control-3
+  lesson: phases/phase-0-foundations/week-01/lessons/03-control-flow.md
+  prompt: "Which line asks whether `amount` equals 100?"
+  options:
+    - "`if amount = 100:`"
+    - "`if amount == 100:`"
+    - "`if amount == 100`"
+  answer: 1
+  why: "`==` compares, and the line needs a colon at the end."
+- id: w01-functions-1
+  lesson: phases/phase-0-foundations/week-01/lessons/04-collections-and-functions.md
+  prompt: "`order = {\"item\": \"Blender\"}`. What does `order.get(\"phone\")` give?"
+  options:
+    - "A `KeyError`"
+    - "An empty string"
+    - "`None`"
+  answer: 2
+  why: "`get` returns `None` for a missing key. Square brackets would raise `KeyError`."
+- id: w01-functions-2
+  lesson: phases/phase-0-foundations/week-01/lessons/04-collections-and-functions.md
+  prompt: "```python\ndef add(a, b):\n    total = a + b\n\nprint(add(2, 3))\n```\nWhat prints?"
+  options:
+    - "`None`"
+    - "`5`"
+    - "Nothing at all"
+  answer: 0
+  why: "The function never returns `total`, so the call gives `None`."
+- id: w01-functions-3
+  lesson: phases/phase-0-foundations/week-01/lessons/04-collections-and-functions.md
+  prompt: "Which line catches the error from `int(\"two\")`?"
+  options:
+    - "`except KeyError:`"
+    - "`except NameError:`"
+    - "`except ValueError:`"
+  answer: 2
+  why: "The value is the wrong kind of text for `int`, which is a `ValueError`."
+- id: w01-files-1
+  lesson: phases/phase-0-foundations/week-01/lessons/05-files-and-tests.md
+  prompt: "A CSV row read by `csv.DictReader` has a count of 12. What is `row[\"count\"]`?"
+  options:
+    - "The text `\"12\"`"
+    - "The number `12`"
+    - "A list `[\"1\", \"2\"]`"
+  answer: 0
+  why: "Everything read from a CSV arrives as text. Use `int()` before adding."
+- id: w01-files-2
+  lesson: phases/phase-0-foundations/week-01/lessons/05-files-and-tests.md
+  prompt: "What does `assert double(4) == 8` do when `double` returns 9?"
+  options:
+    - "Changes the result to 8"
+    - "Fails the test and shows the values"
+    - "Passes and prints a warning"
+  answer: 1
+  why: "A false `assert` raises `AssertionError`, and pytest shows what you got."
+- id: w01-files-3
+  lesson: phases/phase-0-foundations/week-01/lessons/05-files-and-tests.md
+  prompt: "Why use the `csv` module instead of splitting each line at commas?"
+  options:
+    - "A quoted value can contain a comma"
+    - "Splitting only works on small files"
+    - "`split` cannot read the first line"
+  answer: 0
+  why: "A name like `\"Patil, Asha\"` is one value, and `csv` knows that."
+- id: w01-shell-1
+  lesson: phases/phase-0-foundations/week-01/lessons/06-shell-basics.md
+  prompt: "Which command prints the folder you are in now?"
+  options:
+    - "`ls`"
+    - "`cd`"
+    - "`pwd`"
+  answer: 2
+  why: "`pwd` prints the working directory. `ls` lists what is inside it."
+- id: w01-shell-2
+  lesson: phases/phase-0-foundations/week-01/lessons/06-shell-basics.md
+  prompt: "`notes.txt` has two lines. What does `echo \"done\" > notes.txt` leave in it?"
+  options:
+    - "The two lines, then `done`"
+    - "Only `done`"
+    - "`done`, then the two lines"
+  answer: 1
+  why: "A single `>` replaces the file. `>>` adds to the end."
+- id: w01-shell-3
+  lesson: phases/phase-0-foundations/week-01/lessons/06-shell-basics.md
+  prompt: "What does `cat tickets.csv | grep high` show?"
+  options:
+    - "The number of lines that contain `high`"
+    - "The lines that contain `high`"
+    - "The whole file, then the word `high`"
+  answer: 1
+  why: "The pipe sends the file into `grep`, which keeps matching lines."
+- id: w01-git-1
+  lesson: phases/phase-0-foundations/week-01/lessons/07-git-basics.md
+  prompt: "You edited `README.md`. What does `git add README.md` do?"
+  options:
+    - "Saves a snapshot in history"
+    - "Sends the file to the remote"
+    - "Stages the change for the next commit"
+  answer: 2
+  why: "`add` only chooses what goes in. `commit` saves it."
+- id: w01-git-2
+  lesson: phases/phase-0-foundations/week-01/lessons/07-git-basics.md
+  prompt: "Which command creates a branch and moves you onto it?"
+  options:
+    - "`git switch -c feature/name`"
+    - "`git switch feature/name`"
+    - "`git merge feature/name`"
+  answer: 0
+  why: "`-c` means create. Without it the branch must already exist."
+- id: w01-git-3
+  lesson: phases/phase-0-foundations/week-01/lessons/07-git-basics.md
+  prompt: "A merge leaves `<<<<<<<` lines in a file. What do you do?"
+  options:
+    - "Run `git merge` again until the lines go"
+    - "Commit straight away and fix it later"
+    - "Edit the file, then `git add` and `git commit`"
+  answer: 2
+  why: "Git needs you to choose the final text and remove the markers yourself."

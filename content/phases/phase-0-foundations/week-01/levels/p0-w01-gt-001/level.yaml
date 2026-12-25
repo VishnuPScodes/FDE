@@ -32,3 +32,4 @@ hints:
   - 'The branch name appears after the words `On branch`.'
 unlocks: [p0-w01-gt-002]
 tags: [git, status, repository]
+cheer: "You asked Git what's going on before touching anything. Good habit."

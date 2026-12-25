@@ -50,6 +50,7 @@ hints:
   - "Terraform only reads terraform.tfvars for variables you declared. Add variable \"env\" { ... } first."
   - "Join text and variables with interpolation: \"fde-${var.env}-assets\"."
   - "An output block needs a value: value = aws_s3_bucket.assets.arn."
+cheer: "One file, any environment. The tfvars did the deciding."
 solution: solution/
 unlocks: [p2-w08-tf-003]
 tags: [terraform, variables, outputs]

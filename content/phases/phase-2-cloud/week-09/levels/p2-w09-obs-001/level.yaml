@@ -40,6 +40,7 @@ checks:
 hints:
   - A filter looks like field:value. Join steps with a pipe, like level:error | count by service.
   - The count table lists the service with the most error lines first.
+cheer: "One query and you knew where to look. Good start to a bad morning."
 solution: solution/
 unlocks:
   - p2-w09-obs-002

@@ -10,7 +10,7 @@ type: sql
 environment: sql
 lesson: ../../lessons/04-joins-and-cte.md
 task: |
-  Return every customer and how many orders they have, including customers with none. Sort by customer ID.
+  Return every customer and how many orders they have, including customers with none. Name the columns `customer_id` and `order_count`. Sort by customer ID.
 starter_files:
   - path: main.sql
     content: "-- Keep all customers in the result\n"
@@ -31,3 +31,4 @@ hints:
 solution: solution/
 unlocks: [p0-w02-sql-008]
 tags: [sql, left-join, count]
+cheer: "The customer with zero orders stayed on the list. A plain JOIN would have dropped them."

@@ -38,6 +38,7 @@ checks:
 hints:
   - A root cause is something you can fix. "Patients are careless" is not fixable.
   - Five is a guide, not a rule. Stop at a cause you can act on.
+cheer: "You stopped at a cause the clinic can fix, not at forgetful patients."
 solution: solution/
 unlocks:
   - p4-w16-disc-008

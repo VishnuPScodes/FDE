@@ -33,8 +33,19 @@ checks:
   - kind: pytest_passes
     run: pytest -q test_main.py
 hints:
-  - Keep only digits with `re.sub(r"\\D", "", value)`.
+  - Keep only digits with `re.sub(r"\D", "", value)`.
   - Accept the last ten digits only when the total length is ten or twelve with country code 91.
+feedback:
+  - when:
+      stdout_contains: "assert None == '9876543210'"
+    message: "Your function returned nothing. Return the ten digits as text."
+  - when:
+      stdout_contains: "'765) 43210'"
+    message: "You sliced the raw text, so punctuation came along. Keep only the digits first."
+  - when:
+      stdout_contains: "DID NOT RAISE"
+    message: "A five digit number was accepted. Raise `ValueError` unless ten local digits remain."
+cheer: "Plus signs, brackets and spaces, all gone. Ten clean digits."
 solution: solution/
 unlocks: [p1-w06-etl-010]
 tags: [python, normalization, validation]

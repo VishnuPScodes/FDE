@@ -9,7 +9,7 @@ estimated_minutes: 12
 type: code
 environment: ts
 lesson: ../../lessons/02-async-and-ui.md
-task: Build a small React-style component named `InvoiceAdmin` that shows a heading and the provided customer name. Render it into the preview root. The preview supports basic text and layout elements.
+task: Build a small React-style component named `InvoiceAdmin` that shows the heading `Invoice admin` and the provided customer name. Render it into the preview root. The preview supports basic text and layout elements.
 starter_files:
   - path: main.tsx
     content: |-
@@ -29,3 +29,4 @@ hints:
 solution: solution/
 tags: [react, tsx, ui]
 unlocks: [p1-w06-etl-001]
+cheer: "Your first admin screen. It has a heading and a real name on it."

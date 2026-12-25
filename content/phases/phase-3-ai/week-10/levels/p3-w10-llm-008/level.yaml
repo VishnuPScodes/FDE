@@ -103,6 +103,24 @@ hints:
 - Write `validate(data)` first. Return a short reason string for each problem and `None` when all is well.
 - '`isinstance(True, int)` is `True` in Python. Check for `bool` before checking for numbers.'
 - Build every retry prompt from the original prompt, not from the previous retry prompt, so reasons do not pile up.
+feedback:
+  - when:
+      stdout_contains: "assert 'A' == 'INV-2024-118'"
+    message: "An invalid reply was returned as it was. Check every field before you return it."
+  - when:
+      stdout_contains: "'NoneType' object is not subscriptable"
+    message: "`extract_invoice` returns nothing yet. Return the parsed dictionary."
+cheer: "Bad replies hear what was wrong and try again. Nothing dodgy goes downstream."
+checkpoints:
+  - title: "Accept a valid reply, fenced or not"
+    minutes: 8
+    tests: ["test_first_reply_valid", "test_code_fence_is_stripped"]
+  - title: "Retry with the reason"
+    minutes: 9
+    tests: ["test_retries_with_reason"]
+  - title: "Give up with ValueError after the last try"
+    minutes: 8
+    tests: ["test_first_reply_valid", "test_code_fence_is_stripped", "test_retries_with_reason", "test_bool_total_is_invalid", "test_gives_up"]
 solution: solution/
 unlocks:
 - p3-w10-llm-009

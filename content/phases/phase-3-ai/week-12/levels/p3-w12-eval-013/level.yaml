@@ -65,6 +65,19 @@ checks:
 hints:
 - 'Write a small helper that turns a verdict into A, B or tie. In the swapped call, first means the judge picked B.'
 - '`position_bias_rate` can reuse the same two calls. Count a case as biased when the two labels differ.'
+feedback:
+  - when:
+      stdout_contains: "assert 'A' == 'tie'"
+    message: "Ask twice with the answers swapped. If the two verdicts differ, return tie."
+cheer: "Swap, ask again, and a biased judge gives itself away."
+checkpoints:
+  - title: "Compare with a swap"
+    minutes: 15
+    tests: [test_consistent_judge_keeps_winner, test_biased_judge_becomes_tie]
+  - title: "Measure the bias rate"
+    minutes: 10
+    tests: [test_bias_rate]
+    checks: [0]
 solution: solution/
 unlocks:
 - p3-w12-eval-014

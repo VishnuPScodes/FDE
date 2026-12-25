@@ -48,3 +48,4 @@ hints:
 solution: solution/
 unlocks: [p1-w06-etl-001]
 tags: [typescript, validation, unknown]
+cheer: "Every problem reported at once. Whoever sent that payload will thank you."

@@ -9,7 +9,7 @@ estimated_minutes: 18
 type: code
 environment: python
 lesson: ../../lessons/03-files-spreadsheets-and-pdfs.md
-task: Use `openpyxl` in read-only mode to return worksheet rows as dictionaries. The first row contains headers.
+task: Use `openpyxl` in read-only mode to return worksheet rows as dictionaries. The first row contains headers. Skip rows that are completely empty.
 starter_files:
   - path: main.py
     content: |
@@ -29,6 +29,23 @@ starter_files:
           with open("workbook.b64", encoding="utf-8") as source:
               rows = read_workbook(base64.b64decode(source.read()))
           assert rows == [{"id": "X-1", "amount": 250}]
+
+
+      def make_workbook(rows):
+          from io import BytesIO
+          from openpyxl import Workbook
+          book = Workbook()
+          for index, row in enumerate(rows, start=1):
+              for column, value in enumerate(row, start=1):
+                  book.active.cell(row=index, column=column, value=value)
+          output = BytesIO()
+          book.save(output)
+          return output.getvalue()
+
+
+      def test_blank_rows_are_skipped():
+          data = make_workbook([["id", "amount"], ["A-1", 100], [None, None], ["A-2", None]])
+          assert read_workbook(data) == [{"id": "A-1", "amount": 100}, {"id": "A-2", "amount": None}]
   - path: workbook.b64
     content: "UEsDBBQAAAAIALx7UF0cdPw42AAAAPYBAAATAAAAW0NvbnRlbnRfVHlwZXNdLnhtbK2RvU4DMQzHX+WUtWpcGDqgXhfKCgy8gJvz9aLLl2K3XN++uVAYUIGFyUr+Hz9L3rydE3EzeRe4VYNIegBgM5BH1jFRKEofs0cpz3yAhGbEA8H9arUGE4NQkKXMHWq72VGPRyfN01S+2cbQqkyOVfP4YZxZrcKUnDUoRYdT6L5RlleCLsnq4cEmXhSDgpuEWfkZcM29nChn21Hzilme0RcXTA7eYx73MY7695IbW8a+t4a6aI6+RDSnTNjxQCTe6Tq1RxsWf/OrmaGOu39e5Kv/cw+o595eAFBLAwQUAAAACAC8e1Bd/luGcooAAADwAAAACwAAAF9yZWxzLy5yZWxzjc8xDsIwDAXQq1Q+QF0YGFDaiaUr4gImddqqTRw5QZTbk7EgBkbrf70vmyuvlGcJaZpjqja/htTClHM8IyY7sadUS+RQEifqKZdTR4xkFxoZj01zQt0b0Jm9WfVDC9oPB6hur8j/2OLcbPki9uE55B8TX40ik46cW9hWfIoud5GlLihgZ/Djwe4NUEsDBBQAAAAIALx7UF1CgyshkgAAAOQAAAAPAAAAeGwvd29ya2Jvb2sueG1sjY8xDoMwDEWvEvkANXTogICpC1PPkBLTRJA4soPa4xdB2TvZ/3/5fbl9s8xP5tl84pK0A19KbhB19BStXjhT2pKJJdqySXmhZiHr1BOVuOC1qm4YbUhwEBr5h8HTFEa687hGSuWACC22BE7qQ1bo271Bf9MkG6mDhzgSBbN7g+ugBiNN2BYZXA3Yt3ie4flZ/wVQSwMEFAAAAAgAvHtQXbZUqs+OAAAA8QAAABoAAAB4bC9fcmVscy93b3JrYm9vay54bWwucmVsc43PPQ7CMAwF4KtUOUDdMjCgJhNLV8QFotRtojY/so2A2xMxoCIxMFl+lr4nDxfcrISc2IfCzSNuibXyIuUEwM5jtNzmgqle5kzRSl1pgWLdaheEQ9cdgfaGMsPebMZJKxqnXjXXZ8F/7DzPweE5u1vEJD8q4J5pZY8oFbW0oGj1iRjeo2+rqsAM8PWheQFQSwMEFAAAAAgAvHtQXUXPFX2mAAAAOQEAABgAAAB4bC93b3Jrc2hlZXRzL3NoZWV0MS54bWx1UM0OgjAMfhWyuxaW6MGUJRLfwIvXBqYsso1sFXx8BzEEE7n1+/r9pMXRh2dstebsbTsXS9Ey9yeAWLfaUtz7Xru0uftgiRMMD4h90NTMJtuBzPMjWDJOKJy5CzEpDH7MQimKxNbTcC5ExqUwrjNOXzkk3kSFrEyDwAphQlB/1dWWmqx/Of51QOpaCuVSKDcibrviX+NkHJQ85AjDOhdWR8HyLfUBUEsBAhQDFAAAAAgAvHtQXRx0/DjYAAAA9gEAABMAAAAAAAAAAAAAAIABAAAAAFtDb250ZW50X1R5cGVzXS54bWxQSwECFAMUAAAACAC8e1Bd/luGcooAAADwAAAACwAAAAAAAAAAAAAAgAEJAQAAX3JlbHMvLnJlbHNQSwECFAMUAAAACAC8e1BdQoMrIZIAAADkAAAADwAAAAAAAAAAAAAAgAG8AQAAeGwvd29ya2Jvb2sueG1sUEsBAhQDFAAAAAgAvHtQXbZUqs+OAAAA8QAAABoAAAAAAAAAAAAAAIABewIAAHhsL19yZWxzL3dvcmtib29rLnhtbC5yZWxzUEsBAhQDFAAAAAgAvHtQXUXPFX2mAAAAOQEAABgAAAAAAAAAAAAAAIABQQMAAHhsL3dvcmtzaGVldHMvc2hlZXQxLnhtbFBLBQYAAAAABQAFAEUBAAAdBAAAAAA="
 checks:
@@ -37,6 +54,25 @@ checks:
 hints:
   - Load the workbook from `BytesIO(data)` and pass `read_only=True, data_only=True`.
   - Use the first row as headers; skip fully empty rows.
+feedback:
+  - when:
+      stdout_contains: "{'id': None, 'amount': None}"
+    message: "A blank row came through. Keep a row only when at least one of its cells has a value."
+  - when:
+      stdout_contains: "assert None =="
+    message: "Your function returned nothing. Return a list of row dictionaries."
+  - when:
+      stdout_contains: "assert [] =="
+    message: "No rows came back. Take the first row as headers, then pair each later row with them."
+cheer: "An old Excel sheet is now plain dictionaries. That one opens doors."
+checkpoints:
+  - title: "Turn rows into dictionaries"
+    minutes: 12
+    tests: [test_workbook_rows]
+  - title: "Skip the blank rows"
+    minutes: 6
+    tests: [test_blank_rows_are_skipped]
+    checks: [0]
 solution: solution/
 unlocks: [p1-w06-etl-007]
 tags: [python, excel, ingestion]

@@ -64,6 +64,21 @@ checks:
 hints:
 - Check `[DONE]` before calling `json.loads`; it is not JSON.
 - 'Strip `data:` and then `.strip()` the rest, so both `data: {...}` and `data:{...}` work.'
+feedback:
+  - when:
+      stdout_contains: "JSONDecodeError: Expecting value: line 1 column 2"
+    message: "`[DONE]` is not JSON. Check for it before `json.loads`, then stop."
+  - when:
+      stdout_contains: "assert '' == 'ok'"
+    message: "A line with no space after `data:` was skipped. Match `data:`, then strip the rest."
+cheer: "Pieces in, one reply out. Streaming is no mystery now."
+checkpoints:
+  - title: "Join the content pieces up to [DONE]"
+    minutes: 10
+    tests: ["test_assembles_text", "test_data_without_space"]
+  - title: "Raise on an error chunk"
+    minutes: 10
+    tests: ["test_assembles_text", "test_data_without_space", "test_error_chunk"]
 solution: solution/
 unlocks:
 - p3-w10-llm-008

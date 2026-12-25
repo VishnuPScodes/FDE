@@ -7,7 +7,7 @@
   background: var(--terminal-bg);
   font: 12px var(--font-mono, monospace);
 }
-.toolbar, .editorToolbar, .commandRow {
+.editorToolbar, .commandRow {
   display: flex;
   align-items: center;
   gap: .7rem;
@@ -15,8 +15,7 @@
   border-bottom: 1px solid var(--toolbar-border);
   background: var(--toolbar-bg);
 }
-.toolbar { justify-content: space-between; }
-.toolbar strong { color: var(--toolbar-fg); font-weight: 500; }
+
 .editorToolbar label, .commandRow label { color: var(--terminal-accent); }
 .editorToolbar select, .commandRow input {
   min-width: 0;
@@ -43,7 +42,7 @@
   font: 13px/1.5 var(--font-mono, monospace);
   tab-size: 2;
 }
-.terminalTitle { padding: .5rem .85rem; color: var(--terminal-muted); background: var(--toolbar-bg); }
+
 .transcript {
   box-sizing: border-box;
   flex: 1;
@@ -60,10 +59,5 @@
 }
 .commandRow { border-top: 1px solid var(--toolbar-border); border-bottom: 0; }
 .commandRow input { flex: 1; }
-.help { margin: 0; padding: .6rem .85rem; color: var(--terminal-muted); border-top: 1px solid var(--toolbar-border); }
-.results { padding: .65rem .9rem; border-top: 1px solid var(--toolbar-border); }
-.results h3 { margin: 0 0 .4rem; }
-.results p { margin: .3rem 0; }
-.passed { color: var(--terminal-ok); }
-.failed { color: var(--terminal-err); }
+
 .loading { display: grid; min-height: 24rem; place-items: center; color: var(--terminal-muted); }

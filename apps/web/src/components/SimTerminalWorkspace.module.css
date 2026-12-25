@@ -1,39 +1,30 @@
 .workspace {
   display: flex;
   flex-direction: column;
-  min-height: 30rem;
-  height: 100%;
+  flex: 1;
+  min-height: 20rem;
   color: var(--text-primary);
   background: var(--bg-base);
   font-size: var(--text-sm);
 }
-.toolbar {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-3);
-  padding: var(--space-3) var(--space-4);
-  border-bottom: 1px solid var(--border-default);
-  background: var(--bg-surface);
-}
-.actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
-.confirm { display: inline-flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); color: var(--color-warning-400); }
+
 .loading { display: grid; min-height: 24rem; place-items: center; color: var(--text-secondary); }
 
 .body { display: grid; grid-template-columns: minmax(0, 1fr) 17rem; flex: 1; min-height: 0; }
-.main { display: flex; flex-direction: column; min-width: 0; }
+.main { display: flex; flex-direction: column; min-width: 0; min-height: 0; }
 .side {
   min-width: 0;
   padding: var(--space-3) var(--space-4);
   border-left: 1px solid var(--border-default);
   background: var(--bg-surface);
   overflow: auto;
-  max-height: 44rem;
 }
 .side h3 { margin: 0 0 var(--space-3); font-size: var(--text-sm); color: var(--text-secondary); text-transform: uppercase; letter-spacing: .04em; }
 @media (max-width: 900px) {
   .body { grid-template-columns: minmax(0, 1fr); }
+  .body { flex: none; }
+  .main { height: 22rem; }
+  .help { display: none; }
   .side { border-left: 0; border-top: 1px solid var(--border-default); max-height: 18rem; }
 }
 
@@ -72,8 +63,9 @@
 .editor {
   box-sizing: border-box;
   width: 100%;
-  min-height: 11rem;
-  resize: vertical;
+  flex: 1;
+  min-height: 7rem;
+  resize: none;
   padding: var(--space-3) var(--space-4);
   border: 0;
   border-bottom: 1px solid var(--border-default);
@@ -85,14 +77,12 @@
 }
 .editor[readonly] { color: var(--text-secondary); }
 .note { margin: 0; padding: var(--space-2) var(--space-4); color: var(--text-secondary); border-bottom: 1px solid var(--border-default); }
-.terminalTitle { padding: var(--space-2) var(--space-4); color: var(--text-secondary); background: var(--bg-surface); border-bottom: 1px solid var(--border-default); }
 
 /* The terminal is dark in both themes, like a real one. */
 .transcript {
   box-sizing: border-box;
-  flex: 1;
-  min-height: 11rem;
-  max-height: 20rem;
+  flex: 1.2;
+  min-height: 7rem;
   overflow: auto;
   padding: var(--space-3) var(--space-4);
   color: var(--terminal-fg);

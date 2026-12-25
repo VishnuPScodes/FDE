@@ -55,3 +55,4 @@ hints:
 solution: solution/
 unlocks: [p1-w05-ts-015]
 tags: [typescript, async, retry]
+cheer: "It retries, stops on success and reports the last error. Calm code."

@@ -37,6 +37,21 @@ hints:
 feedback:
   - when: { stdout_contains: "script ran out" }
     message: Your loop called the model too many times. Stop when `max_steps` is reached or the reply has no tool calls.
+  - when:
+      stdout_contains: "['system', 'user', 'tool']"
+    message: "The assistant message is missing. Append the model's reply before the tool results."
+cheer: "That loop is the heart of every agent. Now you know there's no magic in it."
+checkpoints:
+  - title: "Describe tools and return an answer"
+    minutes: 10
+    tests: [test_tools_are_described_to_the_model]
+  - title: "Run tool calls and loop"
+    minutes: 12
+    tests: [test_tool_then_answer, test_model_sees_its_request_then_the_result]
+  - title: "Stop at the step limit"
+    minutes: 8
+    tests: [test_step_limit_stops_a_looping_model]
+    checks: [0]
 solution: solution/
 unlocks: [p3-w13-agent-006]
 tags: [agents, agent-loop, insurance]

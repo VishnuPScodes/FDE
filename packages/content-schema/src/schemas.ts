@@ -117,9 +117,23 @@ export const StarterFileSchema = z.object({
 
 export type StarterFile = z.infer<typeof StarterFileSchema>;
 
+// ─── Checkpoint ───────────────────────────────────────────────────────────────
+
+/** One step of a longer level. It is finished when its own checks and tests pass, or, without any, when the whole level does. */
+export const CheckpointSchema = z.object({
+  title: z.string().min(3).max(60),
+  minutes: z.number().int().min(1),
+  /** Indexes into the level's `checks`. */
+  checks: z.array(z.number().int().min(0)).optional(),
+  /** Names of pytest functions, for levels checked by `pytest_passes`. */
+  tests: z.array(z.string().regex(/^test_\w+$/, { message: 'Use the bare name of a pytest function, e.g. test_totals' })).optional(),
+}).strict();
+
+export type Checkpoint = z.infer<typeof CheckpointSchema>;
+
 // ─── Level (level.yaml) ───────────────────────────────────────────────────────
 
-export const LevelSchema = z.object({
+const LevelObjectSchema = z.object({
   /** Unique identifier: phase-week-topic-number, never reused */
   id: z.string().regex(/^p\d-w\d{2}-[a-z0-9-]+-\d{3}$/, {
     message: 'Level ID must match pattern p{phase}-w{week}-{topic}-{number}, e.g. p0-w01-py-001',
@@ -147,6 +161,34 @@ export const LevelSchema = z.object({
   mobile_compatible: z.boolean().optional(),
   real_world_guide: z.string().optional(),
   timed: z.boolean().optional(),
+  /** Steps of a level longer than 15 minutes. The last one is the whole level passing. */
+  checkpoints: z.array(CheckpointSchema).min(2, { message: 'Use at least 2 checkpoints, or none' }).optional(),
+});
+
+/** Longest checkpoint, in minutes, for levels of up to an hour. */
+const MAX_CHECKPOINT_MINUTES = 15;
+/** Levels longer than this are projects, which may split into bigger steps, or not at all. */
+export const PROJECT_MINUTES = 60;
+
+export const LevelSchema = LevelObjectSchema.superRefine((level, ctx) => {
+  const { checkpoints } = level;
+  if (!checkpoints) return;
+  const fail = (path: (string | number)[], message: string) => { ctx.addIssue({ code: z.ZodIssueCode.custom, path: ['checkpoints', ...path], message }); };
+  const total = checkpoints.reduce((sum, item) => sum + item.minutes, 0);
+  if (total !== level.estimated_minutes) fail([], `Checkpoint minutes add up to ${String(total)}, but estimated_minutes is ${String(level.estimated_minutes)}`);
+  const project = level.estimated_minutes > PROJECT_MINUTES;
+  const most = project ? 8 : 4;
+  if (checkpoints.length > most) fail([], `Use at most ${String(most)} checkpoints`);
+  const hasPytest = level.checks.some((check) => check.kind === 'pytest_passes');
+  const titles = new Set<string>();
+  checkpoints.forEach((item, index) => {
+    if (!project && item.minutes > MAX_CHECKPOINT_MINUTES) fail([index, 'minutes'], `A checkpoint takes at most ${String(MAX_CHECKPOINT_MINUTES)} minutes`);
+    // Finished checkpoints are remembered by title.
+    if (titles.has(item.title)) fail([index, 'title'], `Two checkpoints are called "${item.title}"`);
+    titles.add(item.title);
+    for (const check of item.checks ?? []) if (check >= level.checks.length) fail([index, 'checks'], `There is no check ${String(check)}; this level has ${String(level.checks.length)}`);
+    if (item.tests?.length && !hasPytest) fail([index, 'tests'], 'Only levels with a pytest_passes check can use tests');
+  });
 });
 
 export type Level = z.infer<typeof LevelSchema>;

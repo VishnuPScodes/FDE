@@ -19,3 +19,15 @@
 @media (prefers-reduced-motion: reduce) { .confetti { display: none; } }
 
 .facts li { display: inline-flex; align-items: center; gap: 6px; }
+.also { margin-top: var(--space-1); color: var(--text-primary); font-weight: 600; }
+.reply { margin: var(--space-4) 0; }
+.reply blockquote { color: var(--text-primary); font-size: 1.1rem; line-height: 1.5; }
+.reply figcaption { margin-top: var(--space-2); color: var(--text-muted); font-size: var(--text-sm); }
+
+/* A finished mission takes the whole screen for a moment, with the customer's words in the middle. */
+.full { width: 100vw; max-width: none; height: 100dvh; max-height: none; margin: 0; padding: 0; border: 0; background: var(--bg-base); color: var(--text-primary); animation: rise .2s ease-out; }
+.fullBody { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; min-height: 100%; padding: 32px 24px; text-align: center; }
+.kicker { display: inline-flex; align-items: center; gap: 8px; color: var(--text-success); font-weight: 600; }
+.full .title { font-size: clamp(1.6rem, 4vw, 2.4rem); font-weight: 600; letter-spacing: -.035em; }
+.full .reply { max-width: 620px; margin: 0 0 14px; padding: 26px 30px; border-radius: 28px 28px 28px 8px; background: var(--bg-elevated); text-align: left; animation: rise .25s .1s both ease-out; }
+.full .reply blockquote { font-size: clamp(1.15rem, 2.6vw, 1.5rem); line-height: 1.45; }

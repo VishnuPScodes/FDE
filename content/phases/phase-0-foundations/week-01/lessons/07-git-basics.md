@@ -1,22 +1,56 @@
-# Git: save your work and work in parallel
+---
+title: "Git: save your work and work in parallel"
+week: 1
+module: git-basics
+voice: zoya
+---
 
-Git records snapshots of a project so you can see what changed and return to an earlier version. A repository is the project folder plus the history Git stores in `.git`.
+## A save button with a memory
+
+Git records snapshots of a project, so you can see what changed and go back. A repository is your project folder plus that history, which Git keeps in `.git`.
 
 ## The everyday loop
 
-1. Edit a file in the workspace.
-2. Run `git status` to see what changed.
-3. Run `git add README.md` to stage a change. Staging lets you choose exactly what goes into the next snapshot.
-4. Run `git commit -m "Describe the change"` to save a snapshot.
+Edit a file and save it, then run these:
 
-Use `git log --oneline` to read the recent history. A branch is a movable name for a line of work. Create one with `git switch -c feature/name`, then return to the main line with `git switch main`.
+```bash
+git status
+git add README.md
+git commit -m "Describe the change"
+```
 
-## Merge and resolve conflicts
+`status` shows what changed. `add` stages a change: you're packing the box. `commit` seals the box and saves the snapshot. Staging lets you choose exactly what goes in.
 
-`git merge feature/name` brings another branch into the branch you are on. If both branches changed the same lines, Git marks the conflict in the file with `<<<<<<<`, `=======`, and `>>>>>>>` lines. Edit the file to keep the intended result, save it, then `git add` and `git commit` the resolution.
+`git log --oneline` shows the recent history.
 
-Rebase replays your branch's commits on top of another branch: `git rebase main`. This practice runtime supports a local rebase subset and keeps all data in your browser.
+## Branches
+
+A branch is a movable name for a line of work. Think of it as a rough copy where you can make a mess.
+
+`git switch -c feature/name` creates one and moves you there. `git switch main` takes you back.
+
+## When two edits collide
+
+`git merge feature/name` brings that branch into the one you're on. If both changed the same lines, Git marks the file:
+
+```
+<<<<<<< HEAD
+one version
+=======
+the other version
+>>>>>>> feature/name
+```
+
+Edit the file until it says what you mean, markers gone. Save, then `git add` and `git commit`. Git isn't angry. It just won't guess.
+
+## Rebase
+
+`git rebase main` replays your branch's commits on top of `main`. This practice runtime supports a local subset of it, and keeps all data in your browser.
 
 ## Pull requests
 
-The simulated remote is a local teaching tool. Run `git push origin` and use **Push & open pull request**. Approve the request, inspect the target branch, and merge it. No GitHub account or network request is involved.
+A pull request asks someone to look before your work goes in. Here the remote is a teaching tool. Run `git push origin`, use Push & open pull request, approve it, check the target branch and merge. No GitHub account or network is involved.
+
+## On the job
+
+I write commit messages for the person reading them at midnight during a problem. Sometimes that person is me.

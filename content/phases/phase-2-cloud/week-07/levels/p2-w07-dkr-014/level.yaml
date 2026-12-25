@@ -23,6 +23,7 @@ checks:
 hints:
   - Build api:local, then tag it with the registry host and repository path.
   - Log in, push the image, and use docker pull with the same tag.
+cheer: "Pushed and pulled back under its full registry name. Round trip done."
 solution: solution/
 unlocks: [p2-w07-dkr-015]
 tags: [docker, registry, pull]

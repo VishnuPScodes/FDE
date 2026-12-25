@@ -271,3 +271,12 @@
   .page { padding: var(--space-4); }
   .card { padding: var(--space-6); }
 }
+
+/* ---- Password field ---- */
+.passwordRow { position: relative; }
+.passwordRow input { width: 100%; padding-right: 4.5rem; }
+.showBtn { position: absolute; top: 0; right: 0; bottom: 0; min-width: 4rem; border: 0; border-radius: var(--radius-md); background: none; color: var(--text-secondary); font: inherit; font-size: var(--text-sm); font-weight: 600; cursor: pointer; }
+.showBtn:hover { color: var(--text-primary); }
+
+.back { margin: 0 0 var(--space-4); font-size: var(--text-sm); }
+.back a { color: var(--text-secondary); text-decoration: underline; }

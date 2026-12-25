@@ -1,0 +1,66 @@
+/* ReviewPage.module.css: one question, with the answer explained in a bar that never changes height */
+.page { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; width: 100%; max-width: 720px; height: 100%; min-height: 440px; margin: 0 auto; }
+.loading { max-width: 720px; height: 320px; margin: 0 auto; border-radius: var(--radius-2xl); }
+
+.top { display: flex; align-items: center; gap: var(--space-4); color: var(--text-muted); font-size: var(--text-sm); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.leave { display: grid; place-items: center; width: 44px; height: 44px; margin-left: -10px; border-radius: var(--radius-full); color: var(--text-secondary); }
+.leave:hover { background: var(--bg-elevated); color: var(--text-primary); }
+.track { flex: 1; height: 12px; overflow: hidden; border-radius: var(--radius-full); background: var(--bg-elevated); }
+.track i { display: block; height: 100%; border-radius: inherit; background: var(--color-brand-500); transition: width .35s cubic-bezier(.2, .8, .2, 1); }
+
+.stage { display: grid; align-content: safe center; min-height: 0; padding: var(--space-5) 2px; overflow-y: auto; }
+.question { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-5); animation: slide .2s ease-out; }
+@keyframes slide { from { opacity: 0; transform: translateX(14px); } }
+.question h1:focus, .end h1:focus { outline: none; }
+.prompt { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-3); }
+.prompt p { color: var(--text-primary); font-size: var(--text-2xl); font-weight: 600; line-height: 1.35; letter-spacing: -.02em; overflow-wrap: anywhere; }
+.prompt pre { padding: var(--space-4) var(--space-5); font-size: var(--text-base); line-height: 1.6; }
+
+.options { display: grid; gap: 10px; }
+.option { display: flex; align-items: center; gap: var(--space-3); width: 100%; min-height: 56px; padding: var(--space-3) var(--space-4); border: 2px solid var(--border-default); border-radius: 14px; background: var(--bg-elevated); color: var(--text-primary); font: inherit; font-weight: 500; line-height: 1.4; text-align: left; cursor: pointer; transition: border-color var(--transition-fast), background var(--transition-fast); }
+.option:not([aria-disabled]):hover { border-color: var(--border-emphasis); background: var(--bg-overlay); }
+.option[aria-disabled] { cursor: default; }
+.optionText { min-width: 0; overflow-wrap: anywhere; }
+.optionText code { padding: 0; border: 0; background: none; }
+.number { display: grid; flex-shrink: 0; place-items: center; width: 28px; height: 28px; border-radius: var(--radius-full); background: var(--bg-overlay); color: var(--text-secondary); font-size: var(--text-sm); font-weight: 700; }
+.right { border-color: var(--text-success); }
+.right .number { background: var(--text-success); color: var(--bg-base); }
+.wrong { border-color: var(--color-warning-500); }
+.wrong .number { background: var(--color-warning-500); color: #11140a; font-size: var(--text-lg); }
+
+.foot { display: flex; align-items: center; justify-content: space-between; gap: var(--space-5); height: 116px; padding: var(--space-3) var(--space-5); border-radius: var(--radius-xl); background: var(--bg-surface); transition: background .18s; }
+.message { flex: 1; min-width: 0; max-height: 100%; overflow-y: auto; }
+.message p { line-height: 1.45; }
+.message strong { display: block; }
+.message code { overflow-wrap: anywhere; }
+.footRight { background: #17330f; }
+.footWrong { background: #33270a; }
+.footRight p, .footWrong p { color: var(--text-primary); }
+.footRight strong { color: var(--text-success); }
+.footWrong strong { color: var(--color-warning-400); }
+:global([data-theme='light']) .footRight { background: #dff3d3; }
+:global([data-theme='light']) .footWrong { background: #fdf0d5; }
+:global([data-theme='light']) .footWrong strong { color: #7a4a00; }
+
+.end { justify-items: center; gap: var(--space-5); grid-row: 1 / -1; text-align: center; }
+.end > p { max-width: 46ch; font-size: var(--text-lg); }
+.stats { display: flex; gap: var(--space-4); }
+/* The label comes first for screen readers, the number first on screen. */
+.stats div { display: flex; flex-direction: column-reverse; min-width: 136px; padding: var(--space-4) var(--space-5); border-radius: var(--radius-xl); background: var(--bg-surface); }
+.stats dd { color: var(--text-brand); font-size: var(--text-4xl); font-weight: 700; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.stats dt { color: var(--text-secondary); font-size: var(--text-sm); }
+.endActions { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--space-2); }
+
+@media (hover: none) { .keys { display: none; } }
+@media (max-width: 600px) {
+  /* Uses most of the empty space the app leaves under a page. */
+  .page { height: calc(100% + var(--space-6)); margin-bottom: calc(-1 * var(--space-6)); }
+  .stage { padding: var(--space-3) 2px; }
+  .prompt p { font-size: var(--text-xl); }
+  .prompt pre { padding: var(--space-3) var(--space-4); font-size: var(--text-sm); }
+  .foot { flex-direction: column; align-items: stretch; justify-content: flex-start; gap: var(--space-2); height: 176px; padding: var(--space-3) var(--space-4); }
+  .message, .message p { font-size: 15px; }
+  .message code { padding: 0 .3em; }
+  .foot button { flex-shrink: 0; min-height: 48px; }
+  .stats div { min-width: 116px; padding: var(--space-4) var(--space-3); white-space: nowrap; }
+}

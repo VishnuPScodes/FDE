@@ -69,6 +69,21 @@ checks:
 hints:
 - '`sort_keys=True` sorts keys at every nesting level, which fixes the reordered tool schema.'
 - 'With caching: prefix cost = prefix × price × (write_multiplier + (calls − 1) × read_multiplier).'
+feedback:
+  - when:
+      stdout_contains: "object of type 'NoneType' has no len()"
+    message: "`cache_key` returns nothing yet. Return the SHA-256 hex digest."
+  - when:
+      stdout_contains: "assert 3.2 == 3.2276"
+    message: "The first call writes the cache at the higher price. Only later calls read it cheaply."
+cheer: "Same prefix, same key, smaller bill. You've made caching actually hit."
+checkpoints:
+  - title: "Build a stable cache key"
+    minutes: 8
+    tests: ["test_same_content_same_key", "test_any_change_breaks_the_key"]
+  - title: "Work out the cost with and without"
+    minutes: 12
+    tests: ["test_same_content_same_key", "test_any_change_breaks_the_key", "test_caching_saves_money", "test_single_call_costs_more_with_cache"]
 solution: solution/
 unlocks:
 - p3-w10-llm-010

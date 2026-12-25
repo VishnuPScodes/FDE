@@ -77,9 +77,20 @@ checks:
 hints:
 - 'Pick people you can reach in one message: family business, college office, a local clinic or NGO.'
 - Your message should name their pain, ask for 20-30 minutes and say it costs them nothing.
+cheer: "Three names, one chosen, one clear ask. That message is worth sending."
+checkpoints:
+  - title: "Shortlist three people"
+    minutes: 10
+    checks: [0, 4]
+  - title: "Choose one and say why"
+    minutes: 5
+    checks: [0, 1, 4, 5]
+  - title: "Write and send the message"
+    minutes: 10
+    checks: [0, 1, 2, 3, 4, 5, 6, 7, 8]
 solution: solution/
 unlocks:
-- p5-w20-cap-003
+- p5-w20-cap-012
 tags:
 - capstone
 - outreach

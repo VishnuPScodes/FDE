@@ -17,7 +17,7 @@ checks:
     options:
       - That the audience (`aud`) names this API and the token has not expired
       - That the payload is readable when base64-decoded
-      - That the header says `typ: JWT`
+      - 'That the header says `typ: JWT`'
       - That the token is long enough to look random
     expected: That the audience (`aud`) names this API and the token has not expired
     label: Select the check that stops token reuse across APIs
@@ -25,3 +25,4 @@ hints:
   - A valid signature only proves the issuer signed it, not that it was meant for this API.
   - Tokens issued for another audience must be rejected, as must expired ones.
 tags: [jwt, audience, validation]
+cheer: "A good signature is not enough on its own, and you saw why."

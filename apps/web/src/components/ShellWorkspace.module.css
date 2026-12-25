@@ -50,29 +50,7 @@
   border-top: 1px solid var(--toolbar-border);
   color: var(--terminal-muted);
 }
-.checks {
-  padding: 0.75rem 1rem;
-  border-top: 1px solid var(--toolbar-border);
-}
-.checks h3 {
-  margin: 0 0 0.5rem;
-  font: 600 14px var(--font-sans, sans-serif);
-}
-.checks p {
-  margin: 0.25rem 0;
-}
-.passed {
-  color: var(--terminal-ok);
-}
-.failed {
-  color: var(--terminal-err);
-}
-.status {
-  margin: 0;
-  padding: 0.5rem 0.9rem;
-  color: var(--toolbar-fg);
-  border-top: 1px solid var(--toolbar-border);
-}
+
 .loading {
   display: grid;
   min-height: 24rem;

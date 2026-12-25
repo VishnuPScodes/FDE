@@ -45,5 +45,6 @@ checks:
 hints:
   - If you can draw the steps as a fixed flowchart, you probably want a workflow, not an agent.
   - A prompt is a request to the model. Code that runs before a tool is a rule the model cannot skip.
+cheer: "You picked the simplest thing that works. Clients don't always expect that."
 unlocks: [p3-w14-mcp-001]
 tags: [agents, workflows, architecture, human-in-the-loop]

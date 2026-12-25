@@ -2,17 +2,20 @@
 title: "ROI: showing the value in rupees"
 week: 19
 module: roi-measurement
+voice: zoya
 ---
 
 ## What you're about to do
 
-You'll work out the value of a tool in rupees, set a baseline you can measure later, and write a one page ROI summary for a finance head.
+"It saves a lot of time," I once told a finance head. She asked how much, compared with what. I had not measured the "what".
+
+So you'll work out the value of a tool in rupees, set a baseline you can measure later, and write a one page ROI summary for a finance head.
 
 ## The idea
 
 ROI means return on investment. In plain words: what did we spend, what did we gain, and how long until we get the money back?
 
-Start with the baseline: how the work looks before. Without a baseline, you cannot prove anything later. Measure it before you start. For example, time per loan file, number of no-shows, hours of data entry.
+Start with the baseline: how the work looks before. It is the "before" photo. Without a baseline, you cannot prove anything later. Measure it before you start. For example, time per loan file, number of no-shows, hours of data entry.
 
 Then calculate in steps. Hours saved = tasks per month × minutes saved ÷ 60. Money saved = hours saved × cost per hour. Net monthly benefit = money saved − monthly tool cost. Payback in months = one-time setup cost ÷ net monthly benefit.
 

@@ -59,6 +59,24 @@ hints:
 - A breach is strictly greater than the SLA. Exactly on time is not a breach.
 - Count breaches per hub in a dict, then sort.
 - Sort with a key of (-count, hub) to get highest first and alphabetical ties in one pass, then slice [:n].
+feedback:
+  - when:
+      stdout_contains: "KeyError"
+    message: "A hub may have no count yet. Use `counts.get(hub, 0) + 1`, and check your key names."
+  - when:
+      stdout_contains: "('Kochi', 2)"
+    message: "24 hours against a 24-hour promise is on time. Use `>`, not `>=`."
+  - when:
+      stdout_contains: "('Kochi', 1) != ('Agra', 1)"
+    message: "Agra and Kochi are tied, so Agra comes first. Sort by `(-count, hub)`."
+cheer: "On time is not a breach, and ties are settled. Precise work."
+checkpoints:
+  - title: "Count and rank breaches"
+    minutes: 15
+    tests: [test_ranking, test_ties_alphabetical]
+  - title: "Handle zero and empty"
+    minutes: 10
+    tests: [test_ranking, test_ties_alphabetical, test_zero_breach_hubs_excluded, test_empty]
 solution: solution/
 unlocks:
 - p6-w23-int-012

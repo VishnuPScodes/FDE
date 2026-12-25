@@ -1,0 +1,36 @@
+- id: w17-gudcmarr-framework-1
+  lesson: phases/phase-4-customer/week-17/lessons/01-gudcmarr-framework.md
+  prompt: "Which of these works as a Goal?"
+  options: ["\"Improve the efficiency and quality of loan file checking across all branches.\"", "\"Cut loan file checking from 45 to 15 minutes per file by March.\"", "\"Build a checklist tool for the loan officers.\""]
+  answer: 1
+  why: "A goal is the business result with one number. Without it nobody can say if you won."
+- id: w17-gudcmarr-framework-2
+  lesson: phases/phase-4-customer/week-17/lessons/01-gudcmarr-framework.md
+  prompt: "Why do Goal and Data come before Architecture?"
+  options: ["If you draw boxes before you know the number, you are guessing", "Architecture is the least important of the eight headings", "Customers are not allowed to see the architecture"]
+  answer: 0
+  why: "The order matters: boxes drawn without a goal are guesses."
+- id: w17-gudcmarr-framework-3
+  lesson: phases/phase-4-customer/week-17/lessons/01-gudcmarr-framework.md
+  prompt: "The goal is to cut loan file checking time. Which is the best first MVP?"
+  options: ["Read every field of every old and new file", "Build the whole loan system with dashboards", "Flag missing pages in new files only"]
+  answer: 2
+  why: "The MVP is the smallest thing that moves the number."
+- id: w17-decomp-drills-1
+  lesson: phases/phase-4-customer/week-17/lessons/02-decomposition-drills.md
+  prompt: "You don't know what phones the front desk has. What do you write?"
+  options: ["Nothing, until the customer tells you", "An assumption in plain words that they can correct", "That the front desk has new smartphones"]
+  answer: 1
+  why: "You rarely get every fact, so state the guess where it can be corrected."
+- id: w17-decomp-drills-2
+  lesson: phases/phase-4-customer/week-17/lessons/02-decomposition-drills.md
+  prompt: "The clinic owner says \"build an app\". What should your MVP be?"
+  options: ["The smallest test that moves the number, even without an app", "A simple version of the app, because the owner asked for it", "A detailed comparison of app vendors for the owner to read"]
+  answer: 0
+  why: "Don't copy the customer's solution into the MVP. A WhatsApp message may be enough to test."
+- id: w17-decomp-drills-3
+  lesson: phases/phase-4-customer/week-17/lessons/02-decomposition-drills.md
+  prompt: "Which Rollout line is strongest?"
+  options: ["\"Launch to all eight clinics in month one, then fix problems as staff report them.\"", "\"Roll out carefully once everyone is ready.\"", "\"One clinic for four weeks, then decide using the no-show rate.\""]
+  answer: 2
+  why: "A rollout names who tries it first, for how long and what number decides the next step."

@@ -34,6 +34,25 @@ hints:
   - Check the scope for `tools/call` before you call `handle()`. Filtering after the call is too late, because the tool already ran.
   - "For `tools/list`, call `handle()` first, then build a new list with only the allowed tools."
   - Unknown tool names can go straight to `handle()`. It already returns the right error.
+feedback:
+  - when:
+      stdout_contains: "where {'error': {'code': -32001"
+    message: "A notification got a reply. With a bad token, still return None when there is no id."
+  - when:
+      stdout_contains: "::test_bot_cannot_call_write_tool_it_never_saw"
+    message: "Hiding a tool is not enough. Check the scope again on tools/call, before the tool runs."
+cheer: "The WhatsApp bot can read and nothing more, even if it guesses the tool name."
+checkpoints:
+  - title: "Reject unknown tokens"
+    minutes: 8
+    tests: [test_bad_token_is_rejected]
+  - title: "Show each token its own tools"
+    minutes: 12
+    tests: [test_bot_sees_only_read_tools, test_officer_sees_all_tools, test_listing_does_not_change_tools]
+  - title: "Enforce scopes on every call"
+    minutes: 15
+    tests: [test_bot_cannot_call_write_tool_it_never_saw, test_officer_can_approve, test_bot_can_read, test_unknown_tool_error_unchanged]
+    checks: [0]
 solution: solution/
 unlocks: [p3-w14-mcp-006]
 tags: [mcp, auth, permissions, least-privilege]

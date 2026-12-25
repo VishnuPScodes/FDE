@@ -77,6 +77,17 @@ hints:
   - Present first. Lead with the thing you built and its number, not your degree.
   - Past is one or two steps, not your whole life story.
   - End with what you offer a customer, not what you hope to get.
+cheer: "Sixty seconds, one project, one number. Say it aloud once more."
+checkpoints:
+  - title: "Write Present and Past"
+    minutes: 10
+    checks: [0, 1, 4, 5, 7]
+  - title: "Say why this role"
+    minutes: 5
+    checks: [2, 6]
+  - title: "Trim and finish"
+    minutes: 5
+    checks: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
 solution: solution/
 unlocks:
   - p6-w24-mock-014

@@ -52,3 +52,11 @@ hints:
   - Define a second Pydantic model that lists only the fields clients may see.
   - Use `@app.post("/users", response_model=UserOut, status_code=201)`; FastAPI filters the returned dictionary through the model.
 tags: [fastapi, response-model, security]
+feedback:
+  - when:
+      stderr_contains: "response.status_code == 201"
+    message: "A new user should get 201. Set `status_code` in the `@app.post` decorator."
+  - when:
+      stderr_contains: "response.json() == {\"id\": 1"
+    message: "Extra fields are still going out. Use a `response_model` with only `id` and `email`."
+cheer: "The password stays home. That one matters."

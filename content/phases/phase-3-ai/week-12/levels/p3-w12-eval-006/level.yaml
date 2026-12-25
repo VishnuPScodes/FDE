@@ -52,6 +52,11 @@ checks:
 hints:
 - '`enumerate(retrieved, 1)` starts ranks at 1, so you never divide by zero. Return as soon as you find a hit.'
 - 'MRR is just the average of `reciprocal_rank` over all runs. Handle the empty list first.'
+feedback:
+  - when:
+      stdout_contains: "assert 0.25 == (1 / 3)"
+    message: "That uses the last relevant hit. Return as soon as you find the first one."
+cheer: "First good hit, turned into one number. That's MRR."
 solution: solution/
 unlocks:
 - p3-w12-eval-007

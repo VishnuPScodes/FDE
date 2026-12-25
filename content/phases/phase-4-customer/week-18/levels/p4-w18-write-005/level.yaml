@@ -78,6 +78,11 @@ checks:
 hints:
 - Write what happens, not what the technology is. "Reads the email" not "parses with a model".
 - Put a human check before anything is saved.
+cheer: "Five steps the owner of Nair Handlooms could explain to their own staff."
+checkpoints:
+  - { title: "Outline the headings", minutes: 4, checks: [0, 1] }
+  - { title: "Draft each section", minutes: 12, checks: [3, 4, 5, 6, 7] }
+  - { title: "Final: check length and submit", minutes: 4, checks: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9] }
 solution: solution/
 unlocks:
 - p4-w18-write-006

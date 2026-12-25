@@ -110,6 +110,14 @@ checks:
 hints:
 - Every name in `required` must also appear under `properties`, or the schema is broken.
 - Money is a `number`, not a `string`. "₹9,440" as text is hard to add up later.
+cheer: "A schema that says exactly what an invoice is. Much easier to trust."
+checkpoints:
+  - title: "Describe the invoice properties"
+    minutes: 12
+    checks: [0, 1, 2, 3, 4]
+  - title: "Required fields and prompt.json"
+    minutes: 8
+    checks: [0, 1, 2, 3, 4, 5, 6, 7, 8]
 solution: solution/
 unlocks: [p3-w11-rag-001]
 tags:

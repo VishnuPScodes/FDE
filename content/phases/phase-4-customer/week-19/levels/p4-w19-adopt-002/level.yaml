@@ -92,6 +92,7 @@ checks:
 hints:
   - 'Prepare at least two fallbacks: one for the network, one for the tool.'
   - Write the exact words you would say. A calm sentence helps you stay calm.
+cheer: "Weak Wi-Fi can do its worst. You already know your next sentence."
 solution: solution/
 unlocks:
 - p4-w19-adopt-003

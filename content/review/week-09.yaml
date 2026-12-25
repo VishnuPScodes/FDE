@@ -1,0 +1,54 @@
+- id: w09-logging-1
+  lesson: phases/phase-2-cloud/week-09/lessons/01-structured-logging.md
+  prompt: "One customer's payment fails somewhere across three services. Which field lets you pull up the whole story?"
+  options: ["`level`", "`request_id`", "`msg`"]
+  answer: 1
+  why: "Every service writes the same `request_id` for one request, so one search shows all its lines."
+- id: w09-logging-2
+  lesson: phases/phase-2-cloud/week-09/lessons/01-structured-logging.md
+  prompt: "A tax portal call was slow, but the request still worked. Which level fits?"
+  options: ["`warn`", "`error`", "`debug`"]
+  answer: 0
+  why: "Something is odd but nothing failed. These warnings are often your early signal."
+- id: w09-logging-3
+  lesson: phases/phase-2-cloud/week-09/lessons/01-structured-logging.md
+  prompt: "Support needs to trace a failed UPI payment. What is safe to put in the log line?"
+  options: ["The customer's full phone number, for a call back", "The API key that was used", "The `request_id` and the reason it failed"]
+  answer: 2
+  why: "Logs travel to dashboards, backups and vendor tools. Secrets and personal data stay out."
+- id: w09-metrics-1
+  lesson: phases/phase-2-cloud/week-09/lessons/02-metrics-and-tracing.md
+  prompt: "`http_requests_total` only goes up. What turns it into requests per second?"
+  options: ["Read the raw value", "`rate(http_requests_total[5m])`", "`histogram_quantile(0.95, http_requests_total)`"]
+  answer: 1
+  why: "It is a counter, and `rate()` measures how fast it grew over the window."
+- id: w09-metrics-2
+  lesson: phases/phase-2-cloud/week-09/lessons/02-metrics-and-tracing.md
+  prompt: "Most payments are fast and a few wait 10 seconds, yet the average looks fine. What do you look at?"
+  options: ["Percentiles such as p95 and p99", "The total request count", "The average over a longer window"]
+  answer: 0
+  why: "An average blends the slow few into the fast many."
+- id: w09-metrics-3
+  lesson: phases/phase-2-cloud/week-09/lessons/02-metrics-and-tracing.md
+  prompt: "In a trace, `db.pool.acquire` takes 5 seconds. What is the request doing?"
+  options: ["Running a heavy query", "Calling the bank", "Waiting for a free database connection"]
+  answer: 2
+  why: "Acquiring from the pool is the wait for a connection, before any query runs."
+- id: w09-security-1
+  lesson: phases/phase-2-cloud/week-09/lessons/03-security-posture.md
+  prompt: "You pushed a commit that deletes a leaked key from the repo. Why is the key still not safe?"
+  options: ["Deleting a file takes up to a day to reach the public site", "It is still in the Git history, and it still works", "The next commit puts it back"]
+  answer: 1
+  why: "Anyone can read the old commit. Only revoking the key stops its use, so do that first."
+- id: w09-security-2
+  lesson: phases/phase-2-cloud/week-09/lessons/03-security-posture.md
+  prompt: "A clerk says they never approved a refund, and there is no log to check. Which STRIDE threat is that?"
+  options: ["Tampering", "Spoofing", "Repudiation"]
+  answer: 2
+  why: "Repudiation is denying an action with nothing to prove it. An audit log is the control."
+- id: w09-security-3
+  lesson: phases/phase-2-cloud/week-09/lessons/03-security-posture.md
+  prompt: "In a blameless postmortem, one command from one engineer broke production. What is the finding?"
+  options: ["The system was too fragile and needs fixing", "The engineer needs a formal warning and less access", "No action, since it was a human mistake"]
+  answer: 0
+  why: "People did what seemed right with what they knew. Fix what let one command do that much."

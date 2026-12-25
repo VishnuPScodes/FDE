@@ -29,6 +29,7 @@ hints:
   - "Add strategy: then matrix: and a list called python-version under the job."
   - "In YAML, 3.10 is read as the number 3.1. Put quotes around each version: '3.10'."
   - "Replace the fixed python-version in setup-python with ${{ matrix.python-version }}."
+cheer: "Three Python versions, three green jobs, one definition."
 solution: solution/
 unlocks: [p2-w07-ci-004]
 tags: ["ci", "matrix"]

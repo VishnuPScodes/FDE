@@ -30,7 +30,7 @@ Need a third option? Put `elif` in between.
 The spaces at the start of a line show Python what's inside the `if`. Forget them and you get this:
 
 ```
-IndentationError: expected an indented block
+IndentationError: expected an indented block after 'if' statement on line 2
 ```
 
 Press space four times, and you're good.

@@ -74,6 +74,25 @@ checks:
 hints:
 - Compare each new chunk only with the `kept` list, using `any(cosine(...) >= threshold for ...)`.
 - Return `0.0` from `cosine` when either norm is zero before you divide.
+feedback:
+  - when:
+      stdout_contains: "assert ['a', 'b', 'c'] == ['a', 'c']"
+    message: "b is very close to a, so it should go. Compare cosine with the threshold, not exact equality."
+  - when:
+      stdout_contains: "ZeroDivisionError"
+    message: "A zero vector has no length. Return 0.0 before you divide."
+cheer: "Five copies of one FAQ answer are now one. Other answers get room again."
+checkpoints:
+  - title: "Write a safe cosine"
+    minutes: 6
+    tests: [test_cosine_basics]
+  - title: "Drop close copies"
+    minutes: 9
+    tests: [test_drops_near_duplicates_keeps_first, test_strict_threshold_keeps_more]
+  - title: "Compare only with kept chunks"
+    minutes: 5
+    tests: [test_compares_against_kept_only]
+    checks: [0]
 solution: solution/
 unlocks:
 - p3-w11-rag-015

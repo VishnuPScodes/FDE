@@ -33,3 +33,4 @@ hints:
 solution: solution/
 unlocks: [p0-w02-sql-004]
 tags: [sql, 'null', filters]
+cheer: "You asked for the blanks with IS NULL, and they showed up."

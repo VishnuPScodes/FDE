@@ -96,6 +96,7 @@ checks:
 hints:
 - Say what stays the same. People read announcements for threats first.
 - Name a real person, ideally a respected colleague.
+cheer: "Date, training, who to ask, and the answer to \"what about my job?\""
 solution: solution/
 unlocks:
 - p4-w19-adopt-010

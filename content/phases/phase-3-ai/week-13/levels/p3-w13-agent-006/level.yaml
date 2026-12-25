@@ -30,6 +30,19 @@ hints:
   - Keep a `set()` of failed call keys. Build each key as `(name, json.dumps(arguments, sort_keys=True))`.
   - Check the returned tool message's `is_error` field. Only failed calls count towards stuck.
   - "`registry.get(name, {}).get(\"terminal\")` is safe even for unknown tool names."
+feedback:
+  - when:
+      stdout_contains: "assert 'stuck' == 'answer'"
+    message: "The loop stopped too early. Only an identical call that failed before counts as stuck."
+cheer: "Your agent knows when to give up and when to hand over. Customers notice that."
+checkpoints:
+  - title: "Stop when the same call fails twice"
+    minutes: 15
+    tests: [test_same_failing_call_twice_is_stuck, test_different_failures_are_not_stuck, test_repeated_successful_call_is_not_stuck]
+  - title: "Stop on a handoff"
+    minutes: 15
+    tests: [test_terminal_tool_hands_off, test_failed_terminal_call_does_not_hand_off]
+    checks: [0]
 solution: solution/
 unlocks: [p3-w13-agent-007]
 tags: [agents, agent-loop, error-handling]

@@ -94,6 +94,25 @@ hints:
   - "Return early for the unknown-tool case: `effect = TOOLS.get(tool)`; `None` means deny."
   - "In `see`, do `if not trusted: self.tainted = True`. Never set it back to False."
   - "`external` plus `tainted` is the dangerous mix: private data, outside text and a way out. Deny it."
+feedback:
+  - when:
+      stdout_contains: "::test_unknown_tool"
+    message: "A tool that is not in TOOLS must be denied. Never allow by default."
+  - when:
+      stdout_contains: 'session.see("Email body from a customer"'
+    message: "Untrusted text must set tainted, and a later trusted note must never clear it."
+cheer: "Even if an injection lands, it can't send your data anywhere. That's the point."
+checkpoints:
+  - title: "Handle reads and unknown tools"
+    minutes: 8
+    tests: [test_unknown_tool, test_reads_always_allowed]
+  - title: "Gate writes and external sends"
+    minutes: 12
+    tests: [test_write_rules, test_external_rules]
+  - title: "Remember the session is tainted"
+    minutes: 10
+    tests: [test_session_gets_tainted_and_stays_tainted]
+    checks: [0]
 solution: solution/
 unlocks: [p3-w14-guard-001]
 tags: [prompt-injection, agents, least-privilege]

@@ -95,6 +95,17 @@ checks:
 hints:
   - 'Start each line with one verb: built, cut, shipped, led or measured.'
   - If a project was a practice scenario, write "fictional" or "on test data".
+cheer: "Three bullets, three numbers, nothing inflated."
+checkpoints:
+  - title: "Draft the first two bullets"
+    minutes: 12
+    checks: [0, 1, 4, 5]
+  - title: "Draft the third bullet"
+    minutes: 8
+    checks: [2, 6]
+  - title: "Check honesty and finish"
+    minutes: 5
+    checks: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
 solution: solution/
 unlocks:
   - p6-w24-mock-008

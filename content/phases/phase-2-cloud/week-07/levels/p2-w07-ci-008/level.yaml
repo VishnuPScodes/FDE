@@ -35,6 +35,14 @@ hints:
   - "Pushing an image needs a login first. Look at docker/login-action@v3."
   - "Add a login step before the build step with registry, username and password taken from secrets."
   - "In build-push-action set push: true so the tag is uploaded to the registry."
+cheer: "Built, pushed, deployed, healthy. That is a whole pipeline."
+checkpoints:
+  - title: "Log in and push image 1.5.0"
+    minutes: 10
+    checks: [1]
+  - title: "Deploy it to staging"
+    minutes: 10
+    checks: [0, 1, 2]
 solution: solution/
 unlocks: [p2-w07-ci-009]
 tags: ["ci", "docker", "deploy"]

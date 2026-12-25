@@ -21,3 +21,4 @@ hints:
   - A safe retry returns the result saved for the first request, including its payment ID.
 unlocks: [p1-w03-http-007]
 tags: [http, idempotency, retries, payments]
+cheer: "Two requests, one payment. Finance thanks you."

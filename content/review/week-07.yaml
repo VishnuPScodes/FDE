@@ -1,0 +1,90 @@
+- id: w07-images-1
+  lesson: phases/phase-2-cloud/week-07/lessons/01-images-and-dockerfiles.md
+  prompt: "What is the difference between an image and a container?"
+  options: ["A container is the file you write, and an image is what runs it", "An image is a read-only template, and a container is a running instance of it", "They are two names for the same thing"]
+  answer: 1
+  why: "You build the image once and can start many containers from it."
+- id: w07-images-2
+  lesson: phases/phase-2-cloud/week-07/lessons/01-images-and-dockerfiles.md
+  prompt: "Which Dockerfile line makes `python app.py` the default command of the container?"
+  options: ["`RUN python app.py`", "`COPY python app.py`", "`CMD [\"python\", \"app.py\"]`"]
+  answer: 2
+  why: "`RUN` happens while the image is being built. `CMD` is what starts when a container starts."
+- id: w07-images-3
+  lesson: phases/phase-2-cloud/week-07/lessons/01-images-and-dockerfiles.md
+  prompt: "`WORKDIR /app` comes before `COPY app.py .`. Where does `app.py` land?"
+  options: ["In `/app`", "In `/`", "In your own laptop's `/app` folder"]
+  answer: 0
+  why: "The dot means the current working directory inside the image."
+- id: w07-small-images-1
+  lesson: phases/phase-2-cloud/week-07/lessons/02-small-and-secure-images.md
+  prompt: "Neither your Dockerfile nor its base image has a `USER` line. Who does the container run as?"
+  options: ["A random non-root user", "Your own laptop account", "root"]
+  answer: 2
+  why: "Root is the default, so add a `USER` line with a non-root account or numeric UID."
+- id: w07-small-images-2
+  lesson: phases/phase-2-cloud/week-07/lessons/02-small-and-secure-images.md
+  prompt: "What does a multi-stage build let you do?"
+  options: ["Keep build-only tools out of the final image", "Run two containers from one command", "Skip the base image in the last stage"]
+  answer: 0
+  why: "You build in one stage and copy only the outputs into a clean runtime stage."
+- id: w07-small-images-3
+  lesson: phases/phase-2-cloud/week-07/lessons/02-small-and-secure-images.md
+  prompt: "The app needs a database password. Where should it come from?"
+  options: ["A file copied into the image", "Runtime configuration or a secret manager", "A `RUN` line in the Dockerfile"]
+  answer: 1
+  why: "Anything put into an image layer travels with the image."
+- id: w07-running-1
+  lesson: phases/phase-2-cloud/week-07/lessons/03-running-and-debugging-containers.md
+  prompt: "In `-p 8080:8000`, which number is the port on the host?"
+  options: ["8000", "8080", "Both of them"]
+  answer: 1
+  why: "The order is host first, then container."
+- id: w07-running-2
+  lesson: phases/phase-2-cloud/week-07/lessons/03-running-and-debugging-containers.md
+  prompt: "A container has stopped and `docker ps` does not list it. How do you see it?"
+  options: ["`docker ps -a`", "`docker images`", "`docker run` it again"]
+  answer: 0
+  why: "Plain `docker ps` shows only running containers."
+- id: w07-running-3
+  lesson: phases/phase-2-cloud/week-07/lessons/03-running-and-debugging-containers.md
+  prompt: "A second container fails with a port bind error. What is the cause?"
+  options: ["The image is too large", "The container has no name", "Something already holds that host port"]
+  answer: 2
+  why: "A host port can be bound only once. Change the host side or stop the owner."
+- id: w07-compose-1
+  lesson: phases/phase-2-cloud/week-07/lessons/04-compose-and-registry.md
+  prompt: "Which command removes the containers that Compose started?"
+  options: ["`docker compose up -d`", "`docker compose down`", "`docker push`"]
+  answer: 1
+  why: "`up -d` creates the service containers and `down` removes them."
+- id: w07-compose-2
+  lesson: phases/phase-2-cloud/week-07/lessons/04-compose-and-registry.md
+  prompt: "You push before logging in to the registry. What happens?"
+  options: ["A permissions error", "The image is pushed to the public internet", "Docker logs you in without asking"]
+  answer: 0
+  why: "Log in first, then push."
+- id: w07-compose-3
+  lesson: phases/phase-2-cloud/week-07/lessons/04-compose-and-registry.md
+  prompt: "Before you push an image to a registry, what has to be in its tag?"
+  options: ["Your password", "The port it listens on", "The registry host"]
+  answer: 2
+  why: "The host at the front of the name tells Docker where to send it."
+- id: w07-actions-1
+  lesson: phases/phase-2-cloud/week-07/lessons/05-github-actions-pipelines.md
+  prompt: "Why is `actions/checkout` nearly always the first step of a job?"
+  options: ["It installs Python", "The runner starts empty, without your code", "It approves the deployment"]
+  answer: 1
+  why: "Each job runs on a fresh machine, so the repository has to be fetched onto it."
+- id: w07-actions-2
+  lesson: phases/phase-2-cloud/week-07/lessons/05-github-actions-pipelines.md
+  prompt: "A matrix lists Python versions. Why write `'3.10'` with quotes?"
+  options: ["Without quotes YAML reads it as the number 3.1", "Quotes make the jobs run one after another", "Without quotes the matrix can hold only one value"]
+  answer: 0
+  why: "3.10 and 3.1 are the same number, so keep it as text."
+- id: w07-actions-3
+  lesson: phases/phase-2-cloud/week-07/lessons/05-github-actions-pipelines.md
+  prompt: "Tests fail, and you still want the report uploaded. What do you add to the upload step?"
+  options: ["`needs: test`", "`environment: production`", "`if: always()`"]
+  answer: 2
+  why: "Later steps are skipped after a failure unless they say `if: always()`."

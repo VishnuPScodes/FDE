@@ -44,6 +44,7 @@ checks:
 hints:
 - Fix the problem that hurts the most patients first. Counts beat gut feeling.
 - Design the handover for the person who will actually use it every day.
+cheer: "You chose the boring, safe option. Meena benefits."
 solution: solution/
 unlocks:
 - p5-w22-cap-005

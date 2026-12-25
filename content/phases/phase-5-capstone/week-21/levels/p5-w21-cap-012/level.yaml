@@ -44,6 +44,7 @@ checks:
 hints:
 - Free services sleep. Plan for the first request being slow.
 - A leaked secret is already compromised. Rotating it comes before cleaning the history.
+cheer: "You know the free-tier traps before your customer meets them."
 solution: solution/
 unlocks:
 - p5-w21-cap-013

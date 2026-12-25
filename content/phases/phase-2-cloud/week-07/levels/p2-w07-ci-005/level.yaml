@@ -32,6 +32,7 @@ hints:
   - "Secrets are not passed to scripts automatically. Add an env: block to the step."
   - "Write API_KEY: ${{ secrets.API_KEY }} under env:."
   - "Do not use echo with a secret. GitHub hides it in logs, but printing it is still a risk."
+cheer: "The key did its job and never showed its face in the log."
 solution: solution/
 unlocks: [p2-w07-ci-006]
 tags: ["ci", "secrets"]

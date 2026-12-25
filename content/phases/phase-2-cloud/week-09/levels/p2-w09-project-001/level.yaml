@@ -42,6 +42,7 @@ hints:
   - If the URL times out, a free service may be asleep. Open it in a browser and retry after a minute.
   - The repo field is owner/name, for example asha-nair/etl-service, not the full https link.
   - Log one JSON line per request, for example {"ts":"...","level":"info","msg":"request completed","request_id":"req-1"}.
+cheer: "Your service is live on the internet with your name on it. Open that link once more."
 solution: solution/
 tags:
   - project

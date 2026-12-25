@@ -81,6 +81,13 @@ hints:
   - "Compile the pattern once. `HOLE.findall(template)` lists every hole name; compare against `variables` to find what is missing."
   - "Pass a function to `HOLE.sub(...)`. It is called once per match and its return value is the replacement, so values are never scanned again."
   - "Raise `KeyError(\"missing: \" + \", \".join(sorted_names))` before building the output string."
+feedback:
+  - when: { stdout_contains: "test_values_are_not_expanded_again" }
+    message: "Fill all holes in one `re.sub` pass. Replacing them one by one expands holes inside values."
+cheer: "No more half-filled prompts, so no more amounts the model made up."
+checkpoints:
+  - { title: "Fill the holes", minutes: 10, tests: [test_fills_holes_and_converts_numbers, test_repeated_hole_and_extra_variables, test_lookalikes_are_untouched] }
+  - { title: "Fail loudly and fingerprint", minutes: 15, tests: [test_fills_holes_and_converts_numbers, test_repeated_hole_and_extra_variables, test_missing_variables_raise_with_sorted_unique_names, test_lookalikes_are_untouched, test_values_are_not_expanded_again, test_fingerprint] }
 solution: solution/
 unlocks: [p3-w15-ops-012]
 tags: [prompts, templates, fingerprint]

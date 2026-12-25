@@ -9,7 +9,7 @@ estimated_minutes: 8
 type: code
 environment: ts
 lesson: ../../lessons/01-types-and-functions.md
-task: "Complete `describe` so a successful result prints its value and a failed result prints its error. Print the description of both sample results, one per line."
+task: "Complete `describe` so a successful result prints its value and a failed result prints `error: ` followed by its error. Narrow with `if (result.ok)`. Print the description of both sample results, one per line."
 starter_files:
   - path: main.ts
     content: |-
@@ -38,3 +38,4 @@ hints:
 solution: solution/
 unlocks: [p1-w05-ts-007]
 tags: [typescript, unions, narrowing]
+cheer: "Both result shapes handled, each with its own field."

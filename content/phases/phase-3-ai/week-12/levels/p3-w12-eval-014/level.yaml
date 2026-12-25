@@ -71,6 +71,25 @@ checks:
 hints:
 - 'Loop over `baseline`, not `current`, so a metric that vanished from the new run is caught.'
 - 'Floating point: `0.82 - 0.80` is `0.019999...` or `0.0200001`. Use `round(base - now, 4)` before comparing with `max_drop`.'
+feedback:
+  - when:
+      stdout_contains: "{'failures': []} != {'failures': ['judge_mean']}"
+    message: "A big drop passed the gate. Fail a metric when baseline - current is more than max_drop."
+  - when:
+      stdout_contains: "{'failures': []} != {'failures': ['recall']}"
+    message: "The floor was ignored. A value below its minimum fails even if the drop is small."
+cheer: "A bad change now turns the build red on its own. Nobody has to remember to check."
+checkpoints:
+  - title: "Fail big drops and missing metrics"
+    minutes: 12
+    tests: [test_pass_within_tolerance_and_improvement, test_drop_too_large, test_missing_metric_fails]
+  - title: "Add hard floors"
+    minutes: 7
+    tests: [test_floor]
+  - title: "Sort the failures"
+    minutes: 6
+    tests: [test_failures_sorted]
+    checks: [0]
 solution: solution/
 unlocks: [p3-w13-agent-001]
 tags:

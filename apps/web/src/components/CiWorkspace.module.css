@@ -11,7 +11,7 @@
 .commandRow { display: flex; align-items: center; gap: .5rem; padding: .5rem .85rem; border-bottom: 1px solid var(--border-subtle); background: var(--bg-elevated); }
 .commandRow label { font-family: var(--font-mono); color: var(--text-secondary); }
 .commandRow input { flex: 1; min-width: 0; padding: .4rem .55rem; border: 1px solid var(--border-default); border-radius: var(--radius-sm); color: var(--text-primary); background: var(--bg-surface); font: .9rem var(--font-mono); }
-.help { margin: 0; padding: .4rem .85rem; color: var(--text-muted); font-size: .82rem; }
+
 .panelTitle { margin: 0; padding: .5rem .85rem; border-top: 1px solid var(--border-default); background: var(--bg-elevated); font-size: .9rem; font-weight: 600; }
 .terminal { margin: 0; padding: .6rem .85rem; max-height: 9rem; overflow: auto; border-bottom: 1px solid var(--border-subtle); color: var(--text-primary); background: var(--bg-surface); font: .82rem/1.5 var(--font-mono); white-space: pre-wrap; }
 .runs { display: grid; gap: .5rem; padding: .6rem .85rem; max-height: 26rem; overflow: auto; }
@@ -31,4 +31,4 @@
 .skip { color: var(--text-muted); }
 .note { margin: 0; padding: 0 .7rem .5rem; color: var(--color-warning-400); font-size: .85rem; }
 .approve { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; padding: .5rem .7rem; border-top: 1px solid var(--border-subtle); color: var(--text-primary); background: var(--bg-elevated); font-size: .9rem; }
-.footer { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem; padding: .6rem .85rem; border-top: 1px solid var(--border-default); background: var(--bg-surface); }
+

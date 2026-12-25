@@ -90,6 +90,16 @@ hints:
   - "Compute the two means first, subtract, then round. Round once at the end so you do not stack rounding errors."
   - "Use `round(a - b, 4) > regression_margin`. A drop of exactly 0.05 can look like 0.05000000000000004 in floats; rounding fixes that."
   - "Build `reasons` first, then `promote` is simply `not reasons`. That keeps the two in sync."
+feedback:
+  - when: { stdout_contains: "test_good_average_but_breaks_cases" }
+    message: "A better average is not enough. Count the cases that got worse, and block when there are too many."
+  - when: { stdout_contains: "test_margin_is_strict_and_float_safe" }
+    message: "Count a regression only when `round(a - b, 4)` is strictly above the margin."
+cheer: "A good average can't sneak broken cases past your gate any more."
+checkpoints:
+  - { title: "Measure the gain", minutes: 10, tests: [test_clear_win_is_promoted, test_gain_too_small, test_exact_threshold_promotes] }
+  - { title: "Count regressions", minutes: 10, tests: [test_good_average_but_breaks_cases, test_both_reasons_in_order, test_margin_is_strict_and_float_safe] }
+  - { title: "Reject bad input and finish", minutes: 10, tests: [test_clear_win_is_promoted, test_gain_too_small, test_good_average_but_breaks_cases, test_both_reasons_in_order, test_margin_is_strict_and_float_safe, test_exact_threshold_promotes, test_bad_input] }
 solution: solution/
 unlocks: [p3-w15-ops-013]
 tags: [ab-test, eval-gate, release]

@@ -65,6 +65,30 @@ hints:
 - date.fromisoformat(text).isocalendar() gives (iso_year, iso_week, weekday). Use the ISO year, not the calendar year.
 - Collect rates in lists per week label, then average and round. sorted() on the labels gives oldest first.
 - Below target means strictly less than the target.
+feedback:
+  - when:
+      stdout_contains: "-W00"
+    message: "`%W` can give a week 0 in January. Use the year and week from `date.isocalendar()`."
+  - when:
+      stdout_contains: "2027-W53"
+    message: "1 January 2027 falls in ISO week 53 of 2026. Take the year from `isocalendar()` as well as the week."
+  - when:
+      stdout_contains: "and 'NoneType'"
+    message: "A `None` rate reached your sum. Skip those pairs before you group."
+  - when:
+      stdout_contains: "assert ['2026-W47', "
+    message: "The weeks come out in the order the data arrived. Sort the labels, oldest first."
+  - when:
+      stdout_contains: "where '2026-W47' = first_week_below"
+    message: "An average equal to the target is not below it. Use `<`, not `<=`."
+cheer: "ISO weeks handled, even across New Year. Nice catch."
+checkpoints:
+  - title: "Group days into ISO weeks"
+    minutes: 15
+    tests: [test_weeks, test_order_is_oldest_first, test_year_boundary_uses_iso_year]
+  - title: "Find the first week below target"
+    minutes: 10
+    tests: [test_weeks, test_order_is_oldest_first, test_year_boundary_uses_iso_year, test_first_below]
 solution: solution/
 unlocks:
 - p5-w22-cap-003

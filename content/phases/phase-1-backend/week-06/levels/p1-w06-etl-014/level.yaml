@@ -33,6 +33,17 @@ checks:
 hints:
   - Duplicates are the rows read minus accepted and rejected rows.
   - Reject negative counts and any result where accepted plus duplicates plus rejected differs from read.
+feedback:
+  - when:
+      stdout_contains: "assert None == {'read'"
+    message: "Your function returned nothing. Return a dictionary with the four counts."
+  - when:
+      stdout_contains: "{'duplicates': 0} != {'duplicates': 2}"
+    message: "Duplicates came out as 0. It is read minus accepted minus rejected."
+  - when:
+      stdout_contains: "DID NOT RAISE"
+    message: "Impossible counts went through. Raise `ValueError` if accepted plus rejected is more than read."
+cheer: "Every row is accounted for. That is the line an auditor asks about."
 solution: solution/
 unlocks: [p1-w06-etl-015]
 tags: [python, data-quality, reporting]

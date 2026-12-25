@@ -24,3 +24,4 @@ hints:
   - Least privilege applies in both directions; do not add `api:read` just in case.
 unlocks: [p1-w04-jwt-004]
 tags: [jwt, scopes, least-privilege]
+cheer: "Write only for a job that only writes. No \"just in case\" read."

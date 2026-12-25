@@ -24,6 +24,7 @@ checks:
 hints:
 - You can respect an idea without building it now.
 - Out of Scope is where good ideas wait for the next phase.
+cheer: "Both ideas kept, neither built early. Nicely handled."
 solution: solution/
 unlocks:
 - p5-w20-cap-013

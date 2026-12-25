@@ -93,6 +93,19 @@ checks:
 hints:
 - 'Filter first: `used = [r for r in rows if r["relevant_ids"]]`. Dividing by `len(rows)` instead of `len(used)` is the classic bug.'
 - 'Call the retriever once per row and reuse the result for all four metrics. Convert `relevant_ids` to a `set` for fast lookups.'
+feedback:
+  - when:
+      stdout_contains: "assert 3 == 2"
+    message: "n includes the unanswerable question. Skip rows with empty relevant_ids."
+cheer: "Four numbers for a whole retriever, from one function. That's your before-and-after table."
+checkpoints:
+  - title: "Average over answerable rows"
+    minutes: 15
+    tests: [test_means_over_answerable_rows, test_k_matters]
+  - title: "Handle a dataset with no usable rows"
+    minutes: 10
+    tests: [test_no_rows]
+    checks: [0]
 solution: solution/
 unlocks:
 - p3-w12-eval-009

@@ -1,7 +1,8 @@
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
-import { MemoryRouter } from 'react-router-dom';
+import { MemoryRouter, Route, Routes, useLocation } from 'react-router-dom';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import SignInPage from './SignInPage';
+import { takeReturnPath } from '../lib/guest';
 import { AuthError } from '../contexts/AuthContext';
 import type * as AuthContextModule from '../contexts/AuthContext';
 
@@ -22,10 +23,15 @@ vi.mock('../contexts/AuthContext', async (orig) => {
   return { ...actual, useAuth: () => auth };
 });
 
-const renderPage = () =>
+function Where() { return <p data-testid="where">{useLocation().pathname}</p>; }
+
+const renderPage = (path = '/sign-in') =>
   render(
-    <MemoryRouter>
-      <SignInPage />
+    <MemoryRouter initialEntries={[path]}>
+      <Routes>
+        <Route path="/sign-in" element={<SignInPage />} />
+        <Route path="*" element={<Where />} />
+      </Routes>
     </MemoryRouter>,
   );
 
@@ -36,6 +42,8 @@ describe('SignInPage', () => {
   beforeEach(() => {
     vi.clearAllMocks();
     auth.googleEnabled = false;
+    auth.user = null;
+    localStorage.clear();
     auth.signInWithPassword.mockResolvedValue(undefined);
     auth.signUpWithPassword.mockResolvedValue('confirm_email');
     auth.resendConfirmation.mockResolvedValue(undefined);
@@ -66,7 +74,6 @@ describe('SignInPage', () => {
     type('Name', 'Ada');
     type('Email', 'ada@b.co');
     type('Password', 'longenough');
-    type('Confirm password', 'longenough');
     fireEvent.click(screen.getByRole('button', { name: 'Create account' }));
     await waitFor(() => expect(auth.signUpWithPassword).toHaveBeenCalledWith('ada@b.co', 'longenough', 'Ada'));
     expect(await screen.findByText('Check your email')).toBeTruthy();
@@ -91,7 +98,6 @@ describe('SignInPage', () => {
     type('Name', 'Ada');
     type('Email', 'ada@b.co');
     type('Password', 'longenough');
-    type('Confirm password', 'longenough');
     fireEvent.click(screen.getByRole('button', { name: 'Create account' }));
     await screen.findByText('Check your email');
     type('Verification code', '000000');
@@ -99,19 +105,14 @@ describe('SignInPage', () => {
     expect((await screen.findByRole('alert')).textContent).toContain('wrong or has expired');
   });
 
-  it('rejects short or mismatched passwords on sign-up', () => {
+  it('rejects short passwords on sign-up', () => {
     renderPage();
     fireEvent.click(screen.getByRole('tab', { name: 'Create account' }));
     type('Name', 'Ada');
     type('Email', 'ada@b.co');
     type('Password', 'short');
-    type('Confirm password', 'short');
     fireEvent.click(screen.getByRole('button', { name: 'Create account' }));
     expect(screen.getByRole('alert').textContent).toContain('at least 8');
-    type('Password', 'longenough');
-    type('Confirm password', 'different1');
-    fireEvent.click(screen.getByRole('button', { name: 'Create account' }));
-    expect(screen.getByRole('alert').textContent).toContain('do not match');
     expect(auth.signUpWithPassword).not.toHaveBeenCalled();
   });
 
@@ -142,5 +143,36 @@ describe('SignInPage', () => {
     auth.googleEnabled = true;
     renderPage();
     expect(screen.getByRole('button', { name: /Continue with Google/ })).toBeTruthy();
+  });
+
+  it('opens Create account from a "Start free" link and remembers where to go next', async () => {
+    renderPage('/sign-in?mode=signup&next=%2Flevel%2Fp0-w01-py-006');
+    expect(screen.getByRole('tab', { name: 'Create account' })).toHaveAttribute('aria-selected', 'true');
+    expect(screen.queryByLabelText('Confirm password')).toBeNull();
+    expect(screen.getByRole('link', { name: 'Not now, back to the course' })).toHaveAttribute('href', '/learn');
+    type('Name', 'Ada');
+    type('Email', 'ada@b.co');
+    type('Password', 'longenough');
+    fireEvent.click(screen.getByRole('button', { name: 'Create account' }));
+    await screen.findByText('Check your email');
+    expect(takeReturnPath()).toBe('/level/p0-w01-py-006');
+  });
+
+  it('shows and hides the password', () => {
+    renderPage();
+    type('Password', 'secret123');
+    fireEvent.click(screen.getByRole('button', { name: 'Show password' }));
+    expect(screen.getByLabelText('Password')).toHaveAttribute('type', 'text');
+    fireEvent.click(screen.getByRole('button', { name: 'Hide password' }));
+    expect(screen.getByLabelText('Password')).toHaveAttribute('type', 'password');
+  });
+
+  it('returns to the page that asked, but only inside this app', () => {
+    auth.user = { id: 'a' };
+    const first = renderPage('/sign-in?next=%2Flevel%2Fp0-w01-py-006');
+    expect(screen.getByTestId('where')).toHaveTextContent('/level/p0-w01-py-006');
+    first.unmount();
+    renderPage('/sign-in?next=%2F%2Fevil.test%2Flevel');
+    expect(screen.getByTestId('where')).toHaveTextContent('/dashboard');
   });
 });

@@ -78,6 +78,19 @@ hints:
   - "`html.escape(text, quote=False)` changes `&`, `<` and `>` only. That is enough to stop a fake closing tag."
   - "Build a list of wrapped docs. Add the question line as the last item and join with `\\n\\n`. That also handles the no-docs case."
   - "The `source` goes inside an attribute, so it needs `quote=True`."
+feedback:
+  - when:
+      stdout_contains: "assert 2 == 1"
+    message: "The document closed your tag early. Escape the text with html.escape(text, quote=False)."
+cheer: "An uploaded document can't close your tag and start giving orders anymore."
+checkpoints:
+  - title: "Wrap and escape one document"
+    minutes: 12
+    tests: [test_wrap, test_cannot_close_the_tag_early, test_source_is_escaped, test_ampersand_in_text]
+  - title: "Build the whole prompt"
+    minutes: 8
+    tests: [test_build_prompt, test_no_docs]
+    checks: [0]
 solution: solution/
 unlocks: [p3-w14-inj-003]
 tags: [prompt-injection, prompting, escaping]

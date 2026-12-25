@@ -1,0 +1,45 @@
+- id: w20-capstone-discovery-1
+  module: capstone-discovery
+  title: "Find your person"
+  customer: "Your customer"
+  problem: "Somewhere near you is a person whose week is hurt by one problem, and you have not met them yet."
+  reply: "Your message was short, and it asked about my problem instead of selling me something."
+  levels:
+    - p5-w20-cap-001
+    - p5-w20-cap-002
+    - p5-w20-cap-012
+- id: w20-capstone-discovery-2
+  module: capstone-discovery
+  title: "Customer call: walk in prepared"
+  customer: "Your customer"
+  problem: "Your customer has little time to talk, so you plan the questions and practise with Dr. Anjali Sharma first."
+  reply: "You wrote down my words, not your idea. That is how my week goes."
+  levels:
+    - p5-w20-cap-010
+    - p5-w20-cap-011
+    - p5-w20-cap-003
+    - p5-w20-cap-004
+  finale: true
+- id: w20-capstone-scoping-1
+  module: capstone-scoping
+  title: "Put numbers and limits on it"
+  customer: "Your customer"
+  problem: "Your customer knows something hurts, but there is no agreed measure, data rule or boundary yet."
+  reply: "I can say that measure in my own words, and I know what happens to my data."
+  levels:
+    - p5-w20-cap-005
+    - p5-w20-cap-006
+    - p5-w20-cap-007
+    - p5-w20-cap-008
+- id: w20-capstone-scoping-2
+  module: capstone-scoping
+  title: "Customer call: agree the one page"
+  customer: "Dr. Anjali Sharma"
+  problem: "Dr. Anjali wants online payments and a patient app on top of the reminders, and nothing is agreed in writing."
+  reply: "You asked why before you answered. Reminders first, then. Payments and the app can wait for the review."
+  levels:
+    - p5-w20-cap-013
+    - p5-w20-cap-014
+    - p5-w20-cap-015
+    - p5-w20-cap-009
+  finale: true

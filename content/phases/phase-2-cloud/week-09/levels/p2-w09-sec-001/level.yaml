@@ -44,6 +44,7 @@ checks:
 hints:
   - Tampering means changing data that should not change. Spoofing means pretending to be someone else.
   - You cannot protect what you have not drawn. Start with a picture of data flows.
+cheer: "You named the threats. A named threat can get a control."
 solution: solution/
 unlocks:
   - p2-w09-sec-002

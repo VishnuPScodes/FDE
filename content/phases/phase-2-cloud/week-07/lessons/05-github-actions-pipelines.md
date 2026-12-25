@@ -1,8 +1,15 @@
-# Build a CI/CD pipeline with GitHub Actions
+---
+title: "Build a CI/CD pipeline with GitHub Actions"
+week: 7
+module: github-actions-cicd
+voice: zoya
+---
 
-CI means continuous integration. Every time someone pushes code, a robot checks it. CD means continuous delivery. If the checks pass, the robot can also ship the code. Think of a tiffin service. Before a box leaves, someone checks it is full and sealed. A pipeline is that checker for your code.
+## A robot that checks your work
 
-GitHub Actions reads a workflow file from `.github/workflows/`. The file is written in YAML, where spaces matter.
+CI, continuous integration, means a robot checks your code every time someone pushes. CD, continuous delivery, means that if the checks pass, the robot can ship it too. Think of a tiffin service: before a box leaves, someone checks it is full and sealed.
+
+GitHub Actions reads a workflow file from `.github/workflows/`. It is YAML, where spaces matter.
 
     name: CI
     on:
@@ -21,44 +28,44 @@ GitHub Actions reads a workflow file from `.github/workflows/`. The file is writ
 
 ## Triggers, jobs and steps
 
-The `on:` key says when to run. You can run on a push, on a pull request, by hand with `workflow_dispatch`, or on a tag. Add `branches` or `paths` to be picky. A push to a scratch branch can then be ignored.
+`on:` says when to run: a push, a pull request, a tag, or by hand with `workflow_dispatch`. Add `branches` or `paths` to be picky, so a scratch branch is ignored.
 
-A job is a group of steps that runs on one fresh machine. The machine starts empty. That is why the first step is nearly always `actions/checkout`. A step either uses a ready-made action (`uses`) or runs a shell command (`run`). If a step fails, the later steps are skipped unless they say `if: always()`.
+A job is a group of steps on one fresh, empty machine. That is why `actions/checkout` nearly always comes first. A step uses a ready-made action (`uses`) or runs a command (`run`). If one fails, later steps are skipped unless they say `if: always()`.
 
-Jobs run side by side. Use `needs: test` to make a job wait for another one.
+Jobs run side by side. `needs: test` makes a job wait.
 
 ## Matrix builds
 
-Your users may run different Python versions. A matrix runs the same job once for each value.
+A matrix runs the same job once for each value.
 
     strategy:
       matrix:
         python-version: ['3.10', '3.11', '3.12']
 
-Use `${{ matrix.python-version }}` inside the job. Put quotes around the versions. YAML reads 3.10 as the number 3.1, and Python 3.1 does not exist on the runner.
+Read it with `${{ matrix.python-version }}`. Keep the quotes: YAML reads 3.10 as the number 3.1, and Python 3.1 is not on the runner.
 
 ## Caching and artifacts
 
-Downloading the same packages on every run wastes minutes. Setting `cache: pip` in setup-python saves the package folder after the first run. The next run restores it.
+Downloading the same packages every run wastes minutes. `cache: pip` in setup-python saves them after the first run and restores them next time.
 
-An artifact is a file that a run keeps, such as a test report. Use `actions/upload-artifact`. Add `if: always()` so the report is saved even when the tests fail. That is when you need it most.
+An artifact is a file a run keeps, such as a test report, uploaded with `actions/upload-artifact`. Add `if: always()`, because a failed test is when you want the report most.
 
 ## Secrets
 
-Never write a password or API key in the workflow file. Store it under Settings, then Secrets, and read it with `${{ secrets.NAME }}`. Pass it to a step through `env`. GitHub hides the value in logs, but you should still never print it with `echo`.
+Never write a password or API key in the workflow. Store it under Settings, then Secrets, read it with `${{ secrets.NAME }}`, and pass it to a step through `env`. GitHub hides it in logs, but still never `echo` it.
 
 ## Environments and approvals
 
-An environment is a named place to deploy, such as `staging` or `production`. Each one can have its own secrets and its own reviewers. When a job says `environment: production`, the run pauses until a reviewer approves. This keeps half-tested changes away from customers during a festival sale.
+An environment is a named place to deploy, such as `staging` or `production`, with its own secrets and reviewers. If `production` has a required reviewer, as it does here, a job with `environment: production` pauses until they approve. Nothing half-tested reaches customers mid festival sale.
 
 ## Deploying and rolling back
 
-A typical pipeline builds a Docker image, pushes it to a registry, and then deploys that exact version. Logging in to the registry comes first. Tag each image with a version such as `1.5.0` so you always know what is running.
+A typical pipeline builds a Docker image, pushes it to a registry, then deploys that exact version. Log in to the registry first, and tag each image with a version such as `1.5.0`.
 
-Sometimes a release is bad. Roll back first and investigate later. A rollback workflow with `workflow_dispatch` lets an engineer re-deploy the last healthy version in one click. It should also run in the `production` environment so the same approval rules apply.
+When a release is bad, roll back first and investigate later. A rollback workflow with `workflow_dispatch` re-deploys the last healthy version in one click. Run it in `production` too, so the same approval applies.
 
 ## Reading a red pipeline
 
-Start at the first red step, not the last one. The first error is usually the cause and the rest are side effects. Typical causes are a mistyped runner label, an action version that does not exist, a missing checkout, a missing secret, or a real failing test. Fix one thing, push, and read again.
+Start at the first red step. The first error is usually the cause, the rest are side effects. I once fixed the last one for an hour. Usual suspects: a mistyped runner label, an action version that doesn't exist, a missing checkout or secret, or a real failing test. Fix one thing, push, read again.
 
-In this simulator, press Run workflow to push your files to main. Use the terminal for `pr`, `tag`, `dispatch`, `approve` and `reject`. Nothing runs on real GitHub.
+Here, press Run workflow to push your files to main. Use the terminal for `pr`, `tag`, `dispatch`, `approve` and `reject`. Nothing runs on real GitHub.

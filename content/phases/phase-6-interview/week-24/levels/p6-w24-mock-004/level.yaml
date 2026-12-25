@@ -127,6 +127,17 @@ hints:
   - Pick one goal and one measure. Expiry write-offs is the goal, stock-outs is the guardrail.
   - Keep the MVP to a report with a human approving each step. Forecasting can come later.
   - Say your assumptions in Data and Constraints, since you cannot ask questions here.
+cheer: "Expiry and stock-outs, and your plan starts with a number for one of them."
+checkpoints:
+  - title: "Goal, users and data"
+    minutes: 10
+    checks: [0, 1, 2, 9, 10, 11, 17, 18]
+  - title: "Constraints, MVP and architecture"
+    minutes: 10
+    checks: [3, 4, 5, 12, 13, 14]
+  - title: "Risks, rollout and finish"
+    minutes: 5
+    checks: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20]
 solution: solution/
 unlocks:
   - p6-w24-mock-005

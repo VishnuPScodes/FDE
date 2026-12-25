@@ -24,6 +24,7 @@ checks:
 hints:
 - Look for weekly pain, data you can access and a person with time to talk.
 - A six-month review or an invented customer will not give you a real user in three weeks.
+cheer: "Picked for pain, data and time. That trio saves a capstone."
 solution: solution/
 unlocks:
 - p5-w20-cap-002

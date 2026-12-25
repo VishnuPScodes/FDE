@@ -77,6 +77,24 @@ hints:
 - 'Build a list of `(token, prob)` and sort with `key=lambda x: (-x[1], x[0])`.'
 - Top-p keeps the token that crosses the threshold, so stop *after* adding it, not before.
 - Divide the kept probabilities by their sum before you compare against `u`.
+feedback:
+  - when:
+      stdout_contains: "OverflowError: math range error"
+    message: "Big logits overflowed. Subtract the largest scaled logit before `math.exp`."
+  - when:
+      stdout_contains: "assert None =="
+    message: "Your function returned nothing. Return one token."
+cheer: "Temperature, top-p and a random number: you just picked a token like a server does."
+checkpoints:
+  - title: "Greedy pick"
+    minutes: 8
+    tests: ["test_greedy_when_temperature_zero", "test_greedy_tie_breaks_alphabetically"]
+  - title: "Cut to the nucleus, then walk it with u"
+    minutes: 9
+    tests: ["test_top_p_removes_the_tail", "test_kept_probabilities_are_renormalised"]
+  - title: "Hot, cold and very large logits all pass"
+    minutes: 8
+    tests: ["test_greedy_when_temperature_zero", "test_greedy_tie_breaks_alphabetically", "test_top_p_removes_the_tail", "test_kept_probabilities_are_renormalised", "test_large_logits_do_not_overflow", "test_full_distribution_reaches_the_tail", "test_high_temperature_flattens", "test_low_temperature_sharpens"]
 solution: solution/
 unlocks:
 - p3-w10-llm-015

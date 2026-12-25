@@ -157,6 +157,14 @@ hints:
   - Ask about worries before you defend anything. He wants to be heard.
   - Ask where data can and cannot go. That sets your whole design.
   - Ask what evidence he needs and who signs off, then bring exactly that.
+cheer: "You found where the data cannot go before pitching a thing."
+checkpoints:
+  - title: "Run the conversation"
+    minutes: 12
+    checks: [0, 1, 2]
+  - title: "Plan the next meeting"
+    minutes: 8
+    checks: [0, 1, 2, 3, 4, 5, 6]
 solution: solution/
 unlocks:
   - p6-w24-mock-003

@@ -2,15 +2,16 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import CodeEditor from './CodeEditor';
 import { useAuth } from '../contexts/AuthContext';
 import { useLevelSubmission } from '../hooks/useLevelSubmission';
+import type { GradedCheck } from '../lib/explain';
 import type { LevelMeta } from '../lib/content-loader';
 import { loadStarterText, useAiClient } from '../lib/craft-workspace';
 import { loadWorkspaceFiles, saveWorkspaceFiles } from '../lib/virtual-files';
-import { countWords, gradeWritingLevel, levelTimeLimit } from '../lib/writing-grader';
-import CheckResultsPanel from './CheckResultsPanel';
-import { ResetControl, RubricPanel, RubricScores, SelfReview } from './CraftWorkspaceParts';
+import { countWords, stripComments, gradeWritingLevel, levelTimeLimit } from '../lib/writing-grader';
+import { RubricPanel, RubricScores, SelfReview } from './CraftWorkspaceParts';
 import LessonRenderer from './LessonRenderer';
 import styles from './WritingWorkspace.module.css';
-import { useSubmitShortcut, submitButtonProps } from '../hooks/useSubmitShortcut';
+import { lastOpenFile, rememberFile } from '../lib/editor-place';
+import { useWorkspaceReset, useWorkspaceStage } from './level/stage';
 
 interface Props { level: LevelMeta; hintsUsed: number; onPassed: () => void }
 
@@ -34,6 +35,8 @@ export default function WritingWorkspace({ level, hintsUsed, onPassed }: Props) 
   const [primaryFile, setPrimaryFile] = useState('answer.md');
   const [meta, setMeta] = useState<WritingMeta>({ ticks: {}, timerStartedAt: null });
   const [view, setView] = useState<'write' | 'preview'>('write');
+  /** What the untouched template already passes, which is nobody's work yet. */
+  const [given, setGiven] = useState<GradedCheck[] | null>(null);
   const [grading, setGrading] = useState(false);
   const [now, setNow] = useState(Date.now());
   const saveTimer = useRef<number | undefined>(undefined);
@@ -59,8 +62,12 @@ export default function WritingWorkspace({ level, hintsUsed, onPassed }: Props) 
       setFiles(restored);
       setMeta(parsed);
       const first = Object.keys(initial).find((path) => /\.md$/i.test(path)) ?? Object.keys(initial)[0] ?? 'answer.md';
-      setActiveFile(first);
+      setActiveFile(lastOpenFile(fileKey, Object.keys(restored)) ?? first);
       setPrimaryFile(first);
+      const template = await gradeWritingLevel(level.checks, { files: initial, defaultFile: first, now: Date.now(), ai: null, skipServerChecks: true }).catch(() => null);
+      // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition -- the effect may have been cleaned up while grading
+      if (!active) return;
+      setGiven(template);
       setReady(true);
     }
     void hydrate();
@@ -109,7 +116,7 @@ export default function WritingWorkspace({ level, hintsUsed, onPassed }: Props) 
 
   const startTimer = () => { setNow(Date.now()); updateMeta({ ...meta, timerStartedAt: Date.now() }); setStatus('Timer started. Think out loud, keep moving, and submit before it hits zero.'); };
 
-  const reset = () => {
+  useWorkspaceReset(() => {
     const nextMeta: WritingMeta = { ticks: {}, timerStartedAt: null };
     setFiles(starter);
     setMeta(nextMeta);
@@ -117,8 +124,8 @@ export default function WritingWorkspace({ level, hintsUsed, onPassed }: Props) 
     saveTimer.current = undefined;
     void saveWorkspaceFiles(fileKey, { ...starter, [META_KEY]: JSON.stringify(nextMeta) });
     clearResults();
-    setStatus('Level reset to the starter template.');
-  };
+    setStatus('Back to the starting template.');
+  });
 
   const handleSubmit = async () => {
     setGrading(true);
@@ -130,7 +137,7 @@ export default function WritingWorkspace({ level, hintsUsed, onPassed }: Props) 
     }
   };
 
-  useSubmitShortcut(handleSubmit, !grading);
+  useWorkspaceStage({ run: handleSubmit, busy: grading, disabled: !ready, busyText: ai ? 'Reading your answer and scoring it. This can take half a minute.' : 'Checking your answer.', results, given, stats: passStats, status });
   if (!ready) return <div className={styles.loading}>Opening your draft…</div>;
 
   const text = files[activeFile] ?? '';
@@ -142,12 +149,6 @@ export default function WritingWorkspace({ level, hintsUsed, onPassed }: Props) 
 
   return (
     <section className={styles.workspace} aria-label={isDrill ? 'Decomposition drill workspace' : 'Writing workspace'}>
-      <div className={styles.toolbar}>
-        <strong>{isDrill ? 'Decomposition drill' : 'Writing desk'}</strong>
-        <span className={styles.wordCount} aria-live="off">{words} words{wordTarget && ` · target ${wordTarget}`}</span>
-        <button type="button" className="btn btn-primary" {...submitButtonProps} onClick={() => void handleSubmit()} disabled={grading} aria-busy={grading}>{grading ? 'Checking…' : 'Submit'}</button>
-      </div>
-
       {timeLimit && (
         <div className={styles.timer}>
           {meta.timerStartedAt === null ? (
@@ -171,11 +172,12 @@ export default function WritingWorkspace({ level, hintsUsed, onPassed }: Props) 
         {editableFiles.length > 1 ? (
           <>
             <label htmlFor={`writing-file-${level.id}`}>File</label>
-            <select id={`writing-file-${level.id}`} value={activeFile} onChange={(event) => setActiveFile(event.target.value)}>
+            <select id={`writing-file-${level.id}`} value={activeFile} onChange={(event) => { rememberFile(fileKey, event.target.value); setActiveFile(event.target.value); }}>
               {editableFiles.map((file) => <option key={file} value={file}>{file}</option>)}
             </select>
           </>
         ) : <span className={styles.fileName}>{activeFile}</span>}
+        <span className={styles.wordCount}>{words} words{wordTarget && `, aim for ${wordTarget}`}</span>
         <div className={styles.viewToggle} role="group" aria-label="Editor view">
           <button type="button" aria-pressed={view === 'write'} onClick={() => setView('write')}>Write</button>
           <button type="button" aria-pressed={view === 'preview'} onClick={() => setView('preview')}>Preview</button>
@@ -183,23 +185,19 @@ export default function WritingWorkspace({ level, hintsUsed, onPassed }: Props) 
       </div>
 
       <div className={styles.panes} data-view={view}>
-        <CodeEditor className={styles.editor} ariaLabel={`Edit ${activeFile} in Markdown`} path={activeFile} value={text} onChange={editFile} spellCheck minHeight={288} />
+        <CodeEditor className={styles.editor} ariaLabel={`Edit ${activeFile} in Markdown`} path={activeFile} value={text} onChange={editFile} spellCheck fill placeKey={fileKey} />
         <div className={styles.preview} aria-label="Preview" tabIndex={0}>
-          {/\.md$/i.test(activeFile) ? <LessonRenderer markdown={text || '_Nothing written yet._'} /> : <pre>{text}</pre>}
+          {/\.md$/i.test(activeFile) ? <LessonRenderer markdown={stripComments(text).trim() || '_Nothing written yet._'} /> : <pre>{text}</pre>}
         </div>
       </div>
 
       <div className={styles.side}>
         <SelfReview checks={level.checks} ticks={meta.ticks} onToggle={toggleTick} idPrefix={level.id} />
         <RubricPanel checks={level.checks} ai={ai} />
-        <div className={styles.footerRow}>
-          <span className={styles.muted}>Saved in this browser as you type.</span>
-          <ResetControl onReset={reset} />
-        </div>
+        <p className={styles.muted}>Saved in this browser as you type.</p>
       </div>
 
       <RubricScores results={results} />
-      <CheckResultsPanel results={results} status={status} stats={passStats} />
     </section>
   );
 }

@@ -148,6 +148,14 @@ hints:
   - Do not answer "where would you start" yet. Begin with how orders flow today.
   - After the problem, ask what it costs them and what they have already tried.
   - End with a clear success number and a person you will work with.
+cheer: "\"Orders are slow\" turned into a real problem with a size."
+checkpoints:
+  - title: "Run the conversation"
+    minutes: 12
+    checks: [0, 1, 2]
+  - title: "Write your next steps"
+    minutes: 8
+    checks: [0, 1, 2, 3, 4, 5, 6]
 solution: solution/
 unlocks:
   - p6-w24-mock-002

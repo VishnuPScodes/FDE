@@ -22,6 +22,7 @@ checks:
 hints:
   - Build the image with docker build -t edge:local .
   - Use docker inspect edge:local after the build.
+cheer: "You checked the base and the size instead of guessing."
 solution: solution/
 unlocks: [p2-w07-dkr-010]
 tags: [docker, inspect, metadata]

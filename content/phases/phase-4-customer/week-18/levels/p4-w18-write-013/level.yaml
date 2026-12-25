@@ -141,6 +141,10 @@ hints:
 - Ask what hurts most before you discuss any feature. A wish list often hides one urgent problem.
 - Ask why it has to happen now. A fixed date tells you how small phase one must be.
 - Ask who signs off. A decision-maker you have not met can undo the plan.
+cheer: "Four wishes on the list, and the urgent job wasn't one of them. You found it."
+checkpoints:
+  - { title: "Run the conversation", minutes: 12, checks: [0, 1, 2] }
+  - { title: "Write up the agreement", minutes: 8, checks: [0, 1, 2, 3, 4, 5, 6, 7, 8] }
 solution: solution/
 unlocks:
 - p4-w18-write-014

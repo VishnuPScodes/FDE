@@ -21,3 +21,4 @@ hints:
   - Send the same GET request again after the first 429 response.
 unlocks: [p1-w03-http-004]
 tags: [http, rate-limits, retries]
+cheer: "You got a 429, waited your turn and got in."

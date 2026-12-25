@@ -134,6 +134,7 @@ hints:
 - Start with 'walk me through' the moment he received the message. The reaction question needs that first.
 - Ask what was unclear. Real users rarely volunteer language problems.
 - Finish by asking what would make it more useful, then turn each answer into a note.
+cheer: "You asked the patient, not only the clinic. Rahul noticed things Meena could not."
 solution: solution/
 unlocks:
 - p5-w21-cap-009

@@ -49,6 +49,7 @@ checks:
 hints:
   - Use level:warn, then count by peer.
   - 'Look at one warning with: level:warn | limit 3. The service field says who logged it.'
+cheer: "The warnings pointed at the GST API before anything broke. Read them early."
 solution: solution/
 unlocks:
   - p2-w09-obs-004

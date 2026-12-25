@@ -1,0 +1,31 @@
+- id: w14-mcp-servers-1
+  module: mcp-servers
+  title: 'One plug for our AI tools'
+  customer: 'Pune motor insurer'
+  problem: 'Every team wants its own AI app to reach our claims and policy documents, and we cannot build each link by hand.'
+  reply: 'Our apps can now connect, use the tools and read the policy documents. That saves us weeks.'
+  levels: [p3-w14-mcp-001, p3-w14-mcp-002, p3-w14-mcp-003]
+- id: w14-mcp-servers-2
+  module: mcp-servers
+  title: 'Customer call: who may do what'
+  customer: 'Pune motor insurer'
+  problem: 'Our WhatsApp bot must only read claims, while officers may approve them, all from the same server.'
+  reply: 'The bot can only read, our officers can approve, and the ready prompts help a lot. Thank you.'
+  levels: [p3-w14-mcp-004, p3-w14-mcp-005, p3-w14-mcp-006]
+  finale: true
+- id: w14-prompt-injection-1
+  module: prompt-injection
+  title: 'Customer call: emails that give orders'
+  customer: 'Pune motor insurer'
+  problem: 'Customers email documents to our claims assistant, and one could carry hidden orders that leak our data.'
+  reply: 'Suspicious mail is flagged, leaky links are stripped and nothing leaves after untrusted text. Thank you.'
+  levels: [p3-w14-inj-001, p3-w14-inj-002, p3-w14-inj-003, p3-w14-inj-004]
+  finale: true
+- id: w14-guardrails-1
+  module: guardrails
+  title: 'Customer call: ready for the risk team'
+  customer: Sahyadri Bank
+  problem: 'Our risk team will not sign off until personal data, spending and risky requests are under control.'
+  reply: 'Personal data is hidden, spending is capped and every block has a reason. Risk has signed off.'
+  levels: [p3-w14-guard-001, p3-w14-guard-002, p3-w14-guard-003, p3-w14-guard-004, p3-w14-guard-005]
+  finale: true

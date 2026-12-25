@@ -46,3 +46,4 @@ hints:
 solution: solution/
 unlocks: [p1-w05-ts-008]
 tags: [typescript, discriminated-unions]
+cheer: "Every payment status has a label. No silent gaps."

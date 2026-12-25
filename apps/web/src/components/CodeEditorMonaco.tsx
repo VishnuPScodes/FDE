@@ -2,6 +2,8 @@ import { useEffect, useRef } from 'react';
 import * as monaco from '../../node_modules/monaco-editor/esm/vs/editor/editor.api.js';
 import '../../node_modules/monaco-editor/esm/vs/basic-languages/monaco.contribution.js';
 import EditorWorker from '../../node_modules/monaco-editor/esm/vs/editor/editor.worker.js?worker';
+import { followCursor } from '../lib/editor-place';
+import { editorTheme } from '../lib/editor-theme';
 import type { CodeEditorProps } from './CodeEditor';
 
 type MonacoGlobal = typeof globalThis & { MonacoEnvironment?: { getWorker: () => Worker } };
@@ -20,9 +22,7 @@ export function languageFor(path: string): string {
   return 'plaintext';
 }
 
-const currentTheme = () => (document.documentElement.getAttribute('data-theme') === 'light' ? 'vs' : 'vs-dark');
-
-export default function CodeEditorMonaco({ value, onChange, path, ariaLabel, className, minHeight = 256 }: CodeEditorProps) {
+export default function CodeEditorMonaco({ value, onChange, path, ariaLabel, className, minHeight = 256, fill, placeKey }: CodeEditorProps) {
   const host = useRef<HTMLDivElement>(null);
   const editorRef = useRef<monaco.editor.IStandaloneCodeEditor | null>(null);
   const onChangeRef = useRef(onChange);
@@ -33,24 +33,25 @@ export default function CodeEditorMonaco({ value, onChange, path, ariaLabel, cla
   useEffect(() => {
     if (!host.current) return;
     const editor = monaco.editor.create(host.current, {
-      value: valueRef.current, language: languageFor(path), theme: currentTheme(), automaticLayout: true,
+      value: valueRef.current, language: languageFor(path), theme: editorTheme(), automaticLayout: true,
       minimap: { enabled: false }, fontSize: 14, tabSize: 2, scrollBeyondLastLine: false, ariaLabel,
       wordWrap: languageFor(path) === 'markdown' ? 'on' : 'off',
     });
     editorRef.current = editor;
+    if (placeKey) followCursor(editor, placeKey, path);
     const sub = editor.onDidChangeModelContent(() => {
       const next = editor.getValue();
       if (next !== valueRef.current) onChangeRef.current(next);
     });
-    const observer = new MutationObserver(() => monaco.editor.setTheme(currentTheme()));
+    const observer = new MutationObserver(() => monaco.editor.setTheme(editorTheme()));
     observer.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
     return () => { observer.disconnect(); sub.dispose(); editor.dispose(); editorRef.current = null; };
-  }, [path, ariaLabel]);
+  }, [path, ariaLabel, placeKey]);
 
   useEffect(() => {
     const editor = editorRef.current;
     if (editor && editor.getValue() !== value) editor.setValue(value);
   }, [value]);
 
-  return <div ref={host} className={className} style={{ minHeight, height: minHeight, width: '100%', resize: 'vertical', overflow: 'hidden' }} />;
+  return <div ref={host} className={className} style={fill ? { padding: 0, overflow: 'hidden', resize: 'none' } : { minHeight, height: minHeight, width: '100%', resize: 'vertical', overflow: 'hidden' }} />;
 }

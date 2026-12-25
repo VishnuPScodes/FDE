@@ -25,3 +25,4 @@ hints:
   - Private repos get cloned, forked, and leaked; secrets in history are hard to remove.
   - Inject secrets at runtime from a managed store.
 tags: [secrets, env, git]
+cheer: "The .env stays off Git, and the team still gets its keys."

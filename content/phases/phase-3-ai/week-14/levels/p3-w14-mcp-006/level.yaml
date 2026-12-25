@@ -86,6 +86,25 @@ hints:
   - "Wrap `json.loads` in try/except `ValueError`. `json.JSONDecodeError` is a subclass of it."
   - "A reply must stay on one line. `json.dumps` does that unless you pass `indent`."
   - "Wrap only the `handler` call in its own try/except, so one crash does not skip later lines."
+feedback:
+  - when:
+      stdout_contains: "'list' object has no attribute"
+    message: "A batch reached your handler. A list gets error -32600 instead."
+  - when:
+      stdout_contains: "\\\\u20b9"
+    message: "The rupee sign was escaped. Pass ensure_ascii=False to json.dumps."
+cheer: "One line in, one line out, and a bad line doesn't take the server down."
+checkpoints:
+  - title: "Answer requests, skip the rest"
+    minutes: 10
+    tests: [test_request_gets_one_line_reply, test_notification_and_blank_lines_write_nothing, test_non_ascii_is_kept]
+  - title: "Survive bad input"
+    minutes: 8
+    tests: [test_parse_error_then_keep_going, test_batch_is_invalid]
+  - title: "Survive a crashing handler"
+    minutes: 7
+    tests: [test_handler_crash]
+    checks: [0]
 solution: solution/
 unlocks: [p3-w14-inj-001]
 tags: [mcp, stdio, json-rpc]

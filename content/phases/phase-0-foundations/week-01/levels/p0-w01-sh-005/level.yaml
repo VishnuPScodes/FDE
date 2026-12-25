@@ -22,3 +22,4 @@ hints:
   - 'Run `export TEAM=billing`, then `echo $TEAM`.'
 solution: solution/
 tags: [shell, environment, variables]
+cheer: "TEAM is set, and the shell will remember it for this session."

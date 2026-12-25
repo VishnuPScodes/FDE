@@ -1,0 +1,54 @@
+- id: w24-mock-loop-1
+  lesson: phases/phase-6-interview/week-24/lessons/01-mock-loop.md
+  prompt: "In a customer simulation, what is the interviewer mainly watching?"
+  options:
+    - "How you ask, not what you know"
+    - "How many tools you can name"
+    - "How fast you propose a solution"
+  answer: 0
+  why: "They want open questions, calm and concrete next steps."
+- id: w24-mock-loop-2
+  lesson: phases/phase-6-interview/week-24/lessons/01-mock-loop.md
+  prompt: "The \"customer\" says your tool is useless. Which reply is best?"
+  options:
+    - "\"It passed all our tests, so something else must be wrong.\""
+    - "\"Tell me about the last time it let you down.\""
+    - "\"Is it really that bad?\""
+  answer: 1
+  why: "It asks for a story without defending or using a yes or no question."
+- id: w24-mock-loop-3
+  lesson: phases/phase-6-interview/week-24/lessons/01-mock-loop.md
+  prompt: "What goes in a debrief after a mock?"
+  options:
+    - "Only the things that went well"
+    - "The questions you were asked, so you can memorise better answers"
+    - "What went well, what you missed and three drills for next week"
+  answer: 2
+  why: "Without it, you repeat the same mistake in the real loop."
+- id: w24-portfolio-polish-1
+  lesson: phases/phase-6-interview/week-24/lessons/02-portfolio-polish.md
+  prompt: "What three parts make a strong resume bullet?"
+  options:
+    - "A tool, a language and a framework"
+    - "A job title, a date and a city"
+    - "A verb, a thing and a number"
+  answer: 2
+  why: "Hiring managers skim for what you did and what changed."
+- id: w24-portfolio-polish-2
+  lesson: phases/phase-6-interview/week-24/lessons/02-portfolio-polish.md
+  prompt: "Your result comes from test data. How do you write it?"
+  options:
+    - "Say it came from test data"
+    - "Call it a live result, since the code is real"
+    - "Leave out where it came from"
+  answer: 0
+  why: "Label it honestly; readers spot exaggeration quickly."
+- id: w24-portfolio-polish-3
+  lesson: phases/phase-6-interview/week-24/lessons/02-portfolio-polish.md
+  prompt: "Which README opening is best?"
+  options:
+    - "The installation commands, so that people can run it right away"
+    - "One or two sentences on what it does, without jargon"
+    - "A list of every library used"
+  answer: 1
+  why: "Start with why. How to run comes later."

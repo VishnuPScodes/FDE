@@ -64,6 +64,22 @@ checks:
 hints:
 - '`collections.Counter(a)[label] / n` is the share of a label. Use `set(a) | set(b)` so labels that appear in only one list count too.'
 - 'Watch `pe == 1`: that happens when both graders only ever use one label, and the formula would divide by zero.'
+feedback:
+  - when:
+      stdout_contains: "assert 0.9 == 0.0"
+    message: "That is raw agreement. Remove the luck with (po - pe) / (1 - pe)."
+cheer: "That lazy 'always pass' judge scores zero now. Exactly what it deserves."
+checkpoints:
+  - title: "Compute kappa"
+    minutes: 12
+    tests: [test_kappa, test_lazy_judge_scores_low]
+  - title: "Handle perfect and opposite graders"
+    minutes: 5
+    tests: [test_perfect_and_chance]
+  - title: "Name the agreement level"
+    minutes: 8
+    tests: [test_labels]
+    checks: [0]
 solution: solution/
 unlocks:
 - p3-w12-eval-013

@@ -22,8 +22,5 @@
 .token textarea { box-sizing:border-box; width:100%; min-height:4rem; resize:vertical; border:1px solid var(--border-default); border-radius:var(--radius-sm); padding:.5rem; overflow-wrap:anywhere; color:var(--text-secondary); background:var(--bg-elevated); font:10px/1.45 var(--font-mono); }
 .token pre { max-height:9rem; overflow:auto; margin:0; padding:.5rem; background:var(--bg-elevated); font:var(--text-xs)/1.5 var(--font-mono); }
 .securityNote { margin:0 var(--space-4); color:var(--text-muted); font-size:var(--text-xs); line-height:1.5; }
-.checks,.message { margin:0; padding:.65rem .85rem; border-top:1px solid var(--border-subtle); font-size:var(--text-sm); }
-.checks h3 { margin:0 0 .45rem; font-size:var(--text-sm); }
-.checks p { margin:.3rem 0; }
-.message { color:var(--text-secondary); }
+
 @media(max-width:650px) { .config { grid-template-columns:1fr; } .step { grid-template-columns:1fr; } .step dl { grid-template-columns:1fr; } }

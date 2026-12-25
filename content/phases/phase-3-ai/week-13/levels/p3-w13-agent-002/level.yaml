@@ -33,8 +33,23 @@ hints:
   - "`isinstance(True, int)` is `True` in Python. Check for `bool` first when the schema wants a number."
   - Loop over `args.items()`. Look up each key in `properties`. A missing rule means the field is unexpected.
 feedback:
+  - when:
+      stdout_contains: "::test_wrong_type_skips_other_rules"
+    message: "\"1499\" is text, not an integer. Report the type error, then skip the other rules for that field."
   - when: { stdout_contains: "test_bool_is_not_an_integer" }
     message: Python treats `True` as the integer 1. JSON does not. Reject bools for integer and number fields.
+cheer: "Missing, made-up and mistyped arguments all get caught before anything runs."
+checkpoints:
+  - title: "Check the object, required and unexpected fields"
+    minutes: 10
+    tests: [test_not_an_object, test_missing_required_fields, test_unexpected_field]
+  - title: "Check types, including bool"
+    minutes: 8
+    tests: [test_wrong_type_skips_other_rules, test_bool_is_not_an_integer, test_number_accepts_floats]
+  - title: "Add enum, pattern and range"
+    minutes: 7
+    tests: [test_enum_pattern_and_range, test_valid_arguments, test_open_schema_allows_extra_fields]
+    checks: [0]
 solution: solution/
 unlocks: [p3-w13-agent-003]
 tags: [tool-calling, json-schema, validation]

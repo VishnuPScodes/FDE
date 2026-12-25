@@ -51,6 +51,7 @@ hints:
   - "A reference looks like TYPE.NAME.ATTRIBUTE, for example aws_s3_bucket.invoices.id."
   - "The four settings are block_public_acls, block_public_policy, ignore_public_acls and restrict_public_buckets."
   - "Terraform builds the bucket first because the block depends on it. Apply, then run terraform plan again to confirm."
+cheer: "A reference instead of a typed name, and a clean plan to show for it."
 solution: solution/
 unlocks: [p2-w08-tf-004]
 tags: [terraform, references, dependencies]

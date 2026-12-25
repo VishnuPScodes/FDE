@@ -30,6 +30,22 @@ hints:
   - "Build units first: start a new unit for every message that is not `role == \"tool\"`, and add tool messages to the current unit."
   - "Walk `reversed(units)`. Add each unit's token total until the next one would go over, then `break`."
   - Collect kept units in a list, reverse it back, and flatten.
+feedback:
+  - when:
+      stdout_contains: "orphan tool message"
+    message: "A tool result was kept without the message that asked for it. Treat the pair as one unit."
+cheer: "A long chat, trimmed with no orphaned tool results. That one bites real teams."
+checkpoints:
+  - title: "Keep the system message and newest turns"
+    minutes: 12
+    tests: [test_everything_fits, test_system_kept_and_budget_respected, test_newest_unit_always_kept]
+  - title: "Keep tool calls with their results"
+    minutes: 12
+    tests: [test_never_starts_with_an_orphan_tool_message]
+  - title: "Cut cleanly at the budget"
+    minutes: 11
+    tests: [test_exact_cut, test_stops_at_first_unit_that_does_not_fit, test_input_unchanged]
+    checks: [0]
 solution: solution/
 unlocks: [p3-w13-agent-009]
 tags: [agents, memory, context-window]

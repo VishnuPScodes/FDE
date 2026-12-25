@@ -57,6 +57,27 @@ hints:
 - A valid line splits into exactly six parts, and the fifth part is all digits.
 - Use path.split('?')[0] to drop the query string.
 - Count totals and 5xx errors in two dicts, then divide per path.
+feedback:
+  - when:
+      stdout_contains: "invalid literal for int()"
+    message: "A status like `abc` reached `int()`. Check `.isdigit()` first and skip that line."
+  - when:
+      stdout_contains: "IndexError"
+    message: "Some lines are junk or blank. Require exactly six parts before you read any."
+  - when:
+      stdout_contains: "not enough values to unpack"
+    message: "Some lines are junk or blank. Require exactly six parts before you unpack them."
+  - when:
+      stdout_contains: "{'/api/invoices?page=2':"
+    message: "`/api/invoices?page=2` was counted as its own path. Cut everything from the `?`."
+cheer: "Query strings stripped, junk skipped, rates right. Now explain it aloud once."
+checkpoints:
+  - title: "Count requests and 5xx per path"
+    minutes: 15
+    tests: [test_rates]
+  - title: "Handle the empty case"
+    minutes: 10
+    tests: [test_rates, test_empty]
 solution: solution/
 unlocks:
 - p6-w23-int-002

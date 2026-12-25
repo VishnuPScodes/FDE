@@ -28,6 +28,7 @@ hints:
   - "By default a step is skipped after a failure. A step can opt in with an if: condition."
   - "Add if: always() to the upload-artifact step."
   - "The artifact name is test-report and its path is report.txt."
+cheer: "Red run, saved report. That is the file you'll want at 11 pm."
 solution: solution/
 unlocks: [p2-w07-ci-007]
 tags: ["ci", "artifacts"]

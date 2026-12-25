@@ -103,6 +103,7 @@ checks:
 hints:
   - 'Amber is honest: the numbers are good, but one thing needs help.'
   - The Ask should name a person, a task and a day.
+cheer: "Amber, said out loud, with the ask attached."
 solution: solution/
 unlocks:
 - p4-w18-write-008

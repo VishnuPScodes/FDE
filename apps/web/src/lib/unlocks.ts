@@ -30,3 +30,23 @@ export function isLevelUnlocked(level: LevelMeta, allLevels: LevelMeta[], passed
   const prereqs = prerequisitesFor(level, allLevels);
   return prereqs.length === 0 || prereqs.some((id) => passed.has(id));
 }
+
+/**
+ * The level to suggest after passing: the first `unlocks` target, else the
+ * next level in the same module, else the first level of the next module in
+ * curriculum order (so weeks flow into each other).
+ */
+export function findNextLevel(level: LevelMeta, allLevels: LevelMeta[], moduleOrder: string[]): LevelMeta | undefined {
+  const byId = (id: string) => allLevels.find((item) => item.id === id);
+  const unlockTarget = level.unlocks?.map(byId).find((item) => item !== undefined);
+  if (unlockTarget) return unlockTarget;
+  const core = (item: LevelMeta) => item.order < 90;
+  const sameModule = allLevels.filter((item) => item.module === level.module && core(item) && item.order > level.order).sort((a, b) => a.order - b.order)[0];
+  if (sameModule) return sameModule;
+  const index = moduleOrder.indexOf(level.module);
+  for (const moduleId of moduleOrder.slice(index + 1)) {
+    const first = allLevels.filter((item) => item.module === moduleId && core(item)).sort((a, b) => a.order - b.order)[0];
+    if (first) return first;
+  }
+  return undefined;
+}

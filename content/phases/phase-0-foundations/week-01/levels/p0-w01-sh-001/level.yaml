@@ -27,3 +27,4 @@ hints:
 solution: solution/
 unlocks: [p0-w01-sh-002]
 tags: [shell, pwd, ls]
+cheer: "You know where you're standing. Every server visit starts there."

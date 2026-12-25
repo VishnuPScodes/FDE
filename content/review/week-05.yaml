@@ -1,0 +1,54 @@
+- id: w05-types-1
+  lesson: phases/phase-1-backend/week-05/lessons/01-types-and-functions.md
+  prompt: "With `type Result = { ok: true; value: string } | { ok: false; error: string }`, how do you safely read `value`?"
+  options:
+    - "Read it directly; both shapes have it"
+    - "Check `if (result.ok)` first"
+    - "Read `result.error` first"
+  answer: 1
+  why: "Only the successful shape has `value`, so narrow on `ok`."
+- id: w05-types-2
+  lesson: phases/phase-1-backend/week-05/lessons/01-types-and-functions.md
+  prompt: "Why keep money as whole paise, such as `125050`?"
+  options:
+    - "It avoids floating point rounding surprises"
+    - "Numbers cannot hold rupees"
+    - "It makes the type a string"
+  answer: 0
+  why: "₹1,250.50 becomes a whole number that adds exactly."
+- id: w05-types-3
+  lesson: phases/phase-1-backend/week-05/lessons/01-types-and-functions.md
+  prompt: "An API reply is typed `unknown`. What comes first?"
+  options:
+    - "Read its fields; the workspace checks types"
+    - "Label it with `as Invoice` and carry on"
+    - "Check its shape at run time"
+  answer: 2
+  why: "`as` changes nothing when the code runs, and this workspace runs no type check."
+- id: w05-async-1
+  lesson: phases/phase-1-backend/week-05/lessons/02-async-and-ui.md
+  prompt: "What does `await` give you?"
+  options:
+    - "The Promise itself, unchanged"
+    - "The result of the Promise, once it is ready"
+    - "A copy of the function"
+  answer: 1
+  why: "Without `await` you hold the Promise, not its value."
+- id: w05-async-2
+  lesson: phases/phase-1-backend/week-05/lessons/02-async-and-ui.md
+  prompt: "How do you handle a rejected request with `await`?"
+  options:
+    - "Add `?` after the function name"
+    - "Wrap it in `try` and `catch`"
+    - "Use `if (request === false)`"
+  answer: 1
+  why: "A rejection is thrown at the `await`."
+- id: w05-async-3
+  lesson: phases/phase-1-backend/week-05/lessons/02-async-and-ui.md
+  prompt: "You need three unrelated records quickly. What do you use?"
+  options:
+    - "A loop that awaits each request in turn"
+    - "One `await` on an array of Promises"
+    - "`Promise.all` over the three requests"
+  answer: 2
+  why: "`await` on a plain array does not wait for the Promises inside it."

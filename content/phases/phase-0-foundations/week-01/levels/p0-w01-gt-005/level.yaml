@@ -9,7 +9,7 @@ estimated_minutes: 7
 type: terminal
 environment: git
 lesson: ../../lessons/07-git-basics.md
-task: 'The starter files are committed on `main`. Create `feature/metrics`, update `metrics.txt`, then stage and commit. Return to `main`, update `service.txt`, and commit. Switch back to the feature branch and run `git rebase main`.'
+task: 'The starter files are committed on `main`. Create `feature/metrics`, change `metrics.txt` to say `Metrics: enabled`, then stage and commit. Return to `main`, update `service.txt`, and commit. Switch back to the feature branch and run `git rebase main`.'
 starter_files:
   - path: README.md
     content: |
@@ -42,3 +42,4 @@ hints:
   - 'After switching back to feature/metrics, run `git rebase main`.'
 unlocks: [p0-w01-gt-006]
 tags: [git, rebase, history]
+cheer: "Rebased. Your work now sits neatly on top of main."

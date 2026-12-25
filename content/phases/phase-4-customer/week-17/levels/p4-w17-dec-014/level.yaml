@@ -91,6 +91,11 @@ hints:
   a missing app.
 - Find the smallest thing that tells customers when to expect milk and gives you a record of each delivery.
   Try it on a couple of routes for a couple of weeks before anything bigger.
+cheer: "They asked for an app. You offered something they can test on a few routes."
+checkpoints:
+  - { title: "Outline: the three headings", minutes: 4, checks: [0, 1, 2] }
+  - { title: "Draft the problem, MVP and cuts", minutes: 12, checks: [3, 4, 5, 6] }
+  - { title: "Final: length and self-review", minutes: 4, checks: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9] }
 solution: solution/
 unlocks:
 - p4-w17-dec-015

@@ -74,6 +74,13 @@ hints:
   - "Group children by `parent_id` in a dict first. Then walk down from each root with a small recursive function that carries the depth."
   - "Sort spans by `id` before grouping, so the output does not depend on the input order."
   - "A root is a span whose `parent_id` is `None` or is not one of the ids in the list."
+feedback:
+  - when: { stdout_contains: "test_orphan_is_root" }
+    message: "A span whose `parent_id` isn't in the list still needs a line. Treat it as a root."
+cheer: "One glance at that tree and you can see what ran inside what."
+checkpoints:
+  - { title: "Draw a simple tree", minutes: 10, tests: [test_simple_tree, test_order_of_input_does_not_matter] }
+  - { title: "Handle errors, orphans and empty input", minutes: 10, tests: [test_simple_tree, test_order_of_input_does_not_matter, test_error_marker_and_two_roots, test_orphan_is_root, test_empty] }
 solution: solution/
 unlocks: [p3-w15-ops-004]
 tags: [tracing, trace-tree]

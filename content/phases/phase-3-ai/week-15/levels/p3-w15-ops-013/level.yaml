@@ -86,6 +86,12 @@ hints:
 feedback:
   - when: { stdout_contains: "test_over_the_limit_blocks_and_does_not_charge" }
     message: A blocked call never runs, so keep `spent_after_paise` equal to `spent_paise`.
+  - when: { stdout_contains: "test_exactly_the_limit_is_allowed_with_a_warning" }
+    message: "Spending exactly the limit is allowed. Block only when `after` is above it."
+cheer: "A runaway retry loop now hits a wall instead of the month's budget."
+checkpoints:
+  - { title: "Decide ok, warn or block", minutes: 10, tests: [test_plenty_left_is_ok, test_close_to_the_cap_warns, test_just_under_the_warn_line_is_ok, test_exactly_the_limit_is_allowed_with_a_warning] }
+  - { title: "Handle overspend and bad input", minutes: 10, tests: [test_plenty_left_is_ok, test_close_to_the_cap_warns, test_just_under_the_warn_line_is_ok, test_exactly_the_limit_is_allowed_with_a_warning, test_over_the_limit_blocks_and_does_not_charge, test_already_over_budget, test_custom_warn_ratio, test_bad_input] }
 solution: solution/
 unlocks: [p3-w15-ops-014]
 tags: [cost, budget, guardrails, inr]

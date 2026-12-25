@@ -75,6 +75,25 @@ hints:
   - "Aadhaar goes before phone. A 12-digit Aadhaar contains ten digits that look like a phone number."
   - "Use `re.subn(pattern, label, text)`. It returns the new text and how many replacements were made."
   - "Add `re.IGNORECASE` for PAN, but keep digit boundaries on every number rule."
+feedback:
+  - when:
+      stdout_contains: "id [PHONE]23"
+    message: "The phone rule ate part of an Aadhaar. Run Aadhaar first and guard the edges with (?<!\\d) and (?!\\d)."
+  - when:
+      stdout_contains: "+91-[PHONE]"
+    message: "Part of the number was left behind. Make the +91 and its space or dash part of the phone pattern."
+cheer: "Aadhaar, PAN, phone and email, all hidden before the model ever sees them."
+checkpoints:
+  - title: "Hide Aadhaar numbers"
+    minutes: 10
+    tests: [test_aadhaar_is_not_a_phone, test_plain_text]
+  - title: "Hide phones, leave long numbers alone"
+    minutes: 10
+    tests: [test_two_phones, test_long_numbers_are_left_alone]
+  - title: "Replace all four kinds"
+    minutes: 5
+    tests: [test_all_four_kinds]
+    checks: [0]
 solution: solution/
 unlocks: [p3-w14-guard-002]
 tags: [guardrails, pii, regex, india]

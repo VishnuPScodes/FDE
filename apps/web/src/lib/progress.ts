@@ -11,23 +11,62 @@ export interface ProgressRow {
 }
 
 const API_URL = import.meta.env.VITE_API_URL;
-const LOCAL_KEY = 'fde-progress:v1';
+const LEGACY_KEY = 'fde-progress:v1';
+const keyFor = (who: string | null): string => `fde-progress:v2:${who ?? 'guest'}`;
 
 // ─── Local mirror ────────────────────────────────────────────────────────────
 // Every save is mirrored into this browser so progress survives offline use
-// and a failed sync never loses a pass.
+// and a failed sync never loses a pass. Each account has its own copy, and
+// people who are not signed in share the "guest" one.
 
-function readLocal(): Record<string, ProgressRow> {
+/** `unsent` marks rows the server has not confirmed yet; it never leaves this module. */
+type StoredRow = ProgressRow & { unsent?: boolean };
+type StoredRows = Record<string, StoredRow>;
+
+let owner: string | null = null;
+
+function readKey(key: string): StoredRows {
   try {
-    const parsed: unknown = JSON.parse(localStorage.getItem(LOCAL_KEY) ?? '{}');
-    return parsed && typeof parsed === 'object' ? parsed as Record<string, ProgressRow> : {};
+    const parsed: unknown = JSON.parse(localStorage.getItem(key) ?? '{}');
+    return parsed && typeof parsed === 'object' && !Array.isArray(parsed) ? parsed as StoredRows : {};
   } catch {
     return {};
   }
 }
 
-function writeLocal(rows: Record<string, ProgressRow>): void {
-  try { localStorage.setItem(LOCAL_KEY, JSON.stringify(rows)); } catch { /* storage full or blocked */ }
+const readLocal = (who: string | null): StoredRows => readKey(keyFor(who));
+
+/** Returns false when the browser refused to store the rows. */
+function writeLocal(who: string | null, rows: StoredRows): boolean {
+  let stored = true;
+  try { localStorage.setItem(keyFor(who), JSON.stringify(rows)); } catch { stored = false; /* storage full or blocked */ }
+  window.dispatchEvent(new Event(PROGRESS_EVENT));
+  return stored;
+}
+
+/** Merge rows kept under another key into this user's, to be sent to their account, then delete that key. */
+function moveRows(fromKey: string, userId: string): void {
+  const incoming = Object.values(readKey(fromKey));
+  if (incoming.length) {
+    const rows = readLocal(userId);
+    for (const row of incoming) rows[row.level_id] = { ...mergeProgressRows(rows[row.level_id], row), unsent: true };
+    if (!writeLocal(userId, rows)) return; // keep the original rather than lose it
+  }
+  try { localStorage.removeItem(fromKey); } catch { /* storage blocked */ }
+}
+
+/** Choose whose progress this browser shows. Call before anything renders for a new user. */
+export function setProgressOwner(userId: string | null): void {
+  // Before v2 the rows had no name on them; they go to the first person who signs in.
+  if (userId) moveRows(LEGACY_KEY, userId);
+  if (owner === userId) return;
+  owner = userId;
+  window.dispatchEvent(new Event(PROGRESS_EVENT));
+}
+
+/** Move what a guest did in this browser into the account they signed in to. */
+export function adoptGuestProgress(userId: string): void {
+  moveRows(keyFor(null), userId);
   window.dispatchEvent(new Event(PROGRESS_EVENT));
 }
 
@@ -42,7 +81,7 @@ let snapshotRows: ProgressRow[] = [];
 /** Current rows; the same array is returned until the stored progress changes. */
 export function getProgressSnapshot(): ProgressRow[] {
   let raw = '';
-  try { raw = localStorage.getItem(LOCAL_KEY) ?? ''; } catch { /* storage blocked */ }
+  try { raw = localStorage.getItem(keyFor(owner)) ?? ''; } catch { /* storage blocked */ }
   if (raw !== snapshotRaw) {
     snapshotRaw = raw;
     snapshotRows = getLocalProgress();
@@ -66,6 +105,12 @@ export function onLevelFirstPassed(callback: (levelId: string) => void): () => v
   return () => window.removeEventListener(PASSED_EVENT, listener);
 }
 
+/** The first time a level was passed wins, so a late sync never moves a pass to another day. */
+function earliest(a: string | null, b: string | null): string | null {
+  if (!a || !b) return a ?? b;
+  return Date.parse(b) < Date.parse(a) ? b : a;
+}
+
 /** Merge two rows for the same level, never downgrading a pass. */
 export function mergeProgressRows(a: ProgressRow | undefined, b: ProgressRow): ProgressRow {
   if (!a) return b;
@@ -76,29 +121,55 @@ export function mergeProgressRows(a: ProgressRow | undefined, b: ProgressRow): P
     attempts: Math.max(a.attempts, b.attempts),
     hints_used: Math.max(a.hints_used, b.hints_used),
     time_spent_sec: Math.max(a.time_spent_sec, b.time_spent_sec),
-    passed_at: a.passed_at ?? b.passed_at,
+    passed_at: earliest(a.passed_at, b.passed_at),
   };
 }
 
-function rememberLocally(update: Omit<ProgressRow, 'passed_at'>): void {
-  const rows = readLocal();
+function rememberLocally(who: string | null, update: Omit<ProgressRow, 'passed_at'>, unsent: boolean): void {
+  const rows = readLocal(who);
   const firstPass = update.status === 'passed' && rows[update.level_id]?.status !== 'passed';
   const passedAt = update.status === 'passed' ? new Date().toISOString() : null;
-  rows[update.level_id] = mergeProgressRows(rows[update.level_id], { ...update, passed_at: passedAt });
-  writeLocal(rows);
-  if (firstPass) window.dispatchEvent(new CustomEvent(PASSED_EVENT, { detail: update.level_id }));
+  const row = mergeProgressRows(rows[update.level_id], { ...update, passed_at: passedAt });
+  rows[update.level_id] = unsent ? { ...row, unsent } : row;
+  writeLocal(who, rows);
+  if (firstPass && who === owner) window.dispatchEvent(new CustomEvent(PASSED_EVENT, { detail: update.level_id }));
 }
 
-/** Progress stored in this browser only. */
+const withoutFlag = ({ level_id, status, attempts, hints_used, time_spent_sec, passed_at }: StoredRow): ProgressRow =>
+  ({ level_id, status, attempts, hints_used, time_spent_sec, passed_at });
+
+/** Progress stored in this browser for the current user or guest. */
 export function getLocalProgress(): ProgressRow[] {
-  return Object.values(readLocal());
+  return Object.values(readLocal(owner)).map(withoutFlag);
 }
 
 // ─── Remote ──────────────────────────────────────────────────────────────────
 
+const COLUMNS = 'level_id,status,attempts,hints_used,passed_at,time_spent_sec';
+
+/**
+ * Whose rows a token belongs to. Reading it from the token keeps a request that
+ * finishes after an account switch out of the next user's progress.
+ */
+function ownerOf(token: string | null): string | null {
+  if (!token) return owner;
+  try {
+    const payload = JSON.parse(atob((token.split('.')[1] ?? '').replace(/-/g, '+').replace(/_/g, '/'))) as { sub?: unknown };
+    return typeof payload.sub === 'string' && payload.sub ? payload.sub : owner;
+  } catch {
+    return owner;
+  }
+}
+
+/** True when the server already has everything in this row. */
+function covers(remote: ProgressRow, local: ProgressRow): boolean {
+  return (remote.status === 'passed' || local.status !== 'passed')
+    && remote.attempts >= local.attempts && remote.hints_used >= local.hints_used && remote.time_spent_sec >= local.time_spent_sec;
+}
+
 export async function getProgress(accessToken: string): Promise<ProgressRow[]> {
-  const local = readLocal();
-  if (accessToken === MOCK_ACCESS_TOKEN) return Object.values(local);
+  const who = ownerOf(accessToken);
+  if (accessToken === MOCK_ACCESS_TOKEN) return Object.values(readLocal(who)).map(withoutFlag);
   let remote: ProgressRow[];
   if (API_URL) {
     const response = await fetch(`${API_URL}/progress`, { headers: { Authorization: `Bearer ${accessToken}` } });
@@ -106,32 +177,94 @@ export async function getProgress(accessToken: string): Promise<ProgressRow[]> {
     const body = await response.json() as { progress: ProgressRow[] };
     remote = body.progress;
   } else {
-    const { data, error } = await supabase.from('level_progress').select('level_id,status,attempts,hints_used,passed_at,time_spent_sec');
+    const { data, error } = await supabase.from('level_progress').select(COLUMNS).eq('user_id', who ?? '');
     if (error) throw error;
     // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition -- supabase client is untyped here; data can be null at runtime
     remote = data ?? [];
   }
-  const merged = { ...local };
-  for (const row of remote) merged[row.level_id] = mergeProgressRows(local[row.level_id], row);
-  writeLocal(merged);
-  return Object.values(merged);
+  // Read the local rows only now: a level may have been passed while the request was running.
+  const rows = readLocal(who);
+  for (const row of remote) {
+    const local = rows[row.level_id];
+    const merged = mergeProgressRows(local, withoutFlag(row));
+    rows[row.level_id] = local?.unsent && !covers(row, local) ? { ...merged, unsent: true } : merged;
+  }
+  writeLocal(who, rows);
+  return Object.values(rows).map(withoutFlag);
 }
 
-export async function saveProgress(accessToken: string, update: Omit<ProgressRow, 'passed_at'>): Promise<void> {
-  rememberLocally(update);
-  if (accessToken === MOCK_ACCESS_TOKEN) return;
+/** A server answer that will not change by trying the same row again. */
+class RejectedRowError extends Error {}
+
+async function postRow(token: string, who: string | null, row: ProgressRow): Promise<void> {
+  const { passed_at: passedAt, ...update } = row;
+  const time = passedAt ? Date.parse(passedAt) : NaN;
+  const passed = row.status === 'passed' && !Number.isNaN(time) ? { passed_at: new Date(time).toISOString() } : {};
   if (API_URL) {
     const response = await fetch(`${API_URL}/progress`, {
       method: 'POST',
-      headers: { Authorization: `Bearer ${accessToken}`, 'Content-Type': 'application/json' },
-      body: JSON.stringify(update),
+      headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ ...update, ...passed }),
     });
-    if (!response.ok) throw new Error('Could not save your progress. It is still saved on this device.');
+    const message = 'Could not save your progress. It is still saved on this device.';
+    if (response.status === 400) throw new RejectedRowError(message);
+    if (!response.ok) throw new Error(message);
     return;
   }
-  const { data: userData } = await supabase.auth.getUser();
-  const { error } = await supabase.from('level_progress').upsert({ ...update, user_id: userData.user?.id }, { onConflict: 'user_id,level_id' });
+  // Without the API, merge with the saved row here so a pass and its date are never overwritten.
+  const saved = await supabase.from('level_progress').select(COLUMNS).eq('user_id', who ?? '').eq('level_id', row.level_id).maybeSingle<ProgressRow>();
+  if (saved.error) throw saved.error;
+  const merged = mergeProgressRows(saved.data ?? undefined, row);
+  const { error } = await supabase.from('level_progress')
+    .upsert({ ...merged, passed_at: saved.data?.passed_at ?? merged.passed_at, user_id: who }, { onConflict: 'user_id,level_id' });
   if (error) throw error;
+}
+
+const sameRow = (a: ProgressRow, b: ProgressRow): boolean => JSON.stringify(withoutFlag(a)) === JSON.stringify(withoutFlag(b));
+const queues = new Map<string, Promise<void>>();
+
+/** Send one level if it still needs it. Sends for the same level run one after another, so it is sent once and in order. */
+function sendRow(token: string, who: string | null, levelId: string): Promise<void> {
+  const key = `${who ?? 'guest'}:${levelId}`;
+  const task = async () => {
+    const row = readLocal(who)[levelId];
+    if (!row?.unsent) return;
+    await postRow(token, who, withoutFlag(row));
+    const rows = readLocal(who);
+    const current = rows[levelId];
+    // Anything learned while this was being sent still has to go.
+    if (current && sameRow(current, row)) {
+      rows[levelId] = withoutFlag(current);
+      writeLocal(who, rows);
+    }
+  };
+  const next = (queues.get(key) ?? Promise.resolve()).then(task, task);
+  queues.set(key, next);
+  const done = () => { if (queues.get(key) === next) queues.delete(key); };
+  next.then(done, done);
+  return next;
+}
+
+/** Save an attempt or pass. Without a token (guests) it stays in this browser until they sign in. */
+export async function saveProgress(accessToken: string | null, update: Omit<ProgressRow, 'passed_at'>): Promise<void> {
+  const who = ownerOf(accessToken);
+  const mock = accessToken === MOCK_ACCESS_TOKEN;
+  rememberLocally(who, update, !mock);
+  if (accessToken && !mock) await sendRow(accessToken, who, update.level_id);
+}
+
+/** Re-send rows that never reached the server. Rejects if the connection fails; what is left goes next time. */
+export async function flushProgress(accessToken: string): Promise<void> {
+  if (accessToken === MOCK_ACCESS_TOKEN) return;
+  const who = ownerOf(accessToken);
+  for (const row of Object.values(readLocal(who))) {
+    if (!row.unsent || (row.status !== 'passed' && row.status !== 'in_progress')) continue;
+    try {
+      await sendRow(accessToken, who, row.level_id);
+    } catch (err) {
+      if (!(err instanceof RejectedRowError)) throw err; // one bad row must not hold up the rest
+    }
+  }
 }
 
 // ─── Export / import (I16) ───────────────────────────────────────────────────
@@ -181,10 +314,10 @@ export function parseProgressImport(text: string): ParsedProgressImport {
   return { ok: true, rows, skipped };
 }
 
-/** Merge imported rows into this browser's mirror, never downgrading a pass. Returns rows applied. */
+/** Merge imported rows into this browser's copy, never downgrading a pass. Returns rows applied. */
 export function importProgressRows(rows: ProgressRow[]): number {
-  const local = readLocal();
-  for (const row of rows) local[row.level_id] = mergeProgressRows(local[row.level_id], row);
-  writeLocal(local);
+  const local = readLocal(owner);
+  for (const row of rows) local[row.level_id] = { ...mergeProgressRows(local[row.level_id], row), unsent: true };
+  writeLocal(owner, local);
   return rows.length;
 }

@@ -145,6 +145,10 @@ hints:
   - >-
     Problems hide behind mistakes. Ask what happens when something goes wrong, and how long the work
     takes.
+cheer: "Meena asked for a chatbot. You came back with hours and rupees."
+checkpoints:
+  - { title: "Run the interview", minutes: 12, checks: [0, 1, 2] }
+  - { title: "Write up your notes", minutes: 8, checks: [0, 1, 2, 3, 4] }
 solution: solution/
 unlocks:
   - p4-w16-disc-005

@@ -1,0 +1,90 @@
+- id: w06-messy-csv-1
+  lesson: phases/phase-1-backend/week-06/lessons/01-messy-csv-and-contracts.md
+  prompt: "A customer's CSV starts with a byte-order mark, so the first header reads wrongly. Which encoding do you open it with?"
+  options: ["`ascii`", "`utf-8-sig`", "`latin-1`"]
+  answer: 1
+  why: "`utf-8-sig` removes a leading byte-order mark if there is one, and reads plain UTF-8 the same as before."
+- id: w06-messy-csv-2
+  lesson: phases/phase-1-backend/week-06/lessons/01-messy-csv-and-contracts.md
+  prompt: "One row has `abc` in the amount column. What should your import do with it?"
+  options: ["Count it as 0 so the rest of the file can load", "Delete it so the totals stay clean", "Keep it aside with the reason it was rejected"]
+  answer: 2
+  why: "Someone has to fix the source, and they can only do that if they can see the row and why it failed."
+- id: w06-messy-csv-3
+  lesson: phases/phase-1-backend/week-06/lessons/01-messy-csv-and-contracts.md
+  prompt: "Why read rows with `csv.DictReader` rather than by column position?"
+  options: ["You ask for columns by name, so a reordered export still reads correctly", "It turns number columns into integers, so you can add them up straight away", "It rejects files with missing columns for you"]
+  answer: 0
+  why: "Names survive a change of order. Every value is still text, and checking for missing headers is your job."
+- id: w06-quality-1
+  lesson: phases/phase-1-backend/week-06/lessons/02-quality-dedup-and-entities.md
+  prompt: "The same GSTIN arrives twice, and files can come in any order. Which rule picks the winner safely?"
+  options: ["Keep the first row you read", "Keep the row with the latest `updated_at`", "Keep the last row you read, since it must be newest"]
+  answer: 1
+  why: "The answer must not depend on which file happened to arrive first."
+- id: w06-quality-2
+  lesson: phases/phase-1-backend/week-06/lessons/02-quality-dedup-and-entities.md
+  prompt: "You read 50 rows, accept 41 and reject 3. How many were duplicates?"
+  options: ["9", "3", "6"]
+  answer: 2
+  why: "read = accepted + duplicates + rejected, so 50 - 41 - 3 leaves 6."
+- id: w06-quality-3
+  lesson: phases/phase-1-backend/week-06/lessons/02-quality-dedup-and-entities.md
+  prompt: "Two records are both named Sharma Traders but have different GSTINs. What do you do?"
+  options: ["Keep them as two records", "Merge them, since the names match", "Merge them and keep the newer GSTIN"]
+  answer: 0
+  why: "A shared name is not enough to merge on. If you suspect one owner, note it for a person to review."
+- id: w06-files-1
+  lesson: phases/phase-1-backend/week-06/lessons/03-files-spreadsheets-and-pdfs.md
+  prompt: "`pypdf` returns no text for one page of a statement. What can you conclude?"
+  options: ["The page was blank", "Nothing yet: it may be a scan, so send it for a person to check", "The PDF is damaged, so delete it and ask the customer for another"]
+  answer: 1
+  why: "Text extraction is not OCR. A scanned page can be full of writing and still give you nothing."
+- id: w06-files-2
+  lesson: phases/phase-1-backend/week-06/lessons/03-files-spreadsheets-and-pdfs.md
+  prompt: "In `load_workbook`, what does `data_only=True` give you for a formula cell?"
+  options: ["The value saved in the file for that formula", "The formula text, such as `=A1+B1`", "A fresh calculation done by openpyxl"]
+  answer: 0
+  why: "openpyxl does not calculate anything. It reads the value the spreadsheet program last saved."
+- id: w06-files-3
+  lesson: phases/phase-1-backend/week-06/lessons/03-files-spreadsheets-and-pdfs.md
+  prompt: "A customer's workbook has several sheets. How should your code choose one?"
+  options: ["Read every sheet and join the rows", "Take whichever sheet has the most rows", "Choose the sheet on purpose and check its header row"]
+  answer: 2
+  why: "A workbook is a container. Notes and summary tabs are not data, so pick the sheet and confirm its headers."
+- id: w06-incremental-1
+  lesson: phases/phase-1-backend/week-06/lessons/04-incremental-loads-and-legacy-feeds.md
+  prompt: "When is it safe to move the checkpoint forward?"
+  options: ["As soon as the batch is read", "After the batch is committed", "Just before the write starts"]
+  answer: 1
+  why: "If the write fails after you have moved on, those records are never fetched again."
+- id: w06-incremental-2
+  lesson: phases/phase-1-backend/week-06/lessons/04-incremental-loads-and-legacy-feeds.md
+  prompt: "You re-read an overlapping time window to catch late updates. What must be true of your write?"
+  options: ["It runs only once a day", "It always inserts a new row, so no update is lost", "Running it twice gives the same result as once"]
+  answer: 2
+  why: "That is idempotency. It lets you read a record again without creating a second copy."
+- id: w06-incremental-3
+  lesson: phases/phase-1-backend/week-06/lessons/04-incremental-loads-and-legacy-feeds.md
+  prompt: "Which standard library tool do you use to parse the SOAP response body?"
+  options: ["`xml.etree.ElementTree`", "`csv.DictReader`", "`json.loads`"]
+  answer: 0
+  why: "A SOAP response is XML, and ElementTree ships with Python."
+- id: w06-project-a-1
+  lesson: phases/phase-1-backend/week-06/lessons/05-project-a-integration-service.md
+  prompt: "Your integration job is run a second time on the same input. What should happen?"
+  options: ["The accepted records are added again", "The same output, with no duplicate records", "It stops with an error because the data was seen"]
+  answer: 1
+  why: "Reruns are normal after a failure, so they must be harmless."
+- id: w06-project-a-2
+  lesson: phases/phase-1-backend/week-06/lessons/05-project-a-integration-service.md
+  prompt: "Why does each accepted record keep its `source`?"
+  options: ["So you can trace a wrong value back to the feed it came from", "So the output file is sorted by feed", "So duplicates from different feeds can all be kept, one per feed"]
+  answer: 0
+  why: "When the customer asks where a value came from, you need an answer."
+- id: w06-project-a-3
+  lesson: phases/phase-1-backend/week-06/lessons/05-project-a-integration-service.md
+  prompt: "A batch fails halfway. What happens to the checkpoint?"
+  options: ["It moves to the last record read", "It is reset to empty", "It stays where it was"]
+  answer: 2
+  why: "The next run starts from the same place, so nothing is skipped."

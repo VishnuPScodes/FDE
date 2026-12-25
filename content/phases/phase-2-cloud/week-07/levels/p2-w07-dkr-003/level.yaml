@@ -25,6 +25,14 @@ checks:
 hints:
   - Name the first stage with FROM python:3.12 AS builder.
   - Start the final stage with FROM python:3.12-slim AS runtime.
+cheer: "Two stages, one small image. The build stage stays backstage."
+checkpoints:
+  - title: "Build api:local with builder and runtime stages"
+    minutes: 8
+    checks: [1]
+  - title: "Rebuild with a slim final stage, down to 49MB"
+    minutes: 8
+    checks: [0, 1]
 solution: solution/
 unlocks: [p2-w07-dkr-004]
 tags: [docker, multistage, image-size]

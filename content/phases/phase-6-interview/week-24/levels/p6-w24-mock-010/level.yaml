@@ -108,6 +108,14 @@ hints:
   - Do not explain or defend first. Ask what happened and how many patients were affected.
   - Ask when it started and how she found out. Her answer shows the communication gap.
   - Ask what she needs today and what she needs to trust the tool again, then promise exactly that.
+cheer: "You owned the outage before explaining it. Dr. Farah heard you."
+checkpoints:
+  - title: "Run the conversation"
+    minutes: 12
+    checks: [0, 1, 2]
+  - title: "Write the recovery message"
+    minutes: 8
+    checks: [0, 1, 2, 3, 4, 5, 6]
 solution: solution/
 unlocks:
   - p6-w24-mock-011

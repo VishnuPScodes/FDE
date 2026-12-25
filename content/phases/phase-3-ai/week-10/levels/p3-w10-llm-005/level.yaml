@@ -61,7 +61,15 @@ checks:
   run: pytest -q test_main.py
 hints:
 - 'Sort with `key=lambda item: (-item[1], item[0])` to get highest first and alphabetical ties.'
-- Floating point sums like 0.5 + 0.3 can land at 0.7999999. Compare against `p - 1e-9`.
+- Floating point sums can land just short, like 0.7 + 0.1, which gives 0.7999999999999999. Compare against `p - 1e-9`.
+feedback:
+  - when:
+      stdout_contains: "assert {} =="
+    message: "Nothing was kept. `p` is a running total, so add probabilities until you reach it."
+  - when:
+      stdout_contains: "assert None =="
+    message: "Your function returned nothing. Return a dict of the kept tokens."
+cheer: "The long tail is cut and the rest add up to 1. Tidy."
 solution: solution/
 unlocks:
 - p3-w10-llm-006

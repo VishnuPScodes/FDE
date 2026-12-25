@@ -1,0 +1,48 @@
+- id: w08-aws-core-1
+  module: aws-core
+  title: "Lock down the freight cloud"
+  customer: "Anil Varghese, operations head, Malabar Freight, Kochi"
+  problem: "Our invoices and reports are going to AWS and I do not want strangers reading them."
+  reply: "The invoices are private, reports can be read but not changed, the archive stays protected and we have our own network. Good."
+  levels: [p2-w08-aws-001, p2-w08-aws-002, p2-w08-aws-003, p2-w08-aws-004]
+  finale: false
+- id: w08-aws-core-2
+  module: aws-core
+  title: "Customer call: the surprise bill"
+  customer: "Anil Varghese, operations head, Malabar Freight, Kochi"
+  problem: "Our server is open to the whole internet and nobody can say what is costing us money."
+  reply: "SSH is closed to strangers, the forgotten servers are off and the rest are tagged. Finance has stopped calling me."
+  levels: [p2-w08-aws-005, p2-w08-aws-006, p2-w08-aws-007, p2-w08-aws-008]
+  finale: true
+- id: w08-terraform-basics-1
+  module: terraform-basics
+  title: "Write the setup down"
+  customer: "Anil Varghese, operations head, Malabar Freight, Kochi"
+  problem: "Only one person knows which buttons were clicked to set up our storage."
+  reply: "The setup is in files now, and a second person can run it and get the same thing."
+  levels: [p2-w08-tf-001, p2-w08-tf-002, p2-w08-tf-003]
+  finale: false
+- id: w08-terraform-basics-2
+  module: terraform-basics
+  title: "Customer call: change it safely"
+  customer: "Anil Varghese, operations head, Malabar Freight, Kochi"
+  problem: "Someone edits things by hand and I am scared the next change will wipe a live server."
+  reply: "You caught the change that would have replaced our server and put the open port back. I trust the plan now."
+  levels: [p2-w08-tf-004, p2-w08-tf-005, p2-w08-tf-006]
+  finale: true
+- id: w08-kubernetes-basics-1
+  module: kubernetes-basics
+  title: "Keep the order app running"
+  customer: "Suresh Shetty, owner, Kirana Mart, Bengaluru"
+  problem: "When a server dies at night, our order app stays down until somebody wakes up."
+  reply: "Copies of the app run together, the orders list answers and the invoice service stopped crashing. Nobody had to be woken."
+  levels: [p2-w08-k8s-001, p2-w08-k8s-002, p2-w08-k8s-003]
+  finale: false
+- id: w08-kubernetes-basics-2
+  module: kubernetes-basics
+  title: "Customer call: festival week traffic"
+  customer: "Suresh Shetty, owner, Kirana Mart, Bengaluru"
+  problem: "A bad release or a stuck pod during festival week would stop our orders."
+  reply: "You rolled back the bad release, freed the stuck workers and put shop and orders on one address. We are ready."
+  levels: [p2-w08-k8s-004, p2-w08-k8s-005, p2-w08-k8s-006]
+  finale: true

@@ -1,5 +1,7 @@
 import type { Curriculum, LevelMeta } from './content-loader';
 import type { ProgressRow } from './progress';
+import { EMPTY_LEARNING_STATE, dayFromNumber, dayNumber, localDay } from './learning-state';
+import type { LearningState } from './learning-state';
 
 /** Real-world levels (order ≥ 90) are optional extras, outside course completion. */
 export const isCoreLevel = (level: Pick<LevelMeta, 'order'>): boolean => level.order < 90;
@@ -29,14 +31,30 @@ export function readLastLevelId(): string | null {
 }
 
 // ─── XP and ranks ────────────────────────────────────────────────────────────
-// XP depends only on difficulty, so replaying a level never changes the total.
+// XP depends only on the level, so replaying it never changes the total.
 
-export function levelXp(level: Pick<LevelMeta, 'difficulty'>): number {
-  return 20 + level.difficulty * 10;
+/** Pays for the time a level takes, and never less than its difficulty alone would. */
+export function levelXp(level: Pick<LevelMeta, 'difficulty' | 'estimated_minutes'>): number {
+  return Math.max(20 + 10 * level.difficulty, 20 + 2 * level.estimated_minutes);
 }
 
-export function totalXp(levels: LevelMeta[], passed: ReadonlySet<string>): number {
-  return levels.reduce((sum, level) => passed.has(level.id) ? sum + levelXp(level) : sum, 0);
+type WithCheckpoints = LevelMeta & { checkpoints?: { title: string; minutes: number }[] };
+
+/** Minutes of this level's checkpoints that are already finished. */
+function finishedMinutes(level: WithCheckpoints, state: LearningState): number {
+  const done = state.checkpoints[level.id];
+  if (!done || !level.checkpoints) return 0;
+  const minutes = level.checkpoints.reduce((sum, checkpoint) => done.includes(checkpoint.title) ? sum + checkpoint.minutes : sum, 0);
+  return Math.min(minutes, level.estimated_minutes);
+}
+
+/** XP for passed levels, plus the finished checkpoints' share of levels still in progress. */
+export function totalXp(levels: LevelMeta[], passed: ReadonlySet<string>, state: LearningState = EMPTY_LEARNING_STATE): number {
+  return levels.reduce((sum, level) => {
+    if (passed.has(level.id)) return sum + levelXp(level);
+    const minutes = finishedMinutes(level, state);
+    return minutes ? sum + Math.floor((levelXp(level) * minutes) / level.estimated_minutes) : sum;
+  }, 0);
 }
 
 const RANKS = [
@@ -47,7 +65,7 @@ const RANKS = [
   { name: 'Engineer', at: 2500 },
   { name: 'Deployer', at: 5000 },
   { name: 'Field Lead', at: 9000 },
-  { name: 'Forward Deployed Engineer', at: 14000 },
+  { name: 'Forward Deployed Engineer', at: 15000 },
 ];
 
 export interface Rank { name: string; number: number; next: string | null; toNext: number; percent: number }
@@ -69,7 +87,9 @@ export function rankFor(xp: number): Rank {
 
 // ─── Daily activity ──────────────────────────────────────────────────────────
 
+/** Stored goal codes. They began as levels per day and now stand for minutes: see GOAL_MINUTES. */
 export const DAILY_GOALS = [1, 2, 3, 5];
+export const GOAL_MINUTES: Record<number, number> = { 1: 5, 2: 10, 3: 20, 5: 30 };
 export const DEFAULT_DAILY_GOAL = 2;
 
 /** Levels first passed on each local calendar day, keyed by Date#toDateString. */
@@ -87,7 +107,7 @@ export function passedToday(rows: ProgressRow[], now = new Date()): number {
   return passesByDay(rows).get(now.toDateString()) ?? 0;
 }
 
-/** Consecutive days (ending today or yesterday) with at least one pass. */
+/** Consecutive days (ending today or yesterday) with at least one pass, without reviews or rest days: see streakInfo. */
 export function dayStreak(rows: ProgressRow[], now = new Date()): number {
   const days = passesByDay(rows);
   const cursor = new Date(now);
@@ -119,10 +139,69 @@ export function longestStreak(rows: ProgressRow[]): number {
   return best;
 }
 
+/** Estimated minutes of the work finished today: passed levels, checkpoints and reviews. */
+export function minutesToday(rows: ProgressRow[], levels: LevelMeta[], state: LearningState, now = new Date()): number {
+  const today = localDay(now);
+  const passedNow = new Set(rows.filter((row) => row.passed_at && localDay(new Date(row.passed_at)) === today).map((row) => row.level_id));
+  // Checkpoints were counted on the day each was finished, so a pass only adds the rest.
+  const fromLevels = levels.reduce((sum, level) => passedNow.has(level.id) ? sum + level.estimated_minutes - finishedMinutes(level, state) : sum, 0);
+  return fromLevels + (state.days[today] ?? 0);
+}
+
+const DAYS_PER_REST = 5;
+const MAX_REST_DAYS = 2;
+
+export interface StreakInfo {
+  /** Active days in the running streak; 0 once it has ended. */
+  current: number;
+  longest: number;
+  /** Rest days held now. */
+  restDays: number;
+  /** Days with any finished work. Never goes down. */
+  totalDays: number;
+  activeToday: boolean;
+  /** Local days (YYYY-MM-DD, see localDay) covered by a rest day. */
+  rested: Set<string>;
+}
+
+/**
+ * Streak over days with a pass, a review or a checkpoint. Five active days earn
+ * a rest day, two can be held, and missed days use them. A rested day keeps the
+ * streak without adding to it. Today only counts as missed once it is over.
+ */
+export function streakInfo(rows: ProgressRow[], state: LearningState, now = new Date()): StreakInfo {
+  const today = dayNumber(localDay(now));
+  const active = new Set(Object.keys(state.days).filter((day) => state.days[day]! > 0).map(dayNumber));
+  for (const row of rows) if (row.passed_at) active.add(dayNumber(localDay(new Date(row.passed_at))));
+  const days = [...active].filter((day) => day <= today).sort((a, b) => a - b);
+
+  const rested = new Set<string>();
+  let current = 0;
+  let longest = 0;
+  let credit = 0; // active days not yet spent on rest
+  const miss = (from: number, until: number) => {
+    const missed = until - from;
+    if (missed <= 0) return;
+    const used = Math.min(missed, Math.floor(credit / DAYS_PER_REST));
+    for (let day = from; day < from + used; day += 1) rested.add(dayFromNumber(day));
+    credit -= used * DAYS_PER_REST;
+    if (missed > used) { current = 0; credit = 0; }
+  };
+  days.forEach((day, index) => {
+    if (index > 0) miss(days[index - 1]! + 1, day);
+    current += 1;
+    credit = Math.min(credit + 1, DAYS_PER_REST * MAX_REST_DAYS);
+    longest = Math.max(longest, current);
+  });
+  const last = days.at(-1);
+  if (last !== undefined) miss(last + 1, today);
+  return { current, longest, restDays: Math.floor(credit / DAYS_PER_REST), totalDays: days.length, activeToday: last === today, rested };
+}
+
 export interface ActivityDay { date: Date; count: number; future: boolean }
 
-/** Whole weeks (Monday first) ending with the current week, oldest first. */
-export function activityWeeks(rows: ProgressRow[], weeks: number, now = new Date()): ActivityDay[][] {
+/** Whole weeks (Monday first) ending with the current week, oldest first. A day's reviews and checkpoints count as one. */
+export function activityWeeks(rows: ProgressRow[], weeks: number, now = new Date(), state: LearningState = EMPTY_LEARNING_STATE): ActivityDay[][] {
   const days = passesByDay(rows);
   const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
   const start = new Date(today);
@@ -130,7 +209,7 @@ export function activityWeeks(rows: ProgressRow[], weeks: number, now = new Date
   return Array.from({ length: weeks }, (_, week) => Array.from({ length: 7 }, (__, day) => {
     const date = new Date(start);
     date.setDate(start.getDate() + week * 7 + day);
-    return { date, count: days.get(date.toDateString()) ?? 0, future: date > today };
+    return { date, count: (days.get(date.toDateString()) ?? 0) + (state.days[localDay(date)] ? 1 : 0), future: date > today };
   }));
 }
 
@@ -138,7 +217,7 @@ export function activityWeeks(rows: ProgressRow[], weeks: number, now = new Date
 
 export interface Badge { id: string; icon: string; name: string; description: string; value: number; target: number; earned: boolean }
 
-export function badgesFor(rows: ProgressRow[], levels: LevelMeta[], curriculum: Curriculum | null): Badge[] {
+export function badgesFor(rows: ProgressRow[], levels: LevelMeta[], curriculum: Curriculum | null, state: LearningState = EMPTY_LEARNING_STATE): Badge[] {
   const passedRows = rows.filter((row) => row.status === 'passed');
   const passed = new Set(passedRows.map((row) => row.level_id));
   const core = levels.filter(isCoreLevel);
@@ -148,7 +227,7 @@ export function badgesFor(rows: ProgressRow[], levels: LevelMeta[], curriculum: 
   };
   const topics = moduleOrderOf(curriculum).filter((id) => complete([id])).length;
   const phases = (curriculum?.phases ?? []).filter((phase) => complete(phase.weeks.flatMap((week) => week.modules))).length;
-  const streak = longestStreak(rows);
+  const streak = Math.max(longestStreak(rows), streakInfo(rows, state).longest);
   const noHints = passedRows.filter((row) => row.hints_used === 0).length;
   const badge = (id: string, icon: string, name: string, description: string, value: number, target: number): Badge =>
     ({ id, icon, name, description, value: Math.min(value, target), target, earned: value >= target });

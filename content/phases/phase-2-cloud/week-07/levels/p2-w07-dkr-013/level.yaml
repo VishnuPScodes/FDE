@@ -22,6 +22,7 @@ checks:
 hints:
   - Build api:local before running the container.
   - Use docker run --name api -e APP_ENV=staging api:local.
+cheer: "Staging settings, passed in at run time and not baked in."
 solution: solution/
 unlocks: [p2-w07-dkr-014]
 tags: [docker, environment, run]

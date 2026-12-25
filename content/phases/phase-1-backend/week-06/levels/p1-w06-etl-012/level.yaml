@@ -32,6 +32,14 @@ checks:
 hints:
   - Copy the input row so you do not mutate the caller's data.
   - Use `row.get("region") or "unknown"`, then trim the value.
+feedback:
+  - when:
+      stdout_contains: "assert ' ' == 'unknown'"
+    message: "A blank region got through. A `.get` default only covers a missing key, so strip and then use `or`."
+  - when:
+      stdout_contains: "assert None =="
+    message: "Your function returned nothing. Return a copy of the row with `region` set."
+cheer: "A column that comes and goes no longer breaks your run."
 solution: solution/
 unlocks: [p1-w06-etl-013]
 tags: [python, schema-drift, defaults]

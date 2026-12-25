@@ -4,6 +4,9 @@ import { PHASE_INFO } from './phase-info';
 import { phaseHours, phaseLevels, phasePath, weekRange } from './site';
 import type { PhaseData } from './site';
 
+/** Open to guests, so start links need no account. */
+const FIRST_LEVEL = '/level/p0-w01-py-001';
+
 /** Public, script-free pages written to HTML at build time by scripts/prerender.mjs. */
 function Shell({ crumbs, wide = false, cta = true, children }: { crumbs: [string, string][]; wide?: boolean; cta?: boolean; children: ReactNode }) {
   return (
@@ -13,7 +16,8 @@ function Shell({ crumbs, wide = false, cta = true, children }: { crumbs: [string
         <nav aria-label="Main navigation">
           <a href="/what-is-a-forward-deployed-engineer">The role</a>
           <a href="/roadmap">Roadmap</a>
-          <a href="/sign-in" className="g-btn">Start free</a>
+          <a href="/sign-in">Sign in</a>
+          <a href={FIRST_LEVEL} className="g-btn">Start free</a>
         </nav>
       </header>
       <main className={wide ? 'g-wide' : undefined}>
@@ -22,8 +26,8 @@ function Shell({ crumbs, wide = false, cta = true, children }: { crumbs: [string
         {cta && (
           <aside className="g-cta">
             <h2>Learn it by doing it. Free.</h2>
-            <p>Write real code in your browser and get instant feedback. No videos, no card.</p>
-            <a href="/sign-in" className="g-btn g-btn-dark">Start the first level</a>
+            <p>Write real code in your browser and get instant feedback. No videos, no card, and no account to start.</p>
+            <a href={FIRST_LEVEL} className="g-btn g-btn-dark">Start the first level</a>
           </aside>
         )}
       </main>
@@ -110,9 +114,9 @@ function picksFor(phase: PhaseData) {
 const REEL = /angry|scept|crash|leaked|outage|tampered|bad |worried|vague|goalposts|sceptical|Debug|Drill|Stop |Spot |Fix |Handle a|Win over|Beat |forgotten|legacy|refunds/;
 
 const STARTS = [
-  { id: 'new', label: 'I am new to code', skip: '', note: 'Start at the very beginning. Your first level prints your name.' },
-  { id: 'dev', label: 'I already write code', skip: '0', note: 'Skip Foundations and start with messy real-world systems.' },
-  { id: 'customer', label: 'I work with customers', skip: '4', note: 'You know the people side. Spend the time on building and shipping.' },
+  { id: 'new', label: 'I am new to code', skip: '', note: 'Start at the very beginning. Your first level prints your name.', start: 'never' },
+  { id: 'dev', label: 'I already write code', skip: '0', note: 'Skip Foundations and start with messy real-world systems. Level 1 shows you how it all works.', start: 'real' },
+  { id: 'customer', label: 'I work with customers', skip: '4', note: 'You know the people side. Spend the time on building and shipping.', start: '' },
 ];
 
 export function RoadmapPage({ phases }: { phases: PhaseData[] }) {
@@ -127,11 +131,11 @@ export function RoadmapPage({ phases }: { phases: PhaseData[] }) {
           <p className="r-big">Week 1, you print your name. Week {weeks}, you face an angry customer after an outage, and you know what to say.</p>
           <p>{phases.length} phases, {total} hands-on levels, about {hours} hours. All free. New to the role? See <a href="/what-is-a-forward-deployed-engineer">what an FDE does</a>.</p>
         </div>
-        <form className="r-plan" id="plan" hidden>
+        <form className="r-plan" id="plan">
           <fieldset>
             <legend>Where are you now?</legend>
             {STARTS.map((start, index) => (
-              <label key={start.id}><input type="radio" name="start" value={start.id} data-skip={start.skip} data-note={start.note} defaultChecked={index === 0} /><span>{start.label}</span></label>
+              <label key={start.id}><input type="radio" name="start" value={start.id} data-skip={start.skip} data-note={start.note} data-start={start.start} defaultChecked={index === 0} /><span>{start.label}</span></label>
             ))}
           </fieldset>
           <label className="r-pace" htmlFor="pace">Hours a week <output id="pace-out">5</output></label>
@@ -139,9 +143,12 @@ export function RoadmapPage({ phases }: { phases: PhaseData[] }) {
           <div className="r-result" aria-live="polite">
             <p>You could finish the levels by</p>
             <p className="r-date" id="finish">&nbsp;</p>
-            <p id="plan-note" />
+            <p id="plan-note">{STARTS[0]!.note}</p>
           </div>
-          <a className="g-btn g-btn-dark" id="plan-go" href={`#${phasePath(0).split('/').pop()}`}>Show my path</a>
+          <div className="r-go">
+            <a className="g-btn g-btn-dark" id="plan-start" href={FIRST_LEVEL}>Start level 1</a>
+            <a id="plan-go" href={`#${phasePath(0).split('/').pop()}`}>Show my path</a>
+          </div>
         </form>
       </div>
 
@@ -195,8 +202,8 @@ export function RoadmapPage({ phases }: { phases: PhaseData[] }) {
 
       <section className="r-end">
         <h2>Week 1 starts with one line of code.</h2>
-        <p>The first level is called “Say my name”. It takes about 3 minutes.</p>
-        <a href="/sign-in" className="g-btn g-btn-dark">Start it now, free</a>
+        <p>The first level is called “Say my name”. It takes about 3 minutes, and you do not need an account.</p>
+        <a href={FIRST_LEVEL} className="g-btn g-btn-dark">Start it now, free</a>
       </section>
     </Shell>
   );

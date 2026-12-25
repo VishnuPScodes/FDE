@@ -36,6 +36,14 @@ hints:
 - Send the ping after the real action succeeds, not on page load, or your numbers will be too high.
 - Never put patient names, phone numbers or message text in a ping. An event name and a count are enough.
 - If no pings arrive, check that the token is set as an environment variable on your host.
+cheer: "Real people, real work, real pings. This is no demo any more."
+checkpoints:
+  - title: "Add the usage ping and go live"
+    minutes: 15
+    checks: [0]
+  - title: "Show real use"
+    minutes: 15
+    checks: [0, 1]
 solution: solution/
 unlocks: [p5-w22-cap-001]
 tags:

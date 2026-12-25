@@ -1,0 +1,30 @@
+- id: w02-sql-foundations-1
+  module: sql-foundations
+  title: "Who are our customers?"
+  customer: "Meera, refunds lead"
+  problem: "I keep asking engineering for simple lists of customers and orders."
+  reply: "These are exactly the lists I asked for. I can stop chasing engineering."
+  levels: [p0-w02-sql-001, p0-w02-sql-002, p0-w02-sql-003, p0-w02-sql-004]
+- id: w02-sql-foundations-2
+  module: sql-foundations
+  title: "Match the lists"
+  customer: "Meera, refunds lead"
+  problem: "Orders, customers and a partner list live apart and do not line up."
+  reply: "Now the orders have names, and that stray partner ID stands out. Very useful."
+  levels: [p0-w02-sql-005, p0-w02-sql-006, p0-w02-sql-007, p0-w02-sql-008]
+- id: w02-sql-foundations-3
+  module: sql-foundations
+  title: "Customer call: the slow lookup and the history"
+  customer: "Meera, refunds lead"
+  problem: "Looking up a customer's history is slow and I have to add it up by hand."
+  reply: "The history adds itself up, and the lookup plan uses the new index. Thank you."
+  levels: [p0-w02-sql-009, p0-w02-sql-010, p0-w02-sql-011, p0-w02-sql-012, p0-w02-sql-014]
+  finale: true
+- id: w02-data-modelling-1
+  module: data-modelling
+  title: "Customer call: where the money comes from"
+  customer: "Rajesh, sales lead"
+  problem: "I need to know what sells and which states bring in the revenue."
+  reply: "Kerala on top, then Maharashtra. And order 112 is still as it was. Good work."
+  levels: [p0-w02-sql-013, p0-w02-sql-015, p0-w02-sql-016]
+  finale: true

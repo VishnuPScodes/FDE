@@ -34,6 +34,7 @@ hints:
   - "A Deployment needs apiVersion: apps/v1, kind: Deployment, metadata.name, and a spec with replicas, selector and template."
   - "The selector.matchLabels must match template.metadata.labels exactly (app: web)."
   - "Apply with kubectl apply -f deployment.yaml, then kubectl get pods."
+cheer: "Two pods running. You told Kubernetes what you wanted and it listened."
 solution: solution/
 unlocks: [p2-w08-k8s-002]
 tags: [kubernetes, deployment, apply]

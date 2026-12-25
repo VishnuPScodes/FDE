@@ -1,7 +1,18 @@
-# Smaller images and safer defaults
+---
+title: "Smaller images and safer defaults"
+week: 7
+module: docker-basics
+voice: zoya
+---
 
-Use a slim base when the application needs a full language runtime, and use a multi-stage build when compile tools are not needed at runtime. Copy build outputs into a clean runtime stage. Keep build-only packages out of the final image.
+## Pack light
 
-Containers run as root by default. Add a dedicated USER instruction with a non-root account or numeric UID. This reduces the impact of an application compromise. Do not copy secrets into an image layer; pass runtime configuration through environment variables or a secret manager.
+You don't carry the whole toolbox to the customer's site if one screwdriver will do. Images are the same.
 
-The simulator makes base image sizes, added package layers, the final stage, and the configured user visible. Its sizes are teaching estimates, not registry measurements.
+Use a `slim` base when your app needs a full language runtime. If some tools are needed only to build, use a multi-stage build: build in the first stage, then copy only the results into a clean runtime stage. The build tools stay behind.
+
+Now the part people forget. A container runs as root by default, which is like giving a visitor the master key. Add a `USER` line with a non-root account or a numeric UID. If someone breaks into your app, they get much less.
+
+And keep secrets out. A password copied into an image layer travels wherever the image goes. Pass configuration at run time, through environment variables or a secret manager.
+
+In this simulator you can see the base size, the added layers, the final stage and the configured user. The sizes are teaching estimates, not real registry measurements.

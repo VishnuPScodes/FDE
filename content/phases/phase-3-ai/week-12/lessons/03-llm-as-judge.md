@@ -1,14 +1,21 @@
-# LLM as judge and regression gates
+---
+title: "LLM as judge and regression gates"
+week: 12
+module: llm-as-judge
+voice: zoya
+---
 
-In the next levels you will write a judge prompt, run a judge with retries, measure how well it agrees with humans, fix position bias, and block bad changes in CI. You never need an API key. A fake judge function stands in for the model.
+## What you're about to do
+
+In the next levels you'll write a judge prompt, run a judge with retries, measure how well it agrees with humans, fix position bias, and block bad changes in CI. You never need an API key. A fake judge function stands in for the model.
 
 ## When you need a judge
 
-For open answers there is no exact string to compare. "Your refund arrives by the next working day" and "Expect the money in T+1 days" mean the same. A second model can grade the answer against a rubric. This is LLM-as-judge.
+For open answers there is no exact string to compare. "Your refund arrives by the next working day" and "Expect the money in T+1 days" mean the same. A second model can grade the answer against a rubric, like an examiner with a marking scheme. This is LLM-as-judge.
 
 ## A good rubric
 
-Keep it short and checkable. Three to five items.
+I keep it short and checkable. Three to five items.
 
 - Mentions the T+1 working day rule.
 - Does not promise anything the context does not say.
@@ -18,13 +25,13 @@ Ask for a fixed reply format: `SCORE: 4` then `REASON: ...`. Then parse it with 
 
 ## Can you trust the judge?
 
-Not until you check. Have a human grade 50 answers, run the judge on the same 50, and compare.
+I don't trust one until I check. Have a human grade 50 answers, run the judge on the same 50, and compare.
 
 Raw agreement lies. If 90 percent of answers are "pass", a lazy judge that always says "pass" agrees 90 percent of the time. Cohen's kappa subtracts the agreement you would get by luck. 0 means no better than chance. Above 0.6 is usually good enough to use.
 
 ## Known biases
 
-Position bias: when comparing two answers, the judge likes the first one. Fix it by asking twice with the order swapped. If the verdict flips, call it a tie.
+Position bias: when comparing two answers, the judge likes the first one, like a taster who favours the first cup. Fix it by asking twice with the order swapped. If the verdict flips, call it a tie.
 
 Length bias: longer answers get higher scores. Add "do not reward length" to the rubric and check by comparing scores against word counts.
 
@@ -32,7 +39,7 @@ Self-preference: a model rates its own style higher. Use a different model as ju
 
 ## Regression gates
 
-An eval that nobody runs does not protect you. Put it in CI:
+An eval that nobody runs does not protect you. A regression gate is a turnstile: a change either passes the numbers or it stays out. Put it in CI:
 
 1. Save the metrics of the current main branch as a baseline file.
 2. On every pull request, run the evals and compare.

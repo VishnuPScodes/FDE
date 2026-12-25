@@ -1,0 +1,40 @@
+- id: w10-llm-fundamentals-1
+  module: llm-fundamentals
+  title: "What will it cost us?"
+  customer: "Divya Menon, finance head, Bengaluru fintech"
+  problem: "Before we approve the support bot I need the monthly bill, and to know long chats will not break it."
+  reply: "We have a monthly figure and a model we can afford, and long chats keep our rules. Thank you."
+  levels: [p3-w10-llm-001, p3-w10-llm-002, p3-w10-llm-003]
+  finale: false
+- id: w10-llm-fundamentals-2
+  module: llm-fundamentals
+  title: "Customer call: why does it answer differently?"
+  customer: "Divya Menon, finance head, Bengaluru fintech"
+  problem: "Our team asks the bot the same question twice and gets different answers, and I want to know why."
+  reply: "Now we can explain it, and we know which setting keeps the answers steadier."
+  levels: [p3-w10-llm-004, p3-w10-llm-005, p3-w10-llm-014]
+  finale: true
+- id: w10-api-patterns-1
+  module: api-patterns
+  title: "Replies we can rely on"
+  customer: "Raman & Associates, CA firm, Chennai"
+  problem: "Clients stare at a blank screen while our GST bot thinks, and a broken invoice record must never reach our books."
+  reply: "Replies now build up as they arrive, and bad invoice data is retried or refused. That is a relief."
+  levels: [p3-w10-llm-006, p3-w10-llm-007, p3-w10-llm-008]
+  finale: false
+- id: w10-api-patterns-2
+  module: api-patterns
+  title: "Customer call: cheaper at night, live by day"
+  customer: "Operations head, Kerala logistics company"
+  problem: "Tagging 5,000 complaints a night costs too much, and our bot's order lookups arrive in broken pieces."
+  reply: "Overnight batches and the caching sums you did for the CA firm bring the bill down. Each tag lands on the right complaint, and lookups arrive whole."
+  levels: [p3-w10-llm-009, p3-w10-llm-010, p3-w10-llm-015]
+  finale: true
+- id: w10-prompt-engineering-1
+  module: prompt-engineering
+  title: "Customer call: rules the bot keeps"
+  customer: "Raman & Associates, CA firm, Chennai"
+  problem: "A GST bot that guesses, repeats PAN numbers or obeys whatever a client types would end this project."
+  reply: "The rules are written down, typed text stays text, and we can check the shape of replies. You may go ahead."
+  levels: [p3-w10-llm-011, p3-w10-llm-012, p3-w10-llm-013]
+  finale: true

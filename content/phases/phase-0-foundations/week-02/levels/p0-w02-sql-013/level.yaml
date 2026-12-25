@@ -10,7 +10,7 @@ type: sql
 environment: sql
 lesson: ../../lessons/06-models-indexes-transactions.md
 task: |
-  Join order items to products and total the units sold in each category. Sort by category.
+  Join order items to products and total the units sold in each category. Name the columns `category` and `units_sold`. Sort by category.
 starter_files:
   - path: main.sql
     content: "-- Join the normalized order_items and products tables\n"
@@ -29,3 +29,4 @@ hints:
 solution: solution/
 unlocks: [p0-w02-sql-014]
 tags: [sql, normalization, join, aggregate]
+cheer: "Units by category. Someone in the warehouse wants this list."

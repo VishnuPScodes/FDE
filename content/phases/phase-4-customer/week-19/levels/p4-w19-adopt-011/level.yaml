@@ -101,6 +101,11 @@ checks:
 hints:
   - Hours today = 6 staff × 2 hours × 26 days. Multiply by ₹300 for the cost.
   - Money saved is 60% of the cost today. Subtract the tool cost to get the net benefit.
+cheer: "₹26,160 a month net, with every step there for finance to check."
+checkpoints:
+  - { title: "Outline the headings", minutes: 4, checks: [0, 1, 2, 3] }
+  - { title: "Draft each section", minutes: 12, checks: [5, 6, 7, 8, 9, 10, 11] }
+  - { title: "Final: check length and submit", minutes: 4, checks: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13] }
 solution: solution/
 unlocks:
 - p4-w19-adopt-012

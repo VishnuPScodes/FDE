@@ -116,6 +116,15 @@ hints:
   - "Keep two things per name: the list of versions (never shrinks) and one number saying which is active."
   - "`get` with no version must read the active number, not `len(versions)`. Otherwise rollback changes nothing for the app."
   - "Rollback only changes the active number. Never `pop()` from the version list; you want to keep the bad version for the post-mortem."
+feedback:
+  - when: { stdout_contains: "test_rollback_goes_back_one_and_keeps_history" }
+    message: "Rollback only moves the active number. Keep every version, and let `get` read the active one."
+  - when: { stdout_contains: "test_new_version_after_rollback_uses_latest_plus_one" }
+    message: "Number a new version from the latest one, not from the active one."
+cheer: "A rude prompt at 11 pm is now a one-line fix, not a deploy."
+checkpoints:
+  - { title: "Track the active version", minutes: 10, tests: [test_register_activates_new_version, test_registering_latest_text_again_reactivates_it, test_activate_and_errors] }
+  - { title: "Roll back without losing history", minutes: 15, tests: [test_register_activates_new_version, test_rollback_goes_back_one_and_keeps_history, test_cannot_roll_back_past_version_one, test_new_version_after_rollback_uses_latest_plus_one, test_registering_latest_text_again_reactivates_it, test_activate_and_errors] }
 solution: solution/
 unlocks: [p3-w15-ops-011]
 tags: [prompts, rollback, release]

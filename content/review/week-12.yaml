@@ -1,0 +1,75 @@
+- id: w12-golden-datasets-1
+  lesson: phases/phase-3-ai/week-12/lessons/01-golden-datasets.md
+  prompt: 'What is a golden dataset?'
+  options:
+    - 'Questions where you already know the right answer'
+    - 'The documents your search indexes'
+    - 'Every question users have typed, ungraded'
+  answer: 0
+  why: 'You can only score a feature against answers you already know are right.'
+- id: w12-golden-datasets-2
+  lesson: phases/phase-3-ai/week-12/lessons/01-golden-datasets.md
+  prompt: 'The documents never cover a question in your dataset. How should the row be marked?'
+  options:
+    - 'Delete the row'
+    - 'Tag it `unanswerable`'
+    - 'Give it any chunk id that looks close'
+  answer: 1
+  why: 'The right behaviour is "I do not know", and you want to test that.'
+- id: w12-golden-datasets-3
+  lesson: phases/phase-3-ai/week-12/lessons/01-golden-datasets.md
+  prompt: 'A score dropped. How do you tell whether the dataset changed?'
+  options:
+    - 'Count the lines in both files'
+    - 'Check the date the file was last saved'
+    - 'Compare the stored dataset versions'
+  answer: 2
+  why: 'The version stored next to each score is a fingerprint of the rows, so any edit changes it.'
+- id: w12-retrieval-metrics-1
+  lesson: phases/phase-3-ai/week-12/lessons/02-retrieval-metrics.md
+  prompt: 'There are 3 relevant chunks and 2 of them are in the top 3. What is recall@3?'
+  options: ['1.0', '0.33', '0.67']
+  answer: 2
+  why: 'Recall divides the relevant chunks found (2) by all relevant chunks (3).'
+- id: w12-retrieval-metrics-2
+  lesson: phases/phase-3-ai/week-12/lessons/02-retrieval-metrics.md
+  prompt: 'The first relevant result is at rank 2. What is its reciprocal rank?'
+  options: ['2', '0.5', '0.33']
+  answer: 1
+  why: 'Reciprocal rank is 1 divided by the rank of the first relevant result, counting from 1.'
+- id: w12-retrieval-metrics-3
+  lesson: phases/phase-3-ai/week-12/lessons/02-retrieval-metrics.md
+  prompt: 'Overall recall is 90 percent. What should you check next?'
+  options:
+    - 'Recall by tag, and the zero-recall questions'
+    - 'Nothing, 90 percent is good enough for a chatbot'
+    - 'Only the questions that already pass'
+  answer: 0
+  why: 'An average can hide a slice, such as Hinglish questions, that mostly fails.'
+- id: w12-llm-as-judge-1
+  lesson: phases/phase-3-ai/week-12/lessons/03-llm-as-judge.md
+  prompt: 'The judge reply cannot be parsed, even after a retry. What should you record?'
+  options:
+    - 'A score of 0'
+    - 'It as unparsed, with no score'
+    - 'The average of the other scores'
+  answer: 1
+  why: 'A format failure says nothing about the answer, so a zero would be a made-up grade.'
+- id: w12-llm-as-judge-2
+  lesson: phases/phase-3-ai/week-12/lessons/03-llm-as-judge.md
+  prompt: '90 percent of answers are "pass" and the judge always says "pass". What does Cohen''s kappa show?'
+  options:
+    - 'About 0, no better than chance'
+    - 'About 0.9, very good'
+    - 'Exactly 1, perfect'
+  answer: 0
+  why: 'Kappa removes the agreement you would get by luck, and this judge adds nothing beyond it.'
+- id: w12-llm-as-judge-3
+  lesson: phases/phase-3-ai/week-12/lessons/03-llm-as-judge.md
+  prompt: 'A judge picks whichever answer comes first. How do you handle it?'
+  options:
+    - 'Ask the same way five times and take the majority'
+    - 'Always put the answer you prefer in second place'
+    - 'Ask again with the order swapped; a flip is a tie'
+  answer: 2
+  why: 'Swapping shows whether the verdict followed the answer or the position.'

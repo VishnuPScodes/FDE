@@ -116,6 +116,17 @@ hints:
   - Start with what it does, not with how to install it.
   - 'Label results honestly: real use, pilot or test data.'
   - Check that the run steps work on a fresh copy of the project.
+cheer: "A stranger can now see what you built and why. Time to share it."
+checkpoints:
+  - title: "Say what it does and for whom"
+    minutes: 14
+    checks: [0, 1, 6, 7]
+  - title: "Add results and how to run"
+    minutes: 13
+    checks: [2, 3, 8, 9]
+  - title: "Next steps and final check"
+    minutes: 13
+    checks: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13]
 solution: solution/
 unlocks: []
 tags:

@@ -2,13 +2,18 @@
 title: "Tracing LLM calls: see where the time and tokens go"
 week: 15
 module: tracing-llm
+voice: zoya
 ---
 
 ## What you're about to do
 
-You will build a tiny tracer. It times each step with spans, logs every LLM call with its model and token counts, prints a trace as a tree, and finds the step that is really slow. You will also remove phone numbers and emails before anything is logged.
+A customer messages you: "the bot is slow today". You open the logs and find thousands of lines that all look alike. I've been there.
+
+So you'll build a tiny tracer. It times each step with spans, logs every LLM call with its model and token counts, prints a trace as a tree, and finds the step that is really slow. You'll also remove phone numbers and emails before anything is logged.
 
 ## The idea
+
+Think of a courier parcel. Each stop stamps it with a place and a time, so you can see where it sat. A trace does that for one request.
 
 A chatbot request is not one step. It searches documents, builds a prompt, calls a model, maybe calls a tool, then checks the answer. When a customer says "it was slow" or "it gave a wrong answer", you need to see inside that request.
 
@@ -32,7 +37,7 @@ Traces are read by developers, support staff and sometimes vendors. Customers ty
 
 Swallowing errors inside the tracer. Record the error on the span, then re-raise it. A tracer that hides failures is worse than none.
 
-Logging the full prompt "just for now". It never gets removed, and it holds customer data.
+Logging the full prompt "just for now". It never gets removed, and it holds customer data. My "just for now" lines have had birthdays.
 
 Looking only at the longest span. Look at self time.
 

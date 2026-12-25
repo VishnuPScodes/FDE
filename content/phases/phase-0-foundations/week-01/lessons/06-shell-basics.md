@@ -1,13 +1,59 @@
-# Get around the shell
+---
+title: "Get around the shell"
+week: 1
+module: shell-basics
+voice: zoya
+---
 
-The shell is a text interface for exploring files and asking the operating system to do work. A command usually has a name, optional flags, and arguments. Try `pwd` to print the current directory and `ls` to list what is there.
+## Talking to a machine with no buttons
 
-Use `cd reports` to move into a directory. Paths that start with `/` are absolute; other paths start from your current directory. `..` means the parent directory. `mkdir` creates a directory, while `touch` creates an empty file.
+On a customer's server there is usually no desktop and nothing to click. You get a blinking cursor. That's the shell, and you type what you want.
 
-## Create and inspect files
+A command is a name, then sometimes flags and arguments.
 
-`echo "Daily report" > report.txt` writes text to a file. A single `>` replaces the file; `>>` adds to the end. `cat report.txt` prints a file. `grep payment tickets.csv` prints lines containing a word.
+## Where am I?
 
-The pipe character (`|`) sends one command's output into the next command. For example, `cat tickets.csv | grep high | wc -l` counts matching lines. Shells also expand environment variables such as `$HOME`; use `export TEAM=ops` to set one for the current session.
+Two questions come first. `pwd` prints the folder you're in. `ls` lists what's inside it.
 
-The practice shell is simulated and intentionally has no access to your computer, network, or real processes. The same command ideas apply in a real terminal, but this workspace only implements the documented practice commands.
+`cd reports` walks into a folder. `..` means the folder above. A path that starts with `/` is a full address; any other path starts from where you stand.
+
+## Make things
+
+`mkdir` creates a folder. `touch` creates an empty file.
+
+`echo` repeats what you give it, and `>` sends that into a file. `cat` prints the file back:
+
+```bash
+echo "Daily report" > report.txt
+cat report.txt
+```
+
+Output: `Daily report`
+
+A single `>` replaces the whole file. `>>` adds to the end. I've wiped a file by typing one arrow instead of two.
+
+## Find the line you need
+
+`grep payment tickets.csv` prints only the lines containing that word.
+
+## Join commands with a pipe
+
+Picture a pipe from one tool to the next. `|` sends the output of the left command into the right one. `wc -l` counts lines, so this counts the matches:
+
+```bash
+cat tickets.csv | grep high | wc -l
+```
+
+It prints one number. Without `-l`, `wc` gives you three: lines, words and bytes.
+
+## Notes the shell remembers
+
+`export TEAM=ops` stores a value for this session, and `$TEAM` reads it back. `$HOME` is one the system sets for you.
+
+## About this practice shell
+
+It's simulated. It cannot touch your computer, your network or real processes, and it only knows the practice commands. The same ideas work in a real terminal.
+
+## On the job
+
+Before I change anything on a customer's machine, I run `pwd`. Being in the wrong folder is an expensive way to learn that.

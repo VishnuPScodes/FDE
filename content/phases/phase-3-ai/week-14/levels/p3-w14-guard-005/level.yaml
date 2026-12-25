@@ -88,6 +88,25 @@ hints:
   - "Wrap only the `guard(text)` call in try/except Exception."
   - "Decide the failure `kind` after you have `got` and `expected`. Check the error case first."
   - "`round(passed / total, 2)` gives the rate."
+feedback:
+  - when:
+      stdout_contains: "RuntimeError: boom"
+    message: "One crashing case stopped the whole run. Wrap the guard call in try and record it as error."
+  - when:
+      stdout_contains: "ZeroDivisionError"
+    message: "An empty list must raise ValueError with the message no cases, before you divide."
+cheer: "Now you can show what your guard misses and what it blocks by mistake."
+checkpoints:
+  - title: "Count passes and the rate"
+    minutes: 10
+    tests: [test_all_pass, test_rate_is_rounded]
+  - title: "Name each kind of failure"
+    minutes: 10
+    tests: [test_failure_kinds]
+  - title: "Reject an empty list"
+    minutes: 5
+    tests: [test_empty]
+    checks: [0]
 solution: solution/
 unlocks: [p3-w15-ops-001]
 tags: [guardrails, testing, red-team]

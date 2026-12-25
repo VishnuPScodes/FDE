@@ -37,3 +37,4 @@ hints:
 solution: solution/
 unlocks: [p1-w05-ts-006]
 tags: [typescript, optional-fields]
+cheer: "Nickname when there is one, full name when there is not. Empty strings included."

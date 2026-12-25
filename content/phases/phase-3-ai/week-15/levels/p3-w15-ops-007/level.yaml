@@ -114,6 +114,14 @@ hints:
   - "`collections.OrderedDict` remembers order. `move_to_end(key)` marks a key as most recent; `popitem(last=False)` removes the oldest."
   - "Build the key from both the model and `\" \".join(prompt.split())`. Joining with a separator like `\"\\0\"` avoids two different pairs making the same key."
   - "Call `self.llm(...)` first and only update the store and counters after it returns, so a failed call leaves no trace."
+feedback:
+  - when: { stdout_contains: "test_least_recently_used_is_evicted" }
+    message: "A hit counts as a use, so move that entry to the newest end before you return it."
+cheer: "The hundredth person asking for an IFSC code now costs the bank nothing."
+checkpoints:
+  - { title: "Store and reuse answers", minutes: 10, tests: [test_second_identical_question_is_free, test_failures_are_not_cached] }
+  - { title: "Match keys the right way", minutes: 10, tests: [test_whitespace_is_normalised_but_case_and_model_are_not, test_hit_rate_with_no_calls] }
+  - { title: "Drop the least recently used", minutes: 10, tests: [test_second_identical_question_is_free, test_whitespace_is_normalised_but_case_and_model_are_not, test_least_recently_used_is_evicted, test_hit_rate_with_no_calls, test_failures_are_not_cached] }
 solution: solution/
 unlocks: [p3-w15-ops-008]
 tags: [cache, lru, cost]

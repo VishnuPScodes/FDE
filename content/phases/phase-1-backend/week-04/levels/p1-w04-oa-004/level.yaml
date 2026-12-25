@@ -29,3 +29,4 @@ hints:
   - Change the scope field to `api:write` before requesting the token.
   - Verify the issued token; an unverified token proves nothing.
 tags: [oauth, client-credentials, scopes]
+cheer: "Write access, asked for on purpose and then verified."

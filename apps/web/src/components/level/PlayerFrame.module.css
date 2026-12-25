@@ -1,0 +1,14 @@
+.player { position: fixed; inset: 0; z-index: calc(var(--z-sticky) + 1); display: flex; flex-direction: column; background: var(--bg-base); }
+.top { flex: none; display: flex; align-items: center; gap: 14px; height: 60px; padding: 0 clamp(10px, 2vw, 24px); }
+.close { flex: none; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; color: var(--text-secondary); }
+.close:hover { background: var(--bg-elevated); color: var(--text-primary); }
+.track { flex: 1; min-width: 60px; height: 12px; overflow: hidden; border-radius: var(--radius-full); background: var(--bg-overlay); }
+.track i { display: block; height: 100%; border-radius: inherit; background: var(--color-brand-500); transform-origin: left; transition: transform var(--transition-slow); }
+.step { flex: none; color: var(--text-secondary); font-size: var(--text-sm); font-weight: 600; font-variant-numeric: tabular-nums; }
+@media (max-width: 768px) {
+  .top { gap: 8px; height: 54px; }
+  .step { display: none; }
+}
+
+/* The offline note sits at the bottom of the screen, which here belongs to the help bar. */
+:global(body:has([data-level-player]) #offline-indicator) { top: 64px; bottom: auto; }

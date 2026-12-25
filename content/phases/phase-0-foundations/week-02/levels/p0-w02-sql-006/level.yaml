@@ -10,7 +10,7 @@ type: sql
 environment: sql
 lesson: ../../lessons/04-joins-and-cte.md
 task: |
-  Show order 101 with the customer's name and the order total. Join the two tables by their customer ID.
+  Show `order_id`, `customer_name` and `total_amount` for order 101. Join the two tables by their customer ID.
 starter_files:
   - path: main.sql
     content: "-- Join orders and customers\n"
@@ -26,3 +26,4 @@ hints:
 solution: solution/
 unlocks: [p0-w02-sql-007]
 tags: [sql, join, inner-join]
+cheer: "One order, one name, two tables. That is a join."

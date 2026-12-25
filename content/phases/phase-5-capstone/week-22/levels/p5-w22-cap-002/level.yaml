@@ -60,6 +60,27 @@ hints:
 - Lower-case each status first, then drop the cancelled ones before you count.
 - Percentage points is after minus before. Relative change divides that by before.
 - Guard against dividing by zero in both functions.
+feedback:
+  - when:
+      stdout_contains: "assert 17.0 == 18.0"
+    message: "Cancelled slots were counted as booked. Drop them before you divide."
+  - when:
+      stdout_contains: "assert 0.0 == 50.0"
+    message: "`Absent` and `absent` mean the same thing. Lower-case each status first."
+  - when:
+      stdout_contains: "ZeroDivisionError"
+    message: "Guard both divisions: no booked slots gives `0.0`, and a `before` of 0 gives a relative change of `0.0`."
+  - when:
+      stdout_contains: "{'relative_pct': -9.0}"
+    message: "That is the change in points again. For the relative change, divide it by `before` and multiply by 100."
+cheer: "Points and percent, never mixed up again."
+checkpoints:
+  - title: "Work out the no-show rate"
+    minutes: 10
+    tests: [test_rate_ignores_cancelled, test_rate_case_insensitive, test_rate_empty]
+  - title: "Compare before and after"
+    minutes: 10
+    tests: [test_rate_ignores_cancelled, test_rate_case_insensitive, test_rate_empty, test_compare]
 solution: solution/
 unlocks:
 - p5-w22-cap-009

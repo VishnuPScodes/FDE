@@ -114,6 +114,11 @@ checks:
 hints:
   - 200 hours × ₹350 = ₹70,000. Take off the ₹25,000 running cost to get the net benefit.
   - Payback = one-time setup ÷ net monthly benefit.
+cheer: "A CFO page with a 4 month payback and the caveats left in. That's honest work."
+checkpoints:
+  - { title: "Outline the headings", minutes: 5, checks: [0, 1, 2, 3, 4] }
+  - { title: "Draft each section", minutes: 15, checks: [6, 7, 8, 9, 10, 11, 12, 13] }
+  - { title: "Final: check length and submit", minutes: 10, checks: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15] }
 solution: solution/
 unlocks: []
 tags:

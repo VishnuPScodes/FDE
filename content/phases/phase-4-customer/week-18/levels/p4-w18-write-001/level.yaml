@@ -113,6 +113,11 @@ checks:
 hints:
   - Non-goals prevent arguments later. Write at least two, and make them real.
   - For each alternative, say the cost or limit that ruled it out.
+cheer: "One page, six headings, and an argument settled before it starts."
+checkpoints:
+  - { title: "Outline the headings", minutes: 5, checks: [0, 1, 2, 3, 4, 5] }
+  - { title: "Draft each section", minutes: 15, checks: [7, 8, 9, 10, 11, 12] }
+  - { title: "Final: check length and submit", minutes: 10, checks: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14] }
 solution: solution/
 unlocks:
 - p4-w18-write-002

@@ -76,6 +76,22 @@ checks:
 hints:
 - Walk the lines once, collecting `(heading, body_lines)` sections, then chunk each section's paragraphs.
 - 'Match headings with `re.match(r"#+\s+(.*)", line)`; `#hashtag` has no space so it will not match.'
+feedback:
+  - when:
+      stdout_contains: "{'heading': 'Real'} != {'heading': ''}"
+    message: "A heading needs a space after the hashes. #hashtag is ordinary text."
+  - when:
+      stdout_contains: "#hashtag is text\\n\\n# Real\\n\\nbody'} !="
+    message: "A heading line is still inside the body text. Start a new section each time you meet a heading."
+cheer: "Chunks that follow the handbook's own headings. No more sentences sliced in half."
+checkpoints:
+  - title: "Split on headings"
+    minutes: 12
+    tests: [test_headings_and_preamble, test_hash_without_space_is_not_a_heading]
+  - title: "Pack paragraphs up to max_chars"
+    minutes: 8
+    tests: [test_long_section_splits_and_repeats_heading, test_oversized_paragraph_kept_whole]
+    checks: [0]
 solution: solution/
 unlocks:
 - p3-w11-rag-014

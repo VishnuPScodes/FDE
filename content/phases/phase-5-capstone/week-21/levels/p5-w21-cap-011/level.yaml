@@ -67,6 +67,30 @@ hints:
 - 'A blank value counts as missing: use env.get(name, '''').strip().'
 - Sort the missing names before you join them, so the error message is stable.
 - mask keeps only the last 4 characters. Build the stars from len(value) - 4.
+feedback:
+  - when:
+      stdout_contains: "KeyError: 'WHATSAPP_TOKEN'"
+    message: "Read names with `env.get(name, \"\")`, so a missing one lands in your list instead of raising `KeyError`."
+  - when:
+      stdout_contains: "has no attribute 'strip'"
+    message: "`env.get(name)` gives `None` for a missing name. Pass `\"\"` as the default before `.strip()`."
+  - when:
+      stdout_contains: "assert 'Missing: WHATSAPP_TOKEN' =="
+    message: "`SHEET_ID` was only spaces, and that counts as missing too. Use `.strip()` before you check it."
+  - when:
+      stdout_contains: "+ Missing: WHATSAPP_TOKEN, SHEET_ID"
+    message: "Both names are there, in the wrong order. Sort them before you join."
+  - when:
+      stdout_contains: "assert True is False"
+    message: "`bool(\"false\")` is `True`, because any non-empty text is. Check whether the lower-cased value is `1`, `true` or `yes`."
+cheer: "Missing names fail loudly and tokens stay masked. Logs can be shown now."
+checkpoints:
+  - title: "Load and check the settings"
+    minutes: 12
+    tests: [test_defaults, test_port_and_debug, test_missing_lists_sorted_names]
+  - title: "Mask secrets"
+    minutes: 8
+    tests: [test_defaults, test_port_and_debug, test_missing_lists_sorted_names, test_mask]
 solution: solution/
 unlocks:
 - p5-w21-cap-012

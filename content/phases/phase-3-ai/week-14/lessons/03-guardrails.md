@@ -2,15 +2,16 @@
 title: "Guardrails: checks around the model"
 week: 14
 module: guardrails
+voice: zoya
 ---
 
 ## What you're about to do
 
-You'll hide Indian personal data, force valid JSON out of a model, cap spending per user, block or escalate risky messages with a rule list, and test your guard with a set of cases.
+I put these in before a demo, not after. You'll hide Indian personal data, force valid JSON out of a model, cap spending per user, block or escalate risky messages with a rule list, and test your guard with a set of cases.
 
 ## The idea
 
-A guardrail is plain code that runs before or after the model. The model may be wrong or fooled. The code does not get tired. Put hard rules in code, and keep the prompt for style and judgement.
+A guardrail is plain code that runs before or after the model, like the railing on a staircase. The model may be wrong or fooled. The code does not get tired. Put hard rules in code, and keep the prompt for style and judgement.
 
 ## Hide personal data
 
@@ -24,7 +25,7 @@ Ask for JSON and the model sometimes adds chat words or code fences. Parse the r
 
 ## Set budgets
 
-One user stuck in a loop can spend a month's money in an afternoon. Keep a token count per user per day. Before a call, ask "would this go over the limit?" If yes, refuse and do not charge. A refused call costs nothing.
+I have seen how one user stuck in a loop can spend a month's money in an afternoon. Keep a token count per user per day. Before a call, ask "would this go over the limit?" If yes, refuse and do not charge. A refused call costs nothing.
 
 ## Block or escalate
 
@@ -46,4 +47,4 @@ Case-sensitive patterns. "IGNORE" and "ignore" are the same attack.
 
 ## On the job
 
-Risk teams at Indian banks care about two logs: what was blocked, and why. Build the reasons in from day one.
+The risk teams I meet at Indian banks care about two logs: what was blocked, and why. Build the reasons in from day one.

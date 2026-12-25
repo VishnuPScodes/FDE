@@ -1,0 +1,53 @@
+- id: w23-coding-drills-1
+  module: coding-drills
+  title: "Messy data, clean answers"
+  customer: "Your interviewer"
+  problem: "Your interviewer hands you logs, order lists and a rate limit, all a little messy."
+  reply: "You cleaned the input before you trusted it. Now tell me what else could break."
+  levels:
+    - p6-w23-int-001
+    - p6-w23-int-002
+    - p6-w23-int-003
+- id: w23-coding-drills-2
+  module: coding-drills
+  title: "Customer call: nothing silently wrong"
+  customer: "Your interviewer"
+  problem: "Your interviewer wants totals that stay right when the API times out and the rows are junk."
+  reply: "Good. You did not hand me a partial total and call it done."
+  levels:
+    - p6-w23-int-004
+    - p6-w23-int-010
+    - p6-w23-int-011
+  finale: true
+- id: w23-decomp-mocks-1
+  module: decomp-mocks
+  title: "Vague prompt, clear plan"
+  customer: "Your interviewer"
+  problem: "Your interviewer gives you two vague AI requests, from a Kochi logistics company and a bank, then plays Rajesh, a furious CFO."
+  reply: "You found the goal before the boxes, and you let Rajesh finish before you proposed anything."
+  levels:
+    - p6-w23-int-005
+    - p6-w23-int-006
+    - p6-w23-int-007
+- id: w23-decomp-mocks-2
+  module: decomp-mocks
+  title: "Customer call: doubts in the room"
+  customer: "Your interviewer"
+  problem: "Your interviewer plays Lakshmi, who wants AI somewhere, and Suresh, who wants it nowhere. A Surat invoice problem sits in between."
+  reply: "You asked Lakshmi and Suresh how the work happens today before you suggested anything."
+  levels:
+    - p6-w23-int-008
+    - p6-w23-int-012
+    - p6-w23-int-013
+  finale: true
+- id: w23-story-bank-1
+  module: story-bank
+  title: "Customer call: tell me about a time"
+  customer: "Your interviewer"
+  problem: "Your interviewer wants stories about failure and ambiguity with your own part clearly in them."
+  reply: "I could hear what you did and what changed. Keep those stories close."
+  levels:
+    - p6-w23-int-009
+    - p6-w23-int-014
+    - p6-w23-int-015
+  finale: true

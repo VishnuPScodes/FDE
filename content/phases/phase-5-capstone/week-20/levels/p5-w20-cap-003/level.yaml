@@ -3,7 +3,7 @@ title: Practice discovery with a clinic owner
 phase: 5
 week: 20
 module: capstone-discovery
-order: 3
+order: 6
 difficulty: 3
 estimated_minutes: 20
 type: roleplay
@@ -168,6 +168,14 @@ hints:
 - Start with 'Walk me through…' to get the workflow. Time and cost questions make more sense after that.
 - Ask what they tried before and where the records are kept. People rarely volunteer either.
 - Money questions only land after she has told you how many patients miss their slot.
+cheer: "You let her talk, and the no-show numbers came out."
+checkpoints:
+  - title: "Run the discovery questions"
+    minutes: 12
+    checks: [0, 1, 2]
+  - title: "Write up the notes"
+    minutes: 8
+    checks: [0, 1, 2, 3, 4, 5]
 solution: solution/
 unlocks:
 - p5-w20-cap-004

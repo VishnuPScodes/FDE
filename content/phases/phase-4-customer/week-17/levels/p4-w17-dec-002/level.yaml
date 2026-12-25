@@ -67,6 +67,7 @@ checks:
 hints:
   - Data is about where the information lives and how messy it is, not about what you will build.
   - In India, mention consent and local languages. They change what you can build.
+cheer: "You wrote down the privacy limits before anyone had to remind you."
 solution: solution/
 unlocks:
   - p4-w17-dec-003

@@ -63,6 +63,22 @@ checks:
 hints:
 - 'Positions start at 0 in `enumerate`, so the discount is `math.log2(i + 2)`.'
 - 'The ideal list is `sorted(grades.values(), reverse=True)[:k]`. Divide the actual DCG by the ideal DCG so a perfect ranking scores 1.0.'
+feedback:
+  - when:
+      stdout_contains: "assert 3.8928 == 0.8175"
+    message: "That is plain DCG. Divide it by the DCG of the ideal order."
+cheer: "nDCG is the one people nod at without understanding. You just wrote it."
+checkpoints:
+  - title: "Write dcg"
+    minutes: 8
+    tests: [test_dcg]
+  - title: "Divide by the ideal order"
+    minutes: 10
+    tests: [test_ndcg_imperfect]
+  - title: "Handle perfect, zero and small k"
+    minutes: 7
+    tests: [test_ndcg_perfect_and_zero, test_k_cuts_both_sides]
+    checks: [0]
 solution: solution/
 unlocks:
 - p3-w12-eval-008

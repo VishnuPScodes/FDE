@@ -51,6 +51,24 @@ hints:
 - Keep only digits with a generator over the string, then drop a leading 91 if 12 digits remain.
 - Track seen phones in a set and append a row only the first time.
 - Say aloud what you assume about a missing "phone" key, and use row.get("phone", "").
+feedback:
+  - when:
+      stdout_contains: "'NoneType' object is not iterable"
+    message: "`dedupe_customers` is returning `None`. Build a list and return it."
+  - when:
+      stdout_contains: "'Asha K' !="
+    message: "`+91 98765-43210` and `9876543210` are one customer. With 12 digits starting `91`, drop those first two."
+  - when:
+      stdout_contains: "'Short' !="
+    message: "`12345` is not a usable phone number. Drop rows that do not end up with exactly 10 digits."
+cheer: "Duplicates gone, first one kept, order untouched."
+checkpoints:
+  - title: "Drop duplicate phones"
+    minutes: 15
+    tests: [test_dedupe]
+  - title: "Handle the empty list"
+    minutes: 10
+    tests: [test_dedupe, test_empty]
 solution: solution/
 unlocks:
 - p6-w24-mock-009

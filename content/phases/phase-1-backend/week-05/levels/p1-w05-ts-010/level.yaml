@@ -44,3 +44,4 @@ hints:
 solution: solution/
 unlocks: [p1-w05-ts-011]
 tags: [typescript, generics, records]
+cheer: "Grouped by key, order kept. You will reuse this one."

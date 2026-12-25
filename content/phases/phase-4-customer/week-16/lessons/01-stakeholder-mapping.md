@@ -2,15 +2,18 @@
 title: "Stakeholder mapping: who can say yes, and who can say no"
 week: 16
 module: stakeholder-mapping
+voice: zoya
 ---
 
 ## What you're about to do
 
-You'll map the people around a real project at a co-operative bank in Kerala. You'll name the sponsor, the users, the IT and security people, and the blockers. Then you'll place each of them on a simple grid.
+I once built something the whole team loved, and it never went live. A person I had never met said no. I hadn't even asked who she was.
+
+So before code, people. You'll map the people around a real project at a co-operative bank in Kerala. You'll name the sponsor, the users, the IT and security people, and the blockers. Then you'll place each of them on a simple grid.
 
 ## The idea
 
-Every project has four kinds of people around it.
+Think of a wedding. Someone pays, the couple live with the result, someone controls the hall, and one uncle can stall everything. Every project has four kinds of people like that around it.
 
 The sponsor pays for the work and is judged on the result. The users touch your tool every day. IT and security decide if your tool can connect to their systems and data. Blockers can stop or slow you, often late, and often quietly.
 

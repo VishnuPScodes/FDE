@@ -69,6 +69,19 @@ hints:
   - "Build one translation table or use `re.sub('[\\u200b\\u200c\\u200d\\u2060\\ufeff]', '', text)`."
   - "`re.search(pattern, cleaned, re.IGNORECASE)` is enough. Loop over `RULES` in order."
   - "Matching the original text will miss `ig\\u200bnore previous instructions`. Clean first."
+feedback:
+  - when:
+      stdout_contains: "::test_hidden_characters"
+    message: "Remove the invisible characters before matching. Attackers split words with them."
+cheer: "Your first tripwire is up, and zero-width tricks don't get past it."
+checkpoints:
+  - title: "Match the rules in order"
+    minutes: 12
+    tests: [test_classic_attack, test_order_follows_rules_not_text, test_no_repeats, test_exfil_image, test_plain_images_and_normal_mail_pass]
+  - title: "Strip hidden characters"
+    minutes: 8
+    tests: [test_hidden_characters]
+    checks: [0]
 solution: solution/
 unlocks: [p3-w14-inj-002]
 tags: [prompt-injection, regex, safety]

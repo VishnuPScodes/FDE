@@ -29,3 +29,4 @@ hints:
   - Read the JSON response body and confirm its status field is `ok`.
 unlocks: [p1-w03-http-002]
 tags: [http, rest, status-codes]
+cheer: "200, JSON body, content type. You read the whole reply, not just the number."

@@ -58,6 +58,24 @@ hints:
 - Split each line on spaces. A good line has exactly three parts.
 - Turn 'user=meena' into a key and value with split('=', 1). An empty value means skip the line.
 - The day is the part of the timestamp before the letter T.
+feedback:
+  - when:
+      stdout_contains: "assert 5 == 4"
+    message: "One line has an empty `user=`, and it was counted. Skip lines with no user."
+  - when:
+      stdout_contains: "IndexError"
+    message: "A line did not split the way you expected. Check that it has three parts before you read them."
+  - when:
+      stdout_contains: "not enough values to unpack"
+    message: "A line did not split the way you expected. Check that it has three parts before you unpack them."
+cheer: "Junk lines skipped, real events counted. Week 22 has its numbers."
+checkpoints:
+  - title: "Count events and users"
+    minutes: 12
+    tests: [test_counts]
+  - title: "Group by action and day"
+    minutes: 8
+    tests: [test_counts, test_by_action_and_day, test_empty]
 solution: solution/
 unlocks:
 - p5-w21-cap-006

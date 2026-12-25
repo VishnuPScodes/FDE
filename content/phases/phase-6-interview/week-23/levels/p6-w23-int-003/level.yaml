@@ -75,6 +75,27 @@ hints:
 - Keep a separate list (or deque) of timestamps for each key.
 - Before deciding, drop timestamps that are window_seconds or more in the past.
 - Only record the timestamp when you return True.
+feedback:
+  - when:
+      stdout_contains: "'RateLimiter' object has no attribute"
+    message: "Set everything `allow` uses on `self` inside `__init__`: the limit, the window, the clock and your timestamps."
+  - when:
+      stdout_contains: "KeyError"
+    message: "A new client key has no list yet. Use `defaultdict` or `setdefault`."
+  - when:
+      stdout_contains: "where False = allow('pune')"
+    message: "Surat used up Pune's limit. Keep a separate list of timestamps for each key."
+  - when:
+      stdout_contains: "where False = allow('k')"
+    message: "A rejected call used up a place. Record the timestamp only when you return `True`."
+cheer: "Rejected calls stay uncounted. That detail trips many people."
+checkpoints:
+  - title: "Limit and recover per key"
+    minutes: 15
+    tests: [test_limit_and_recover, test_keys_are_separate]
+  - title: "Leave rejected calls out"
+    minutes: 10
+    tests: [test_limit_and_recover, test_keys_are_separate, test_rejected_calls_do_not_count]
 solution: solution/
 unlocks:
 - p6-w23-int-004

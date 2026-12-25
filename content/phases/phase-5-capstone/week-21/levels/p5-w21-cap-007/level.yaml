@@ -149,6 +149,14 @@ hints:
 - 'Start broad: how did the first week go? Then ask what did not work.'
 - Meena only makes the request after she has told you the problem. Then ask how many, by when and what can move.
 - Don't promise anything during the questions. Your notes are where you write the impact.
+cheer: "You heard why before saying yes, and found what can move."
+checkpoints:
+  - title: "Run the check-in"
+    minutes: 12
+    checks: [0, 1, 2]
+  - title: "Write the change request"
+    minutes: 8
+    checks: [0, 1, 2, 3, 4, 5]
 solution: solution/
 unlocks:
 - p5-w21-cap-008

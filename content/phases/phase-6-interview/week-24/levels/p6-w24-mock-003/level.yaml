@@ -147,6 +147,14 @@ hints:
   - Ask what changed before you agree or push back. The reason matters.
   - Ask what the pilot has shown. A good result is your leverage.
   - Ask about budget and who else must agree, then sequence the two goals.
+cheer: "Goalposts moved, you stayed calm and reset the plan."
+checkpoints:
+  - title: "Run the conversation"
+    minutes: 12
+    checks: [0, 1, 2]
+  - title: "Write the reset plan"
+    minutes: 8
+    checks: [0, 1, 2, 3, 4, 5, 6]
 solution: solution/
 unlocks:
   - p6-w24-mock-004

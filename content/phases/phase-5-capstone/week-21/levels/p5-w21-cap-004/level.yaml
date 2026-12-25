@@ -63,6 +63,33 @@ hints:
 - Lower-case and strip the text first. Split it into words so 'ok' does not match inside 'book'.
 - Check confirm words and cancel words separately. If both match, the answer is unknown.
 - accuracy([]) must return 0.0, not crash with ZeroDivisionError.
+feedback:
+  - when:
+      stdout_contains: "assert None == 'confirm'"
+    message: "`classify_reply` gives back `None`. Return `confirm`, `cancel` or `unknown` every time."
+  - when:
+      stdout_contains: ">       assert classify_reply(\"  Yes \")"
+    message: "`  Yes ` has a capital and spaces around it. Strip and lower-case the text before you look for words."
+  - when:
+      stdout_contains: ">       assert classify_reply(\"yes but cancel"
+    message: "`yes but cancel the 5pm one` has a yes and a no word. Check for both, and return `unknown` if both are there."
+  - when:
+      stdout_contains: "assert 0.5 == 0.75"
+    message: "`no` on its own should be `cancel`. Add it to your cancel words."
+  - when:
+      stdout_contains: "ZeroDivisionError"
+    message: "`accuracy([])` must return `0.0`. Check for an empty list before you divide."
+cheer: "Unclear replies go to a person. Meena will trust that."
+checkpoints:
+  - title: "Button replies and words"
+    minutes: 10
+    tests: [test_buttons, test_words_any_case_and_spaces]
+  - title: "Hindi, Marathi and unclear replies"
+    minutes: 10
+    tests: [test_buttons, test_words_any_case_and_spaces, test_hindi_and_marathi, test_unclear_goes_to_human]
+  - title: "Score it with an eval"
+    minutes: 5
+    tests: [test_buttons, test_words_any_case_and_spaces, test_hindi_and_marathi, test_unclear_goes_to_human, test_accuracy]
 solution: solution/
 unlocks:
 - p5-w21-cap-005

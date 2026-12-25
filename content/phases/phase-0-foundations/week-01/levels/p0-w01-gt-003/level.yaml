@@ -9,7 +9,7 @@ estimated_minutes: 5
 type: terminal
 environment: git
 lesson: ../../lessons/07-git-basics.md
-task: 'Create and switch to a branch named `feature/welcome`. Add a welcome line to `README.md`, then stage and commit the change on that branch.'
+task: 'Create and switch to a branch named `feature/welcome`. Add the line `Welcome to the project` to `README.md`, then stage and commit the change on that branch.'
 starter_files:
   - path: README.md
     content: |
@@ -37,3 +37,4 @@ hints:
   - 'Edit README.md, then stage and commit your update.'
 unlocks: [p0-w01-gt-004]
 tags: [git, branch, switch]
+cheer: "Work on a branch, main left alone. Teammates will like you."

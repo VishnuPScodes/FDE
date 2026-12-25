@@ -31,6 +31,14 @@ checks:
 hints:
   - ElementTree tags include `{namespace}LocalName` when XML namespaces are present.
   - Compare the last part of each tag after splitting on `}`.
+feedback:
+  - when:
+      stdout_contains: "assert [] == ['c-9']"
+    message: "No IDs matched because each tag carries the namespace. Compare only the part after `}`."
+  - when:
+      stdout_contains: "assert None =="
+    message: "Your function returned nothing. Return a list of IDs."
+cheer: "Namespaces tamed, and no URL written into your code."
 solution: solution/
 unlocks: [p1-w06-etl-014]
 tags: [python, xml, namespaces, soap]

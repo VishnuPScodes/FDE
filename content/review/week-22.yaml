@@ -1,0 +1,81 @@
+- id: w22-measure-before-and-after-1
+  lesson: phases/phase-5-capstone/week-22/lessons/01-measure-before-and-after.md
+  prompt: "What makes a fair before-and-after comparison?"
+  options:
+    - "The same measure, counted the same way, over equal windows"
+    - "A two-week baseline set against the best eight weeks after launch"
+    - "Your estimate before and a count after"
+  answer: 0
+  why: "If the counting or the window changes too, you cannot tell what your system did."
+- id: w22-measure-before-and-after-2
+  lesson: phases/phase-5-capstone/week-22/lessons/01-measure-before-and-after.md
+  prompt: "No-shows go from 20% to 15%. How do you report it?"
+  options:
+    - "A drop of 5%, since 20 minus 15 is 5"
+    - "A drop of 5 percentage points, or a quarter"
+    - "A drop of 25 percentage points, since a quarter went away"
+  answer: 1
+  why: "20 minus 15 is 5 points, and 5 out of the original 20 is a 25% relative fall."
+- id: w22-measure-before-and-after-3
+  lesson: phases/phase-5-capstone/week-22/lessons/01-measure-before-and-after.md
+  prompt: "Your report leads with \"2,000 messages sent\". What is the problem?"
+  options:
+    - "The number is too small to impress anyone"
+    - "The number should be split by day first"
+    - "It counts activity, not what changed for the clinic"
+  answer: 2
+  why: "Sending messages is what the system did. Fewer no-shows is the outcome the customer cares about."
+- id: w22-harden-and-hand-over-1
+  lesson: phases/phase-5-capstone/week-22/lessons/02-harden-and-hand-over.md
+  prompt: "How do you choose what to fix before handover?"
+  options:
+    - "Start with the features you find most interesting to build and polish"
+    - "Fix the two or three problems that show up most in logs and messages"
+    - "Fix everything on your wish list, in the order you wrote it"
+  answer: 1
+  why: "Fix what users actually hit, and do not polish things nobody uses."
+- id: w22-harden-and-hand-over-2
+  lesson: phases/phase-5-capstone/week-22/lessons/02-harden-and-hand-over.md
+  prompt: "Who is the runbook written for?"
+  options:
+    - "Another developer who knows your stack"
+    - "Yourself, as a memory aid"
+    - "A non-engineer on a bad day"
+  answer: 2
+  why: "It uses plain steps the front desk can follow."
+- id: w22-harden-and-hand-over-3
+  lesson: phases/phase-5-capstone/week-22/lessons/02-harden-and-hand-over.md
+  prompt: "Your free hosting account is still in your own name at handover. What is the risk?"
+  options:
+    - "If your account expires, their system dies"
+    - "The customer is charged twice, by you and by the host"
+    - "The logs become unreadable"
+  answer: 0
+  why: "Handover includes moving accounts, keys and repo access."
+- id: w22-case-study-and-sign-off-1
+  lesson: phases/phase-5-capstone/week-22/lessons/03-case-study-and-sign-off.md
+  prompt: "Where should a case study start?"
+  options:
+    - "The customer's problem"
+    - "The list of technologies"
+    - "The deployment commands"
+  answer: 0
+  why: "It follows the work: context, discovery, then how you broke the problem down."
+- id: w22-case-study-and-sign-off-2
+  lesson: phases/phase-5-capstone/week-22/lessons/03-case-study-and-sign-off.md
+  prompt: "Which section do hiring managers read most closely?"
+  options:
+    - "The feature list"
+    - "The thank-you note"
+    - "What broke"
+  answer: 2
+  why: "It shows judgment: what went wrong, how you found it and what you changed."
+- id: w22-case-study-and-sign-off-3
+  lesson: phases/phase-5-capstone/week-22/lessons/03-case-study-and-sign-off.md
+  prompt: "Before you publish your customer's name and quote, what do you do?"
+  options:
+    - "Publish it and tell them later"
+    - "Ask their permission"
+    - "Change the quote so it sounds stronger"
+  answer: 1
+  why: "Ask first, and blur names and phone numbers in screenshots."

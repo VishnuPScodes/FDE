@@ -3,6 +3,7 @@ import { readFile, readdir, stat } from 'node:fs/promises';
 import { dirname, join, relative, resolve, sep } from 'node:path';
 import { validateCurriculum, validateLevel } from './validator';
 import { lintLesson } from './style-linter';
+import { PROJECT_MINUTES } from './schemas';
 import type { Curriculum, Level } from './schemas';
 
 export interface ContentValidationReport { errors: string[]; warnings: string[]; info: string[] }
@@ -58,6 +59,27 @@ export async function validateContent(contentDir = 'content'): Promise<ContentVa
         if (!(await stat(target)).isDirectory()) throw new Error('not a directory');
       } catch {
         report.errors.push(`${relative(root, file).split(sep).join('/')}: required ${requiredDir} directory is missing`);
+      }
+    }
+    const label = relative(root, file).split(sep).join('/');
+    if (data.estimated_minutes > 15 && data.estimated_minutes <= PROJECT_MINUTES && !data.checkpoints) report.warnings.push(`${label}: takes ${String(data.estimated_minutes)} minutes but has no checkpoints`);
+    data.checkpoints?.slice(0, -1).forEach((item) => {
+      if (!item.checks?.length && !item.tests?.length) report.warnings.push(`${label}: checkpoint "${item.title}" has no checks or tests, so it is only ticked when the whole level passes`);
+    });
+    data.checks.forEach((check, index) => {
+      // An unquoted "typ: JWT" in YAML is a mapping, and would show as [object Object].
+      const options = check.options;
+      if (Array.isArray(options) && options.some((option) => typeof option === 'object')) report.errors.push(`${label}: checks.${String(index)}.options has an entry that is not text; put quotes around it`);
+    });
+    const tests = new Set((data.checkpoints ?? []).flatMap((item) => item.tests ?? []));
+    if (tests.size) {
+      const sources = await Promise.all((data.starter_files ?? []).map(async (item) => {
+        if (item.content !== undefined) return item.content;
+        const source = item.from ? resolve(directory, item.from) : join(directory, 'starter', item.path);
+        return source.startsWith(`${root}${sep}`) && await exists(source) ? readFile(source, 'utf8') : '';
+      }));
+      for (const test of tests) {
+        if (!sources.some((source) => new RegExp(`def ${test}\\b`).test(source))) report.errors.push(`${label}: checkpoint test "${test}" is not in the starter files`);
       }
     }
     if (data.lesson) {

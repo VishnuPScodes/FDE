@@ -72,6 +72,7 @@ checks:
 hints:
 - Say their number back to them in the first sentence.
 - Pick the screen they use every day, not the one that looks best.
+cheer: "Two hours of reminder calls a day. You opened on their pain, not your features."
 solution: solution/
 unlocks:
 - p4-w19-adopt-005

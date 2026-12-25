@@ -58,6 +58,14 @@ hints:
   - Healthy payments error ratio is close to 0.0, and sometimes a single blip. During the incident it jumps above 0.1.
   - 'Try a threshold of 0.05 with for: 2m. A higher for: delays the page.'
   - 'Rule format is two lines: expr: <promql> > <number> and for: <minutes>m.'
+cheer: "Early, quiet before trouble, loud during it. That alert is worth having."
+checkpoints:
+  - title: "Write a valid rule that fires"
+    minutes: 9
+    checks: [0, 1]
+  - title: "No false alarms, and fire within 8 minutes"
+    minutes: 9
+    checks: [0, 1, 2, 3, 4]
 solution: solution/
 unlocks:
   - p2-w09-obs-010

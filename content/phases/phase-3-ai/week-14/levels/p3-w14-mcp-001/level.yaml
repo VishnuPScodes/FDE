@@ -32,6 +32,28 @@ hints:
   - "Check for the notification case with `\"id\" not in request`. An id of `0` or `None` still means a request."
   - "`params = request.get(\"params\") or {}` keeps the code safe when params is missing."
   - The version reply is the client's version only when you support it.
+feedback:
+  - when:
+      stdout_contains: "response must be a dict, got None"
+    message: "A request got no reply. Return ok() or err() for every message that has an id."
+  - when:
+      stdout_contains: "assert None == {'id': 0"
+    message: "0 is a real id. Check whether the id key exists, not whether its value is truthy."
+  - when:
+      stdout_contains: "assert 'Method not found' =="
+    message: "Add the method name to the message: Method not found: <method>."
+cheer: "Your server just shook hands. Any MCP client can now say hello to the claims system."
+checkpoints:
+  - title: "Answer initialize"
+    minutes: 12
+    tests: [test_handshake, test_supported_older_version_is_echoed, test_unknown_version_gets_latest]
+  - title: "Handle ping, unknown methods and notifications"
+    minutes: 10
+    tests: [test_ping, test_unknown_method, test_notifications_get_no_reply, test_zero_is_a_valid_id]
+  - title: "Reject invalid requests"
+    minutes: 8
+    tests: [test_invalid_requests]
+    checks: [0]
 solution: solution/
 unlocks: [p3-w14-mcp-002]
 tags: [mcp, json-rpc, insurance]

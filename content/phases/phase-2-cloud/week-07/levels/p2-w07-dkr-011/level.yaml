@@ -23,6 +23,7 @@ checks:
 hints:
   - Use docker network create backend.
   - Use docker volume create pgdata.
+cheer: "A road for the services and a shelf for the data."
 solution: solution/
 unlocks: [p2-w07-dkr-012]
 tags: [docker, network, volume]

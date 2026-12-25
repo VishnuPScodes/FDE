@@ -34,6 +34,7 @@ checks:
 hints:
 - A metric has a number, a direction and a time window.
 - The baseline should come from the customer's own records, not a guess.
+cheer: "A number, a time window and a source. Nobody can argue with that."
 solution: solution/
 unlocks:
 - p5-w20-cap-006

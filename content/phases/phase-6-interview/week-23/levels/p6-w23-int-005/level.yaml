@@ -128,6 +128,17 @@ hints:
 - 'Goal first: a number, a direction and a time frame. 12% to what, by when?'
 - 'Failed deliveries have causes: wrong address, customer not home, rider late. Your MVP should target one.'
 - Risks need mitigations. Use words like fallback or manual review.
+cheer: "Metric first, boxes second. That order is the whole round."
+checkpoints:
+  - title: "Frame the goal and data"
+    minutes: 10
+    checks: [0, 1, 2, 9, 10]
+  - title: "Constraints, MVP and architecture"
+    minutes: 10
+    checks: [3, 4, 5, 11, 12, 13]
+  - title: "Risks, rollout and finish"
+    minutes: 5
+    checks: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18]
 solution: solution/
 unlocks:
 - p6-w23-int-006

@@ -2,15 +2,18 @@
 title: "Discovery interviews: open questions and real numbers"
 week: 16
 module: discovery-interviews
+voice: zoya
 ---
 
 ## What you're about to do
 
-You'll interview three people in a chat: an operations manager, a CFO and a loan officer. Each one knows facts you need. They will only share them if you ask good questions. You have a limited number of turns, so every question counts.
+My first customer interview lasted an hour. I talked for fifty minutes of it, left very pleased, and knew nothing new.
+
+You'll do better. You'll interview three people in a chat: an operations manager, a CFO and a loan officer. Each one knows facts you need. They will only share them if you ask good questions. You have a limited number of turns, so every question counts.
 
 ## The idea
 
-A discovery interview is not a sales pitch. Your job is to learn how work happens today, where it hurts, and what it costs.
+A discovery interview is not a sales pitch. It is closer to a doctor's visit: find out where it hurts before you write any prescription. Your job is to learn how work happens today, where it hurts, and what it costs.
 
 Open questions get stories. They start with how, what, or "walk me through". Closed questions get yes or no. "Do you use Tally?" ends the conversation. "Walk me through what happens after an invoice is raised" opens it up.
 

@@ -35,3 +35,4 @@ hints:
   - 'Remove all three conflict marker lines, keep the combined status, then add and commit app.txt.'
 unlocks: [p0-w01-gt-005]
 tags: [git, merge, conflict]
+cheer: "A merge conflict, settled calmly. Plenty of people panic at that one."

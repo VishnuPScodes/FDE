@@ -111,7 +111,8 @@ function runOne(state: ShellState, line: string, stdin: string): ShellResult {
     // eslint-disable-next-line @typescript-eslint/prefer-nullish-coalescing -- empty string must fall back as well as undefined (shell semantics: empty arg/env is unset)
     const targetArg = args.find((arg) => !arg.startsWith('-')) || '.';
     const target = resolvePath(targetArg, state);
-    if (!Object.hasOwn(state.files, target))
+    if (!isDirectory(state, target) && Object.hasOwn(state.files, target)) return result(state, `${targetArg}\n`);
+    if (!isDirectory(state, target))
       return result(state, '', `ls: cannot access '${targetArg}': No such file or directory\n`, 2);
     const childPaths = [...Object.keys(state.files), ...state.directories];
     const children = [
@@ -315,11 +316,12 @@ function runTextCommand(
       // eslint-disable-next-line @typescript-eslint/prefer-nullish-coalescing -- empty string must fall back as well as undefined (shell semantics: empty arg/env is unset)
       `${lines.slice(0, Number(args.find((arg) => /^-\d+$/.test(arg))?.slice(1) || 10)).join('\n')}${lines.length ? '\n' : ''}`,
     );
-  if (command === 'wc')
-    return result(
-      state,
-      ` ${lines.length} ${content.split(/\s+/).filter(Boolean).length} ${new TextEncoder().encode(content).length}${file ? ` ${file}` : ''}\n`,
-    );
+  if (command === 'wc') {
+    const counts = { l: lines.length, w: content.split(/\s+/).filter(Boolean).length, c: new TextEncoder().encode(content).length };
+    const flags = args.filter((arg) => /^-[lwc]+$/.test(arg)).join('');
+    const shown = (['l', 'w', 'c'] as const).filter((key) => !flags || flags.includes(key)).map((key) => counts[key]);
+    return result(state, `${shown.join(' ')}${file ? ` ${file}` : ''}\n`);
+  }
   if (command === 'sort')
     return result(state, `${[...lines].sort().join('\n')}${lines.length ? '\n' : ''}`);
   if (command === 'uniq')

@@ -64,6 +64,7 @@ checks:
 hints:
   - A good goal has a number, a starting point and a date.
   - List each user separately and say what that person needs, not just their job title.
+cheer: "\"Waste time\" now has a number, a date and three officers attached."
 solution: solution/
 unlocks:
   - p4-w17-dec-002

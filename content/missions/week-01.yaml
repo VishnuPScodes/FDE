@@ -1,0 +1,52 @@
+- id: w01-python-basics-1
+  module: python-basics
+  title: "First words on a new machine"
+  customer: "Meera, refunds lead"
+  problem: "My team needs names and totals on screen instead of scribbled on paper."
+  reply: "Names, totals and a proper receipt line, right on the screen. No more scraps of paper."
+  levels: [p0-w01-py-001, p0-w01-py-002, p0-w01-py-003, p0-w01-py-004, p0-w01-py-005]
+- id: w01-python-basics-2
+  module: python-basics
+  title: "Sort the big bills"
+  customer: "Meera, refunds lead"
+  problem: "We cannot tell which bills need a second look without reading every one."
+  reply: "The big bills stand out now, and the GST comes out right. Thank you."
+  levels: [p0-w01-py-006, p0-w01-py-007, p0-w01-py-008, p0-w01-py-009, p0-w01-py-010]
+- id: w01-python-basics-3
+  module: python-basics
+  title: "Customer call: trust the totals"
+  customer: "Meera, refunds lead"
+  problem: "Orders arrive as a CSV file and I need totals my team can rely on."
+  reply: "It reads our CSV and a typed word no longer breaks it. I can trust these totals."
+  levels: [p0-w01-py-011, p0-w01-py-012, p0-w01-py-013, p0-w01-py-014, p0-w01-py-015]
+  finale: true
+- id: w01-git-basics-1
+  module: git-basics
+  title: "Keep a history of the project notes"
+  customer: "Meera, refunds lead"
+  problem: "Someone overwrote our project notes and nobody can say what changed."
+  reply: "Now I can see what changed and when. Nobody's overwriting our notes blind again."
+  levels: [p0-w01-gt-001, p0-w01-gt-002, p0-w01-gt-003]
+- id: w01-git-basics-2
+  module: git-basics
+  title: "Customer call: two people, one file"
+  customer: "Meera, refunds lead"
+  problem: "Two of my people changed the same line and now we are stuck."
+  reply: "Both edits survived, and the last one was reviewed before it went in. We're unstuck."
+  levels: [p0-w01-gt-004, p0-w01-gt-005, p0-w01-gt-006]
+  finale: true
+- id: w01-shell-basics-1
+  module: shell-basics
+  title: "Set up a handoff folder"
+  customer: "Meera, refunds lead"
+  problem: "The night shift has nowhere to leave notes on the server."
+  reply: "The night shift found the handoff note, with the owner's name on it. Thank you."
+  levels: [p0-w01-sh-001, p0-w01-sh-002, p0-w01-sh-003]
+- id: w01-shell-basics-2
+  module: shell-basics
+  title: "Customer call: how many urgent tickets?"
+  customer: "Meera, refunds lead"
+  problem: "I need the number of high-priority tickets before my nine o'clock call."
+  reply: "Two urgent tickets. That's exactly the number I needed before my call."
+  levels: [p0-w01-sh-004, p0-w01-sh-005, p0-w01-sh-006]
+  finale: true

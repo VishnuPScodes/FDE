@@ -24,6 +24,7 @@ checks:
 hints:
   - Build the image before starting a container from it.
   - Use --name, -d, -p, and -e options in docker run.
+cheer: "Named, detached, port mapped, environment set. A proper service."
 solution: solution/
 unlocks: [p2-w07-dkr-006]
 tags: [docker, run, ports, environment]

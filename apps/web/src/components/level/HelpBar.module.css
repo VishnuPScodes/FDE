@@ -1,0 +1,33 @@
+.bar { flex: none; display: flex; align-items: center; gap: 20px; height: 112px; padding: 10px clamp(16px, 3vw, 36px); padding-bottom: calc(10px + env(safe-area-inset-bottom)); border-top: 1px solid var(--border-default); background: var(--bg-surface); transition: background var(--transition-base); }
+.good { background: color-mix(in srgb, var(--color-success-500) 20%, var(--bg-surface)); }
+.bad { background: color-mix(in srgb, var(--color-warning-500) 15%, var(--bg-surface)); }
+.help { background: var(--bg-elevated); }
+
+.message { flex: 1; min-width: 0; height: 100%; display: flex; align-items: center; gap: 14px; }
+.message > svg { flex: none; }
+.words { min-width: 0; max-height: 100%; overflow-y: auto; }
+.words:focus { outline: none; }
+.fresh { animation: arrive .18s ease-out; }
+.title { display: block; color: var(--text-primary); font-size: 1.08rem; line-height: 1.35; }
+.good .title { color: var(--text-success); }
+.body { color: var(--text-primary); font-size: 1rem; line-height: 1.45; }
+.plain .body { color: var(--text-secondary); }
+.body code { white-space: pre-wrap; overflow-wrap: anywhere; }
+.body p, .body div { margin: 0; max-width: none; color: inherit; font-size: inherit; line-height: inherit; }
+
+.actions { flex: none; display: flex; align-items: center; justify-content: flex-end; gap: 8px; }
+.actions :global(.btn) { min-height: 48px; font-size: 1rem; }
+.actions :global(.btn-primary) { min-width: 148px; }
+.actions :global(.btn-ghost) { padding-inline: 14px; }
+
+@keyframes arrive { from { opacity: 0; transform: translateY(6px); } }
+
+@media (max-width: 768px) {
+  .bar { flex-direction: column; align-items: stretch; gap: 6px; height: calc(166px + env(safe-area-inset-bottom)); padding: 8px 14px calc(10px + env(safe-area-inset-bottom)); }
+  .message { flex: 1; min-height: 0; gap: 10px; }
+  .message > svg { width: 40px; height: 40px; }
+  .title { font-size: 1rem; }
+  .body { font-size: .94rem; line-height: 1.4; }
+  .actions { height: 48px; }
+  .actions :global(.btn-primary) { flex: 1; min-width: 0; }
+}

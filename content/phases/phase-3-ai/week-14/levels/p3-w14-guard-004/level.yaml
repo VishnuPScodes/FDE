@@ -68,6 +68,19 @@ hints:
   - "Keep a severity table: `{\"allow\": 0, \"escalate\": 1, \"block\": 2}` and take the highest."
   - "Do not stop at the first match. The audit log should list every rule that fired."
   - "Without `re.IGNORECASE`, `DISABLE the fraud check` slips through."
+feedback:
+  - when:
+      stdout_contains: "assert 'escalate' == 'block'"
+    message: "block is stricter than escalate. Look at every match before you pick the action."
+cheer: "Rules a risk officer can read, with reasons attached. That's auditable."
+checkpoints:
+  - title: "Match rules and collect reasons"
+    minutes: 15
+    tests: [test_allow, test_escalate, test_order_of_reasons_follows_rules, test_no_rules]
+  - title: "Let block win"
+    minutes: 10
+    tests: [test_block_beats_escalate_and_lists_all_reasons]
+    checks: [0]
 solution: solution/
 unlocks: [p3-w14-guard-005]
 tags: [guardrails, policy, audit]

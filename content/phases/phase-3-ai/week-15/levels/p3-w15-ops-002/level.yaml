@@ -137,6 +137,13 @@ hints:
   - "Redact the whole prompt first, then take `[:40]`. If you cut first, half a phone number can slip through."
   - "Write the regexes as raw strings, like `re.compile(r\"...\")`. Replace emails first, then phones."
   - "Open the span with `model` and `prompt_preview`, then add the token counts inside the `with` block once the call returns."
+feedback:
+  - when: { stdout_contains: "test_preview_is_cut_after_redaction" }
+    message: "Redact the whole prompt first, then cut to 40 characters. Cutting first can leave half a number behind."
+cheer: "The trace keeps the facts and forgets the phone number."
+checkpoints:
+  - { title: "Redact phones and emails", minutes: 10, tests: [test_redact_phone_and_email, test_redact_leaves_other_numbers] }
+  - { title: "Trace the model call", minutes: 15, tests: [test_redact_phone_and_email, test_redact_leaves_other_numbers, test_span_has_model_tokens_and_redacted_preview, test_preview_is_cut_after_redaction, test_failure_is_traced_and_raised] }
 solution: solution/
 unlocks: [p3-w15-ops-003]
 tags: [tracing, pii, llm-call]

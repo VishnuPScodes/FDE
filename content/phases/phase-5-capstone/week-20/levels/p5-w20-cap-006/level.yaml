@@ -81,6 +81,17 @@ checks:
 hints:
 - The Problem section should not mention apps, bots or AI. Describe the pain only.
 - 'Add a time window to the metric: in two weeks, over a four-week pilot, by month end.'
+cheer: "The pain is on paper with no app in sight. Harder than it looks."
+checkpoints:
+  - title: "Outline the problem and who feels it"
+    minutes: 10
+    checks: [0, 1, 5, 6]
+  - title: "Add the cost and the metric"
+    minutes: 10
+    checks: [2, 3, 4, 7, 8]
+  - title: "Read it aloud and finish"
+    minutes: 5
+    checks: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
 solution: solution/
 unlocks:
 - p5-w20-cap-007

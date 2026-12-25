@@ -127,6 +127,17 @@ hints:
   - The 20% sent back for missing pages may need no AI at all. A page-count and date-gap check before the officer sees the file is a strong MVP.
   - Keep a loan officer approving every decision. AI that rejects loans on its own is a regulatory and fairness risk.
   - Say your assumptions in Data and Constraints, since you cannot ask questions here.
+cheer: "Missing pages and slow checks, both handled in one plan."
+checkpoints:
+  - title: "Goal, users and data"
+    minutes: 10
+    checks: [0, 1, 2, 9, 10, 11, 17, 18]
+  - title: "Constraints, MVP and architecture"
+    minutes: 10
+    checks: [3, 4, 5, 12, 13, 14]
+  - title: "Risks, rollout and finish"
+    minutes: 5
+    checks: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20]
 solution: solution/
 unlocks:
   - p6-w24-mock-012

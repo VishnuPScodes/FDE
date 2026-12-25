@@ -37,6 +37,7 @@ checks:
 hints:
   - 2 people × 25 hours × ₹400 per hour, then × 12 months.
   - Hours, rupees and error rates beat adjectives.
+cheer: "That's a number a CFO can check on the back of an envelope."
 solution: solution/
 unlocks:
   - p4-w16-disc-011

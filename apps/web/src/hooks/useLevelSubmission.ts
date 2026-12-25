@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useAuth } from '../contexts/AuthContext';
-import { getProgress, saveProgress } from '../lib/progress';
+import { getLocalProgress, getProgress, saveProgress } from '../lib/progress';
+import type { ProgressRow } from '../lib/progress';
 
 /** Attempts and time recorded when a level was passed, for the pass banner. */
 export interface PassStats { attempts: number; timeSec: number }
@@ -26,7 +27,7 @@ interface Options {
  *
  * - restores attempts and time spent from saved progress
  * - marks the level passed when it was already passed on another device
- * - records each submission (attempts, hints, time) and syncs it when signed in
+ * - records each submission (attempts, hints, time); guests keep it in this browser
  */
 export function useLevelSubmission({ levelId, hintsUsed, onPassed }: Options) {
   const { session } = useAuth();
@@ -47,18 +48,18 @@ export function useLevelSubmission({ levelId, hintsUsed, onPassed }: Options) {
     setResults(null);
     setPassStats(null);
     setStatus('');
-    if (!token) return;
     let active = true;
-    void getProgress(token)
-      .then((rows) => {
-        if (!active) return;
-        const row = rows.find((item) => item.level_id === levelId);
-        attemptsRef.current = row?.attempts ?? 0;
-        setAttempts(attemptsRef.current);
-        timeBase.current = row?.time_spent_sec ?? 0;
-        if (row?.status === 'passed') onPassed();
-      })
-      .catch(() => undefined);
+    const restore = (rows: ProgressRow[]) => {
+      const row = rows.find((item) => item.level_id === levelId);
+      if (!active || !row) return;
+      // Never go backwards: an attempt may have been made while the server was answering.
+      attemptsRef.current = Math.max(attemptsRef.current, row.attempts);
+      setAttempts(attemptsRef.current);
+      timeBase.current = Math.max(timeBase.current, row.time_spent_sec);
+      if (row.status === 'passed') onPassed();
+    };
+    restore(getLocalProgress());
+    if (token) void getProgress(token).then(restore).catch(() => undefined);
     return () => {
       active = false;
     };
@@ -74,21 +75,19 @@ export function useLevelSubmission({ levelId, hintsUsed, onPassed }: Options) {
       const timeSpent = timeBase.current + Math.floor((Date.now() - startedAt.current) / 1000);
       setPassStats(passed ? { attempts: attemptsRef.current, timeSec: timeSpent } : null);
       if (passed) onPassed();
-      if (!token) {
-        setStatus(passed ? 'All checks passed. Sign in to sync progress across devices.' : 'Some checks need work. Your workspace is saved on this device.');
-        return passed;
-      }
       try {
-        await saveProgress(token, {
+        await saveProgress(token ?? null, {
           level_id: levelId,
           status: passed ? 'passed' : 'in_progress',
           attempts: attemptsRef.current,
           hints_used: hintsUsed,
           time_spent_sec: timeSpent,
         });
-        setStatus(passed ? 'Level passed. Progress saved.' : 'Some checks need work. Attempt saved.');
+        setStatus(token
+          ? passed ? 'Level passed. Progress saved.' : 'Some checks need work. Attempt saved.'
+          : passed ? 'Level passed. Saved in this browser.' : 'Some checks need work. Your work is saved in this browser.');
       } catch {
-        setStatus(passed ? 'Checks passed, but progress could not sync. It will be kept on this device.' : 'Some checks need work. Progress could not sync right now.');
+        setStatus(passed ? 'Level passed. It is saved on this device and will sync when you reconnect.' : 'Some checks need work. Your attempt will sync when you reconnect.');
       }
       return passed;
     },

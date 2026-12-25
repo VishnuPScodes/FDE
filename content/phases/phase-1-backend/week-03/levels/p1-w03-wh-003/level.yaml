@@ -21,3 +21,4 @@ hints:
   - After seeing the 401, use Generate HMAC signature again and resend.
 unlocks: [p1-w03-wh-004]
 tags: [webhooks, hmac, integrity, security]
+cheer: "One edit broke the signature, exactly as it should."

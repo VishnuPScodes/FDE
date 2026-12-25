@@ -22,3 +22,4 @@ hints:
 solution: solution/
 unlocks: [p0-w01-sh-003]
 tags: [shell, mkdir, cd, paths]
+cheer: "A new folder, and you're inside it. No mouse needed."

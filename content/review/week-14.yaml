@@ -1,0 +1,78 @@
+- id: w14-mcp-servers-1
+  lesson: phases/phase-3-ai/week-14/lessons/01-mcp-servers.md
+  prompt: 'A JSON-RPC message arrives with a `method` but no `id`. What should your server do?'
+  options:
+    - 'Answer with an error'
+    - 'Answer with `id: null`'
+    - 'Send nothing back'
+  answer: 2
+  why: 'A message with no id is a notification, and you never answer a notification.'
+- id: w14-mcp-servers-2
+  lesson: phases/phase-3-ai/week-14/lessons/01-mcp-servers.md
+  prompt: 'A tool ran but raised an error. What goes back to the client?'
+  options:
+    - 'A normal result with `"isError": true`'
+    - 'Error `-32601`'
+    - 'Nothing'
+  answer: 0
+  why: 'The request itself was fine, so the model gets a result it can read and act on.'
+- id: w14-mcp-servers-3
+  lesson: phases/phase-3-ai/week-14/lessons/01-mcp-servers.md
+  prompt: 'A bot lacks the scope to approve claims. Where must the scope be checked?'
+  options:
+    - 'Only in `tools/list`, by hiding the tool'
+    - 'On `tools/call`, before the tool runs'
+    - 'In the tool description'
+  answer: 1
+  why: 'A client can call a tool it was never shown, so hiding it is not enough.'
+- id: w14-prompt-injection-1
+  lesson: phases/phase-3-ai/week-14/lessons/02-prompt-injection.md
+  prompt: 'What is prompt injection?'
+  options:
+    - 'A prompt that is too long for the context window'
+    - 'Instructions hidden in data the model reads'
+    - 'Code injected into your database query'
+  answer: 1
+  why: 'The model cannot reliably tell your instructions apart from instructions inside the data.'
+- id: w14-prompt-injection-2
+  lesson: phases/phase-3-ai/week-14/lessons/02-prompt-injection.md
+  prompt: 'Why escape `<` and `>` inside untrusted text?'
+  options:
+    - 'So the model reads it faster'
+    - 'So the text uses fewer tokens'
+    - 'So the text cannot close your tag early'
+  answer: 2
+  why: 'Without escaping, a `</untrusted>` in the text would step outside the box.'
+- id: w14-prompt-injection-3
+  lesson: phases/phase-3-ai/week-14/lessons/02-prompt-injection.md
+  prompt: 'How can a markdown image in a model answer leak data?'
+  options:
+    - 'Its URL can carry the secret out'
+    - 'Images use up the context window'
+    - 'The model stores the image on its server'
+  answer: 0
+  why: 'To show the image, the browser fetches the URL, so the attacker''s host receives the secret.'
+- id: w14-guardrails-1
+  lesson: phases/phase-3-ai/week-14/lessons/03-guardrails.md
+  prompt: 'Why redact Aadhaar numbers before phone numbers?'
+  options:
+    - 'Aadhaar numbers are more common'
+    - 'Its 12 digits contain 10 digits'
+    - 'Regex can only run rules alphabetically'
+  answer: 1
+  why: 'Ten of those digits can look like a mobile number, so a phone rule that runs first can cut a piece out.'
+- id: w14-guardrails-2
+  lesson: phases/phase-3-ai/week-14/lessons/03-guardrails.md
+  prompt: 'The model''s JSON is missing a key. What should the next request include?'
+  options:
+    - 'The same prompt again'
+    - 'A request to try harder'
+    - 'The exact error'
+  answer: 2
+  why: 'The model can only fix what you tell it was wrong.'
+- id: w14-guardrails-3
+  lesson: phases/phase-3-ai/week-14/lessons/03-guardrails.md
+  prompt: 'One message matches both a `block` rule and an `escalate` rule. What is the action?'
+  options: ['`block`', '`escalate`', '`allow`']
+  answer: 0
+  why: 'The strictest match wins: block, then escalate, then allow.'

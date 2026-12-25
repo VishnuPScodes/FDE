@@ -108,6 +108,17 @@ hints:
 - Say what went wrong in numbers. How many reminders failed, and why?
 - Name your own actions in order, such as checked the logs, asked the front desk, rewrote the templates and tested them.
 - End with a result number and what you would do differently next time.
+cheer: "From \"it didn't work well\" to a story with your name on it."
+checkpoints:
+  - title: "Set the situation and task"
+    minutes: 8
+    checks: [0, 1, 6, 7]
+  - title: "Make Action the longest part"
+    minutes: 10
+    checks: [2, 8, 9]
+  - title: "Result, lesson and finish"
+    minutes: 7
+    checks: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14]
 solution: solution/
 unlocks:
 - p6-w23-int-015

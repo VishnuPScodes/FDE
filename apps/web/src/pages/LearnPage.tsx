@@ -2,9 +2,11 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Link, NavigationType, useNavigationType, useSearchParams } from 'react-router-dom';
 import type { CurriculumPhase, LevelMeta } from '../lib/content-loader';
 import { useCourse } from '../hooks/useCourse';
+import { useMissions } from '../hooks/useMissions';
 import { useProgress } from '../hooks/useProgress';
 import { isCoreLevel, orderedCoreLevels, readLastLevelId, resumeLevel } from '../lib/engagement';
 import { formatModuleName } from '../lib/format';
+import type { Mission } from '../lib/missions';
 import { PHASE_INFO } from '../prerender/phase-info';
 import Icon from '../components/Icon';
 import ZoyaAvatar from '../components/ZoyaAvatar';
@@ -16,6 +18,7 @@ const MAX_RESULTS = 50;
 export default function LearnPage() {
   const { curriculum, levels, loading, error } = useCourse();
   const { passed } = useProgress();
+  const missions = useMissions();
   const [params, setParams] = useSearchParams();
   const navigationType = useNavigationType();
   const [query, setQuery] = useState('');
@@ -96,6 +99,7 @@ export default function LearnPage() {
               key={phase.id}
               phase={phase}
               levels={levels}
+              missions={missions}
               passed={passed}
               currentModule={current?.module}
               expanded={expandedPhase === phase.id}
@@ -133,9 +137,10 @@ function SearchResults({ query, levels, passed }: { query: string; levels: Level
   );
 }
 
-function PhaseAccordion({ phase, levels, passed, currentModule, expanded, onToggle }: {
+function PhaseAccordion({ phase, levels, missions, passed, currentModule, expanded, onToggle }: {
   phase: CurriculumPhase;
   levels: LevelMeta[];
+  missions: Mission[];
   passed: ReadonlySet<string>;
   currentModule: string | undefined;
   expanded: boolean;
@@ -173,13 +178,32 @@ function PhaseAccordion({ phase, levels, passed, currentModule, expanded, onTogg
                   const ownDone = own.filter((level) => passed.has(level.id)).length;
                   const complete = own.length > 0 && ownDone === own.length;
                   const here = mod === currentModule;
+                  const topicMissions = missions.filter((mission) => mission.module === mod);
                   return (
-                    <Link key={mod} to={`/learn/module/${mod}`} className={`${styles.topic} ${here ? styles.topicHere : ''}`} style={{ '--done': own.length ? ownDone / own.length : 0 } as React.CSSProperties}>
-                      {here && zoya && <span className={styles.topicZoya}><ZoyaAvatar size={58} /></span>}
-                      <span className={styles.topicState}>{here ? 'You are here' : complete ? <><Icon name="check" size={18} /> Done</> : ''}</span>
-                      <strong>{formatModuleName(mod)}</strong>
-                      <span className={styles.topicCount}>{own.length === 0 ? 'Coming soon' : `${ownDone} of ${own.length}`}</span>
-                    </Link>
+                    <div key={mod} className={`${styles.topic} ${here ? styles.topicHere : ''}`} style={{ '--done': own.length ? ownDone / own.length : 0 } as React.CSSProperties}>
+                      <Link to={`/learn/module/${mod}`} className={styles.topicLink}>
+                        {here && zoya && <span className={styles.topicZoya}><ZoyaAvatar size={58} /></span>}
+                        <span className={styles.topicState}>{here ? 'You are here' : complete ? <><Icon name="check" size={18} /> Done</> : ''}</span>
+                        <strong>{formatModuleName(mod)}</strong>
+                        <span className={styles.topicCount}>{own.length === 0 ? 'Coming soon' : `${ownDone} of ${own.length}`}</span>
+                      </Link>
+                      {topicMissions.length > 0 && (
+                        <ol className={styles.missionList} aria-label={`Missions in ${formatModuleName(mod)}`}>
+                          {topicMissions.map((mission) => {
+                            const passedHere = mission.levels.filter((id) => passed.has(id)).length;
+                            const finished = passedHere === mission.levels.length;
+                            return (
+                              <li key={mission.id}>
+                                <Link to={`/learn/module/${mod}#${mission.id}`}>
+                                  <span>{mission.title}</span>
+                                  <small>{finished ? <><Icon name="check" size={16} /><span className="sr-only">Done</span></> : passedHere > 0 ? `${passedHere} of ${mission.levels.length}` : <>{mission.levels.length}<span className="sr-only"> levels</span></>}</small>
+                                </Link>
+                              </li>
+                            );
+                          })}
+                        </ol>
+                      )}
+                    </div>
                   );
                 })}
               </div>

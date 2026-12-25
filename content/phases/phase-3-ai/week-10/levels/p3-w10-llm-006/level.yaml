@@ -68,6 +68,14 @@ checks:
 hints:
 - Build new dicts instead of editing the ones in `history`, so the caller's data stays untouched.
 - Before appending, look at `turns[-1]["role"]`. If it matches, join the content instead of adding a new turn.
+feedback:
+  - when:
+      stdout_contains: "{'role': 'system', 'content': ''} !="
+    message: "An empty system turn got in. Add it only when it has text after stripping."
+  - when:
+      stdout_contains: "assert None =="
+    message: "Your function returned nothing. Return the list of messages."
+cheer: "A clean messages list. That avoids a whole family of 400 errors."
 solution: solution/
 unlocks:
 - p3-w10-llm-007

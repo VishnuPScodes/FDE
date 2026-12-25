@@ -71,6 +71,24 @@ hints:
 - Loop over the attempts. Return as soon as send() works, and catch the exception otherwise.
 - 'Double the delay after every failure: 1, 2, 4. Only sleep when another attempt is still coming.'
 - On the last attempt use a bare raise so the original error reaches the caller.
+feedback:
+  - when:
+      stdout_contains: "[1, 1, 1] =="
+    message: "The wait stays at 1 second. Double the delay after each failure: 1, 2, 4."
+  - when:
+      stdout_contains: "[1, 2, 4] == [1, 2]"
+    message: "You slept after the last attempt. Nothing follows it, so raise straight away."
+  - when:
+      stdout_contains: "exceptions must derive from BaseException"
+    message: "With zero attempts there is no error to re-raise. Check `max_attempts < 1` first and raise `ValueError`."
+cheer: "1, 2, 4, then give up loudly. Your sends can take a bad day now."
+checkpoints:
+  - title: "Return the first success"
+    minutes: 10
+    tests: [test_first_try_no_sleep]
+  - title: "Back off and give up properly"
+    minutes: 10
+    tests: [test_first_try_no_sleep, test_backoff_doubles, test_gives_up_with_last_error, test_bad_attempts]
 solution: solution/
 unlocks:
 - p5-w21-cap-002

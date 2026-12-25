@@ -6,7 +6,7 @@ export default function PrivacyPage() {
       <div className={styles.container}>
         <a href="/" className={styles.backLink}>← Back to home</a>
         <h1>Privacy Notice</h1>
-        <p className={styles.lastUpdated}>Last updated: October 2026 · Version 1.0</p>
+        <p className={styles.lastUpdated}>Last updated: December 2026 · Version 1.0</p>
 
         <section>
           <h2>What we collect and why</h2>
@@ -32,6 +32,12 @@ export default function PrivacyPage() {
           <p>
             We also store your learning progress (which levels you've completed, how many attempts,
             hints used, time spent) and code submissions (capped at 20 KB each, last 5 per level).
+          </p>
+          <p>
+            You can try the first five levels without an account. Until you sign in, your progress,
+            streak and review answers stay in your browser and are not sent to us. When you sign in or
+            create an account, we move that progress into your account and store it with the rest of
+            your learning data. If you never do, clearing this site's data in your browser removes it.
           </p>
         </section>
 

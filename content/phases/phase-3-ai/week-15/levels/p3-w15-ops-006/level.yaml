@@ -86,6 +86,17 @@ hints:
   - "Sort a copy with `sorted(values)` so the caller's list is not changed."
   - "`math.ceil(p / 100 * n)` gives the rank. For `p = 0` it gives 0, so use `max(1, ...)`."
   - "`slo_ok` must look at the p95, not the mean. One 3-second call in twenty should not hide behind a good average."
+feedback:
+  - when: { stdout_contains: "test_percentile_nearest_rank" }
+    message: "Nearest rank rounds up. Use `max(1, math.ceil(p / 100 * n))`, then subtract 1 for the list index."
+  - when: { stdout_contains: "test_percentile_does_not_need_sorted_input_or_change_it" }
+    message: "Use `sorted(values)`, which makes a copy. `values.sort()` changes the caller's list."
+  - when: { stdout_contains: "test_slo" }
+    message: "Compare the p95 with the limit, not the mean. An empty list counts as `True`."
+cheer: "Now the one in twenty who waited has a number of their own."
+checkpoints:
+  - { title: "Find a percentile", minutes: 10, tests: [test_percentile_nearest_rank, test_percentile_does_not_need_sorted_input_or_change_it, test_percentile_empty] }
+  - { title: "Summarise and check the SLO", minutes: 10, tests: [test_percentile_nearest_rank, test_percentile_does_not_need_sorted_input_or_change_it, test_percentile_empty, test_summary_shows_the_slow_tail, test_p95_catches_two_slow_calls, test_summary_empty, test_slo] }
 solution: solution/
 unlocks: [p3-w15-ops-007]
 tags: [latency, percentile, slo]

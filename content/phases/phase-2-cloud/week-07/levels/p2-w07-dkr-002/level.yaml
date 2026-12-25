@@ -24,6 +24,7 @@ checks:
 hints:
   - Add USER 10001 after copying the application.
   - Build the Dockerfile with the tag safe:local.
+cheer: "UID 10001, not root. The security reviewer just relaxed a little."
 solution: solution/
 unlocks: [p2-w07-dkr-003]
 tags: [docker, security, non-root]

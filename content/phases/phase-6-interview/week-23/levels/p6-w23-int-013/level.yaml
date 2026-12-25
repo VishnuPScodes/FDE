@@ -116,6 +116,14 @@ hints:
 - Start with why he is doubtful. His answer tells you what to avoid.
 - Ask how the count works today, then how big the mismatch is.
 - Ask what would change his mind. Use his own words in your plan.
+cheer: "No pitch, and Suresh told you why he doubts it."
+checkpoints:
+  - title: "Run the conversation"
+    minutes: 12
+    checks: [0, 1, 2]
+  - title: "Write the plan"
+    minutes: 8
+    checks: [0, 1, 2, 3, 4, 5, 6]
 solution: solution/
 unlocks:
 - p6-w23-int-014

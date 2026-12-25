@@ -26,3 +26,4 @@ hints:
   - Keep production credentials on a server and out of source control.
 unlocks: [p1-w04-sm-002]
 tags: [secrets, oauth, security]
+cheer: "The secret stays on the server, where browsers cannot peek."

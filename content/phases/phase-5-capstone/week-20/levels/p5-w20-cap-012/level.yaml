@@ -3,7 +3,7 @@ title: Rank candidate customers in code
 phase: 5
 week: 20
 module: capstone-discovery
-order: 7
+order: 3
 difficulty: 3
 estimated_minutes: 20
 type: code
@@ -68,9 +68,42 @@ hints:
 - Add points for each good sign and subtract for a long review. Booleans can sit directly inside if statements.
 - sorted() with a key of (-score, name) puts the best score first and breaks ties alphabetically.
 - Check the empty list and the minimum score before you return a name.
+feedback:
+  - when:
+      stdout_contains: "assert None == 0"
+    message: "`customer_score` gives back `None`. End it with `return score`."
+  - when:
+      stdout_contains: "assert None == 'Clinic'"
+    message: "`best_customer` gives back `None` for a customer who scores 6. Return the best one's name."
+  - when:
+      stdout_contains: "assert 0 == -3"
+    message: "A security review longer than 2 weeks takes 3 points away. Your score ignores `review_weeks`."
+  - when:
+      stdout_contains: "IndexError"
+    message: "Check for an empty list before you read the first candidate: `best_customer([])` returns `None`."
+  - when:
+      stdout_contains: "argument is empty"
+    message: "`max()` cannot work on an empty list. Return `None` first when there are no candidates."
+  - when:
+      stdout_contains: "assert 'Zeta' == 'Alpha'"
+    message: "Zeta and Alpha score the same, so the name that comes first alphabetically wins. Sort by `(-score, name)`."
+  - when:
+      stdout_contains: "assert None == 'Alpha'"
+    message: "A best score of exactly 2 is still workable. Return `None` only when it is below 2."
+  - when:
+      stdout_contains: "assert 'A' is None"
+    message: "The best score here is 0, so nobody is workable. Return `None` when it is below 2."
+cheer: "Your gut feeling is now a function with tests."
+checkpoints:
+  - title: "Score one candidate"
+    minutes: 10
+    tests: [test_score_rules]
+  - title: "Pick the best one"
+    minutes: 10
+    tests: [test_score_rules, test_best_customer, test_tie_goes_alphabetical, test_nothing_workable]
 solution: solution/
 unlocks:
-- p5-w20-cap-005
+- p5-w20-cap-010
 tags:
 - capstone
 - python

@@ -25,6 +25,7 @@ starter_files:
 
       def test_currency_and_precision():
           assert rupees_to_paise("₹1,234.50") == 123450
+          assert rupees_to_paise("₹19.99") == 1999
 
       def test_blank_is_rejected():
           with pytest.raises(ValueError):
@@ -35,6 +36,17 @@ checks:
 hints:
   - Remove the rupee sign and grouping commas, then parse with `Decimal`.
   - Multiply by 100 and convert to `int`; check for an empty string first.
+feedback:
+  - when:
+      stdout_contains: "assert 1998 == 1999"
+    message: "One paisa went missing. A float cannot hold 19.99 exactly, so parse with `Decimal`."
+  - when:
+      stdout_contains: "assert None =="
+    message: "Your function returned nothing. Return the amount in paise as an integer."
+  - when:
+      stdout_contains: "DID NOT RAISE"
+    message: "A blank amount was accepted. Raise `ValueError` for it, never return zero."
+cheer: "Exact paise, and a blank that refuses to become zero. Finance will like you."
 solution: solution/
 unlocks: [p1-w06-etl-004]
 tags: [python, data-quality, money]

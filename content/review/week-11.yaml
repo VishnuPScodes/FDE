@@ -1,0 +1,78 @@
+- id: w11-parsing-and-chunking-1
+  lesson: phases/phase-3-ai/week-11/lessons/01-parsing-and-chunking.md
+  prompt: 'You chunk a circular with `size=4` and `overlap=1`. How many words later does the next chunk start?'
+  options: ['4', '3', '1']
+  answer: 1
+  why: 'The window moves forward by size minus overlap, so 4 - 1 = 3 words.'
+- id: w11-parsing-and-chunking-2
+  lesson: phases/phase-3-ai/week-11/lessons/01-parsing-and-chunking.md
+  prompt: 'Why do chunks overlap?'
+  options:
+    - 'So a rule that crosses a boundary appears whole in at least one chunk'
+    - 'So the index ends up with fewer chunks to search'
+    - 'So the page markers are removed from the text'
+  answer: 0
+  why: 'With no overlap, a rule split across two chunks is complete in neither one.'
+- id: w11-parsing-and-chunking-3
+  lesson: phases/phase-3-ai/week-11/lessons/01-parsing-and-chunking.md
+  prompt: 'A PDF gives you `pay-` at the end of one line and `ment` on the next. Which fix rejoins `payment` and leaves `co-operative` alone?'
+  options:
+    - 'Delete every hyphen in the text'
+    - 'Replace every line break with a space, then search'
+    - 'Join only where a hyphen sits right before a line break'
+  answer: 2
+  why: 'Real hyphens sit inside a line, so only a hyphen followed by a line break is a split word.'
+- id: w11-embeddings-and-vector-search-1
+  lesson: phases/phase-3-ai/week-11/lessons/02-embeddings-and-vector-search.md
+  prompt: 'What does cosine similarity compare?'
+  options:
+    - 'How long the two vectors are'
+    - 'The angle between the two vectors'
+    - 'How many characters the two texts share'
+  answer: 1
+  why: 'Dividing by both lengths leaves only direction, so a long document does not win just for being long.'
+- id: w11-embeddings-and-vector-search-2
+  lesson: phases/phase-3-ai/week-11/lessons/02-embeddings-and-vector-search.md
+  prompt: 'A support bot must only quote Karnataka policies. What order should search use?'
+  options:
+    - 'Filter by state first, then rank'
+    - 'Rank everything, take the top k, then filter'
+    - 'Rank, then let the model ignore other states'
+  answer: 0
+  why: 'Filtering after the top k can leave fewer than k results, or none.'
+- id: w11-embeddings-and-vector-search-3
+  lesson: phases/phase-3-ai/week-11/lessons/02-embeddings-and-vector-search.md
+  prompt: 'Why use `zlib.crc32` instead of `hash()` for the toy embedding?'
+  options:
+    - 'It understands the meaning of words'
+    - 'It gives longer vectors'
+    - 'It gives the same value on every run'
+  answer: 2
+  why: 'Python changes string hashes between runs, so your search results would change after a restart.'
+- id: w11-hybrid-search-and-citations-1
+  lesson: phases/phase-3-ai/week-11/lessons/03-hybrid-search-and-citations.md
+  prompt: 'Why does Reciprocal Rank Fusion use ranks instead of adding the scores?'
+  options:
+    - 'Ranks are slower to compute but more exact'
+    - 'BM25 and cosine scores are on different scales'
+    - 'Cosine search does not produce any scores'
+  answer: 1
+  why: 'A BM25 score of 9 and a cosine of 0.8 cannot be added in a meaningful way.'
+- id: w11-hybrid-search-and-citations-2
+  lesson: phases/phase-3-ai/week-11/lessons/03-hybrid-search-and-citations.md
+  prompt: 'A question mentions `GSTR-3B` and vector search returns a `GSTR-1` chunk. What helps most?'
+  options:
+    - 'Add keyword search with BM25'
+    - 'Make the chunks much longer'
+    - 'Ask the model to guess the right form'
+  answer: 0
+  why: 'Keyword search matches exact terms, which embeddings can blur.'
+- id: w11-hybrid-search-and-citations-3
+  lesson: phases/phase-3-ai/week-11/lessons/03-hybrid-search-and-citations.md
+  prompt: 'An answer cites `[upi#9]`, but the prompt held only `upi#3` and `upi#7`. What is this?'
+  options:
+    - 'A valid citation, since it has the right format'
+    - 'A reranking tie'
+    - 'A made-up source that your code should flag'
+  answer: 2
+  why: 'A citation is only real if its id was in the chunks you sent.'

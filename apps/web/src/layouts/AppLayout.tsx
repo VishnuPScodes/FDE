@@ -1,15 +1,18 @@
-import { Suspense, useEffect, useRef } from 'react';
+import { Suspense, useEffect, useRef, useState } from 'react';
 import { Link, Outlet, NavLink, useLocation, useNavigate } from 'react-router-dom';
 import Icon from '../components/Icon';
 import type { IconName } from '../components/Icon';
 import { useAuth } from '../contexts/AuthContext';
 import { useTheme } from '../contexts/ThemeContext';
+import { useCourse } from '../hooks/useCourse';
 import { useDailyGoal } from '../hooks/useDailyGoal';
+import { useLearningState } from '../hooks/useLearningState';
 import { useOnlineStatus } from '../hooks/useOnlineStatus';
 import { useProgress } from '../hooks/useProgress';
 import { useScrollMemory } from '../hooks/useScrollMemory';
-import { dayStreak, passedToday } from '../lib/engagement';
-import { getProgress } from '../lib/progress';
+import { GOAL_MINUTES, minutesToday, streakInfo } from '../lib/engagement';
+import { canGuestOpen, signUpPath } from '../lib/guest';
+import { flushProgress, getProgress } from '../lib/progress';
 import styles from './AppLayout.module.css';
 
 const NAV_ITEMS: { to: string; id: string; icon: IconName; label: string }[] = [
@@ -20,32 +23,47 @@ const NAV_ITEMS: { to: string; id: string; icon: IconName; label: string }[] = [
 ];
 
 export default function AppLayout() {
-  const { profile, session, signOut } = useAuth();
+  const { profile, session, isGuest, signOut } = useAuth();
   const { theme, toggleTheme } = useTheme();
   const navigate = useNavigate();
   const { pathname } = useLocation();
   const online = useOnlineStatus();
   const { rows } = useProgress();
-  const [goal] = useDailyGoal();
+  const { levels } = useCourse();
+  const { state } = useLearningState();
+  const [goalCode] = useDailyGoal();
+  const [signOutError, setSignOutError] = useState('');
   const mainRef = useRef<HTMLElement>(null);
   useScrollMemory(mainRef);
 
-  // Pull server progress into the local mirror; every page reads it from there.
+  // Pull server progress into the local mirror, which every page reads, then
+  // send anything that never got there: offline passes and adopted guest ones.
+  const token = session?.access_token;
   useEffect(() => {
-    if (session?.access_token && online) void getProgress(session.access_token).catch(() => undefined);
-  }, [session?.access_token, online]);
+    if (!token || !online) return;
+    void getProgress(token)
+      .catch(() => undefined)
+      .then(() => flushProgress(token))
+      .catch(() => undefined);
+  }, [token, online]);
 
   const handleSignOut = async () => {
-    await signOut();
-    void navigate('/');
+    setSignOutError('');
+    try {
+      await signOut();
+      void navigate('/');
+    } catch (err) {
+      setSignOutError(err instanceof Error ? err.message : 'Could not sign you out. Please try again.');
+    }
   };
 
   const focusMode = pathname.startsWith('/level/');
-  const streak = dayStreak(rows);
-  const today = passedToday(rows);
+  const { current: streak, activeToday } = streakInfo(rows, state);
+  const goal = GOAL_MINUTES[goalCode] ?? 10;
+  const today = Math.round(minutesToday(rows, levels, state));
   const goalDone = today >= goal;
-  const isActive = (to: string) => pathname.startsWith(to) || (to === '/learn' && focusMode);
-  const items = profile?.role === 'admin' ? [...NAV_ITEMS, { to: '/admin', id: 'admin', icon: 'shield' as const, label: 'Admin' }] : NAV_ITEMS;
+  const isActive = (to: string) => pathname.startsWith(to) || (to === '/learn' && focusMode) || (to === '/dashboard' && pathname.startsWith('/review'));
+  const items = profile?.role === 'admin' ? [...NAV_ITEMS, { to: '/admin', id: 'admin', icon: 'shield' as const, label: 'Admin' }] : isGuest ? NAV_ITEMS.filter((item) => canGuestOpen(item.to)) : NAV_ITEMS;
 
   return (
     <div className={`${styles.layout} ${focusMode ? styles.focus : ''}`}>
@@ -57,10 +75,10 @@ export default function AppLayout() {
           </NavLink>
         </div>
         <div className={styles.headerRight}>
-          <Link to="/dashboard" className={`${styles.chip} ${streak > 0 && today > 0 ? styles.chipLit : ''}`} aria-label={`${streak} day streak`} title={streak === 0 ? 'Pass a level to start a streak' : today > 0 ? `${streak} day streak` : `${streak} day streak. Pass a level today to extend it`}>
+          <Link to="/dashboard" className={`${styles.chip} ${streak > 0 && activeToday ? styles.chipLit : ''}`} aria-label={`${streak} day streak`} title={streak === 0 ? 'Pass a level or do a review to start a streak' : activeToday ? `${streak} day streak` : `${streak} day streak. A level or a review today adds to it`}>
             <Icon name="flame" size={20} />{streak}
           </Link>
-          <Link to="/dashboard" className={`${styles.chip} ${goalDone ? styles.chipDone : ''}`} aria-label={`Daily goal: ${today} of ${goal} levels`} title="Levels passed today">
+          <Link to="/dashboard" className={`${styles.chip} ${goalDone ? styles.chipDone : ''}`} aria-label={`Daily goal: ${today} of ${goal} minutes`} title="Minutes learned today">
             <Icon name={goalDone ? 'check' : 'target'} size={20} />{today}/{goal}
           </Link>
           <button
@@ -71,6 +89,7 @@ export default function AppLayout() {
           >
             <Icon name={theme === 'dark' ? 'sun' : 'moon'} size={20} />
           </button>
+          {isGuest && <Link to={signUpPath(pathname)} className={styles.saveBtn} id="save-progress">Save progress</Link>}
           {profile && (
             <NavLink to="/profile" className={styles.avatar} id="user-avatar" aria-label="Your profile">
               {profile.avatar_url ? (
@@ -92,7 +111,7 @@ export default function AppLayout() {
 
       {!online && (
         <div className={styles.offlineBanner} role="status" id="offline-indicator">
-          You are offline. Progress is saved in this browser and will sync when you reconnect.
+          {isGuest ? 'You are offline. Your progress is saved in this browser.' : 'You are offline. Progress is saved in this browser and will sync when you reconnect.'}
         </div>
       )}
 
@@ -113,10 +132,13 @@ export default function AppLayout() {
           ))}
         </div>
         <div className={styles.sidebarBottom}>
-          <button className={styles.signOutBtn} onClick={() => void handleSignOut()} id="sign-out-btn">
-            <span className={styles.sidebarIcon}><Icon name="out" /></span>
-            <span className={styles.sidebarLabel}>Sign out</span>
-          </button>
+          {signOutError && <p role="alert" className={styles.signOutError}>{signOutError}</p>}
+          {!isGuest && (
+            <button className={styles.signOutBtn} onClick={() => void handleSignOut()} id="sign-out-btn">
+              <span className={styles.sidebarIcon}><Icon name="out" /></span>
+              <span className={styles.sidebarLabel}>Sign out</span>
+            </button>
+          )}
         </div>
       </nav>
 

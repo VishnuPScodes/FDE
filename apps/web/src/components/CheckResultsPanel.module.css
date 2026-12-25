@@ -1,4 +1,4 @@
-.panel { padding: .75rem 1rem; border-top: 1px solid var(--border-default); background: var(--bg-surface); max-height: 40vh; overflow: auto; }
+.panel { min-width: 0; }
 .heading { margin: 0 0 .5rem; font-size: 1rem; }
 .passed { color: var(--color-success-400); }
 .failed { color: var(--color-error-400); }

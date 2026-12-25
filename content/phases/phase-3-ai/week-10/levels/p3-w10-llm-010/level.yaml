@@ -78,6 +78,21 @@ checks:
 hints:
 - Key results by `custom_id`, never by position. The batch service does not keep your order.
 - Start the output from the `tickets` list so skipped and failed tickets still show up as `None`.
+feedback:
+  - when:
+      stdout_contains: "assert 3 == 2"
+    message: "A blank ticket got into the batch. Skip text that is empty after stripping."
+  - when:
+      stdout_contains: "'NoneType' object has no attribute 'split'"
+    message: "`build_batch` returns nothing yet. Return the JSONL string."
+cheer: "Shuffled results, right tickets. Nobody gets someone else's complaint."
+checkpoints:
+  - title: "Build the batch file"
+    minutes: 10
+    tests: ["test_build_batch_lines", "test_duplicate_ids"]
+  - title: "Match results by custom_id"
+    minutes: 10
+    tests: ["test_build_batch_lines", "test_duplicate_ids", "test_match_results_out_of_order"]
 solution: solution/
 unlocks:
 - p3-w10-llm-011

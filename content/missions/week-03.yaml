@@ -1,0 +1,31 @@
+- id: w03-rest-api-design-1
+  module: rest-api-design
+  title: "Is it up, and where are the rest?"
+  customer: "Meera, refunds lead"
+  problem: "Our partner API seems to return only some records, and sometimes nothing."
+  reply: "It was up all along. We read one page, and kept knocking when it said slow down."
+  levels: [p1-w03-http-001, p1-w03-http-002, p1-w03-http-003]
+- id: w03-rest-api-design-2
+  module: rest-api-design
+  title: "Customer call: never pay twice"
+  customer: "Meera, refunds lead"
+  problem: "A payment request failed, and we are scared a retry will pay for the order twice."
+  reply: "Same key, same payment ID. I can stop worrying about paying twice."
+  levels: [p1-w03-http-004, p1-w03-http-005, p1-w03-http-007]
+  finale: true
+- id: w03-fastapi-basics-1
+  module: fastapi-basics
+  title: "Customer call: our own little API"
+  customer: "Meera, refunds lead"
+  problem: "My team needs an API for item lookups that refuses bad input and never leaks passwords."
+  reply: "Bad input gets turned away and the password stays inside. My team can build on this."
+  levels: [p1-w03-fa-001, p1-w03-fa-002, p1-w03-fa-003, p1-w03-fa-004, p1-w03-fa-005]
+  finale: true
+- id: w03-webhook-security-1
+  module: webhook-security
+  title: "Customer call: is this event real?"
+  customer: "Meera, refunds lead"
+  problem: "Order events arrive from outside and anyone could send us a fake one."
+  reply: "Fakes, edits and repeats all get refused, and the real ones get through. Thank you."
+  levels: [p1-w03-wh-001, p1-w03-wh-002, p1-w03-wh-003, p1-w03-wh-004]
+  finale: true

@@ -27,6 +27,14 @@ hints:
   - "Save IDs in shell variables: VPC=$(aws ec2 create-vpc --cidr-block 10.0.0.0/16 --query Vpc.VpcId --output text)."
   - "A subnet is public when its route table sends 0.0.0.0/0 to an internet gateway. Create the gateway, attach it to the VPC, create a route table, add the route, and associate the table with the public subnet only."
   - "Name the VPC with --tag-specifications ResourceType=vpc,Tags=[{Key=Name,Value=fde-vpc}]."
+cheer: "One public subnet, one private, two zones. You drew a real network."
+checkpoints:
+  - title: "Create the VPC and both subnets"
+    minutes: 10
+    checks: [0, 2]
+  - title: "Attach the gateway and route only the public subnet"
+    minutes: 10
+    checks: [0, 1, 2]
 solution: solution/
 unlocks: [p2-w08-aws-005]
 tags: [aws, vpc, networking]

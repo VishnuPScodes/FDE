@@ -1,0 +1,54 @@
+- id: w08-aws-1
+  lesson: phases/phase-2-cloud/week-08/lessons/01-aws-core.md
+  prompt: "A user has one policy that allows `s3:*` and another with a Deny for `s3:PutObject`. Can they upload?"
+  options: ["Yes, because the Allow is broader", "Yes, if the Allow was attached later", "No, an explicit Deny always wins"]
+  answer: 2
+  why: "Everything is denied by default, an Allow opens it, and an explicit Deny beats every Allow."
+- id: w08-aws-2
+  lesson: phases/phase-2-cloud/week-08/lessons/01-aws-core.md
+  prompt: "Who should be able to reach SSH (port 22) on your server?"
+  options: ["Only your office address, written as a `/32`", "`0.0.0.0/0`, so you can log in from anywhere", "Anyone, as long as ports 80 and 443 are open too"]
+  answer: 0
+  why: "A `/32` is one address. Bots scan an open port 22 within minutes."
+- id: w08-aws-3
+  lesson: phases/phase-2-cloud/week-08/lessons/01-aws-core.md
+  prompt: "You stop an EC2 instance instead of terminating it. What still bills?"
+  options: ["The full hourly charge", "Its disk, a little", "Nothing at all"]
+  answer: 1
+  why: "Stopping ends the hourly charge, but the disk is still there."
+- id: w08-terraform-1
+  lesson: phases/phase-2-cloud/week-08/lessons/02-terraform-basics.md
+  prompt: "Which command shows what would change without changing anything?"
+  options: ["`terraform apply`", "`terraform plan`", "`terraform init`"]
+  answer: 1
+  why: "`init` downloads the plugin, `plan` previews and `apply` does it."
+- id: w08-terraform-2
+  lesson: phases/phase-2-cloud/week-08/lessons/02-terraform-basics.md
+  prompt: "The plan marks a server with `-/+`. What happens if you apply?"
+  options: ["It is changed while it keeps running", "A second server is added and the first stays", "It is destroyed and a new one created"]
+  answer: 2
+  why: "The new server gets a new id and loses the old disk, so read this mark carefully."
+- id: w08-terraform-3
+  lesson: phases/phase-2-cloud/week-08/lessons/02-terraform-basics.md
+  prompt: "Someone edits a resource by hand in the console. What is this called, and who notices?"
+  options: ["Drift, and the next `terraform plan` shows it", "A rollback, and `terraform init` shows it", "Drift, and Terraform undoes it on its own at once"]
+  answer: 0
+  why: "Terraform only compares when you run it. Then you apply or update the file."
+- id: w08-kubernetes-1
+  lesson: phases/phase-2-cloud/week-08/lessons/03-kubernetes-basics.md
+  prompt: "Which object says \"keep three copies of this image running\"?"
+  options: ["A Service", "An Ingress", "A Deployment"]
+  answer: 2
+  why: "The Deployment starts another pod when one dies."
+- id: w08-kubernetes-2
+  lesson: phases/phase-2-cloud/week-08/lessons/03-kubernetes-basics.md
+  prompt: "A Service has no endpoints, although the pods are running. What do you check first?"
+  options: ["That the Service's selector matches the pod labels", "That the Ingress has a host name", "That the image name has a newer tag"]
+  answer: 0
+  why: "A Service finds its pods by labels and nothing else."
+- id: w08-kubernetes-3
+  lesson: phases/phase-2-cloud/week-08/lessons/03-kubernetes-basics.md
+  prompt: "A pod keeps crashing. Which command shows what the program printed before it died?"
+  options: ["`kubectl get pods`", "`kubectl logs`", "`kubectl rollout status`"]
+  answer: 1
+  why: "`get pods` shows the status, but the program's own words are in the logs."

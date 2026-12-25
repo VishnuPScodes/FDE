@@ -9,7 +9,7 @@ estimated_minutes: 5
 type: terminal
 environment: shell
 lesson: ../../lessons/06-shell-basics.md
-task: 'Create `handoff.txt` in `/workspace/reports` with the exact line `Owner: Asha`. Use shell redirection, then inspect the file with `cat`.'
+task: 'This workspace starts empty, so make the `reports` folder again. Then create `handoff.txt` in `/workspace/reports` with the exact line `Owner: Asha`. Use shell redirection, then inspect the file with `cat`.'
 checks:
   - kind: sim_state
     assert: exists
@@ -21,8 +21,9 @@ checks:
   - kind: sim_command_used
     command: cat handoff.txt
 hints:
-  - 'First change into `/workspace/reports`.'
+  - 'Run `mkdir reports`, then `cd reports`.'
   - '`echo "Owner: Asha" > handoff.txt` writes a line to a file.'
 solution: solution/
 unlocks: [p0-w01-sh-004]
 tags: [shell, echo, redirection, cat]
+cheer: "Handoff note written and checked. The night shift owes you a chai."

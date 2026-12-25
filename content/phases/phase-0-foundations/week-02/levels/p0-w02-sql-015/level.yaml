@@ -26,3 +26,4 @@ hints:
 solution: solution/
 unlocks: [p0-w02-sql-016]
 tags: [sql, transaction, rollback]
+cheer: "You tried the change, rolled it back, and order 112 is untouched."

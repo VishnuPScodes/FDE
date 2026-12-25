@@ -146,6 +146,10 @@ hints:
   - Ask about the board first. The date is tied to what they will ask.
   - Ask what worries her about adding claims. Her risk is your reason to defer.
   - 'Offer two options: keep the date with less, or add more with a later date.'
+cheer: "Two options, one recommendation, and the board question answered."
+checkpoints:
+  - { title: "Run the conversation", minutes: 12, checks: [0, 1, 2] }
+  - { title: "Write up the agreement", minutes: 8, checks: [0, 1, 2, 3, 4, 5, 6] }
 solution: solution/
 unlocks:
 - p4-w18-write-013

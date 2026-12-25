@@ -117,6 +117,11 @@ hints:
 - Spend three minutes on Goal and Users, then move fast. A complete rough plan beats a perfect Goal with
   no Rollout.
 - Put a number in the Goal and keep the MVP small enough to test in two to four weeks.
+cheer: "Three hours waiting to go home. You've given that hospital a place to start."
+checkpoints:
+  - { title: "Outline: all eight headings", minutes: 5, checks: [0, 1, 2, 3, 4, 5, 6, 7] }
+  - { title: "Draft each section", minutes: 15, checks: [9, 10, 11, 12, 13, 14, 15, 16] }
+  - { title: "Final: length and self-review", minutes: 5, checks: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18] }
 solution: solution/
 unlocks:
 - p4-w17-dec-011

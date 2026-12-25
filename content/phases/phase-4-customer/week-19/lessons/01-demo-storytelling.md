@@ -2,11 +2,14 @@
 title: "Demos that tell a story"
 week: 19
 module: demo-storytelling
+voice: zoya
 ---
 
 ## What you're about to do
 
-You'll plan demos for customers who are not technical. You'll write a script, plan for things going wrong, and practise finding out what the audience cares about before you show anything.
+In my first demo I showed eleven features. Afterwards the manager asked, politely, what it was for.
+
+So you'll plan demos for customers who are not technical. You'll write a script, plan for things going wrong, and practise finding out what the audience cares about before you show anything.
 
 ## The idea
 
@@ -16,7 +19,7 @@ Use five beats. Hook names the pain in the audience's own words. Before shows ho
 
 Keep it under ten minutes. Show one case, not twenty. People remember the moment the tool did something that used to take an hour.
 
-Things will go wrong. The Wi-Fi drops, the file is too large, the tool gives an odd answer. Plan for it. Know your likely failure, have a line ready to say, keep a recorded fallback, and move on calmly. A calm recovery builds more trust than a perfect run.
+Things will go wrong. The Wi-Fi drops, the file is too large, the tool gives an odd answer. Plan for it, like carrying a spare tyre. Know your likely failure, have a line ready to say, keep a recorded fallback, and move on calmly. A calm recovery builds more trust than a perfect run.
 
 Before the demo, ask who will be in the room and what each person wants to see. A branch manager wants fewer complaints. A CFO wants cost. A clerk wants less typing.
 

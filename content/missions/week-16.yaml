@@ -1,0 +1,30 @@
+- id: w16-stakeholder-mapping-1
+  module: stakeholder-mapping
+  title: "Customer call: who can say yes?"
+  customer: "General Manager, Meenachil Service Co-operative Bank, Pala"
+  problem: "We want a tool that reads our loan documents, but I am not sure who has to agree before you start."
+  reply: "Now I can see who will use it, who must approve it and why our auditor should hear about it early."
+  levels: [p4-w16-disc-001, p4-w16-disc-002]
+  finale: true
+- id: w16-discovery-interviews-1
+  module: discovery-interviews
+  title: "Ask before you build"
+  customer: "Meena Iyer, operations manager, Lakshmi Home Textiles, Coimbatore"
+  problem: "Our MD wants an AI chatbot for accounts, and I am not sure that is what we need."
+  reply: "You asked before you offered anything. It was never about a chatbot. I want our GST refund on time."
+  levels: [p4-w16-disc-003, p4-w16-disc-004, p4-w16-disc-005, p4-w16-disc-006, p4-w16-disc-007]
+- id: w16-discovery-interviews-2
+  module: discovery-interviews
+  title: "Find the cause, count the cost"
+  customer: "Clinic manager, Sahyadri Family Clinic, Pune"
+  problem: "More than one in five of our patients miss their visit, and all we can say is that they forget."
+  reply: "So our own billing export was pushing the reminders past 11 pm. That is something we can change and test."
+  levels: [p4-w16-disc-008, p4-w16-disc-009, p4-w16-disc-010, p4-w16-disc-011]
+- id: w16-discovery-interviews-3
+  module: discovery-interviews
+  title: "Customer call: agree the problem"
+  customer: "Meena Iyer, operations manager, Lakshmi Home Textiles, Coimbatore"
+  problem: "Our MD still says chatbot. I need the real problem on paper, with numbers he can check."
+  reply: "Yes, that's it: 50 hours a month, and one error that held up ₹14 lakh. Your guesses are marked as guesses too."
+  levels: [p4-w16-disc-012, p4-w16-disc-013, p4-w16-disc-014, p4-w16-disc-015]
+  finale: true

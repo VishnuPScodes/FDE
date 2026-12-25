@@ -59,3 +59,11 @@ hints:
   - 'Import `Query` from `fastapi` and declare `limit: int = Query(2, ge=1)`. Slice the list with `ITEMS[:limit]`.'
 unlocks: [p1-w03-fa-005]
 tags: [fastapi, query-parameters, validation]
+feedback:
+  - when:
+      stdout_contains: "test_default_limit FAILED"
+    message: "With no `limit`, return two items. Give it a default of 2 and slice the list."
+  - when:
+      stdout_contains: "test_limit_below_one_is_rejected FAILED"
+    message: "`limit=0` still gets through. `Query` can set a minimum with `ge`."
+cheer: "A default, a limit, and no silly zero. Kind API."

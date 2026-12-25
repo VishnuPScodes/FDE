@@ -76,6 +76,7 @@ checks:
 hints:
 - 'Say what you will publish: the numbers, a quote, and whether the clinic is named.'
 - Offer to send the draft first. People agree faster when they can see what goes out.
+cheer: "Clear about what you will share, and she sees it first."
 solution: solution/
 unlocks:
 - p5-w22-cap-007

@@ -73,6 +73,17 @@ hints:
   - Write "the deploy held connections too long", not "Ravi broke production".
   - 'Good action items are specific: what, who (a role), and by when.'
   - Impact needs numbers. Use the error rate and the minutes from the metrics.
+cheer: "Numbers, timeline, owners, and nobody blamed. That is a grown-up postmortem."
+checkpoints:
+  - title: "Summary and impact"
+    minutes: 10
+    checks: [0, 1]
+  - title: "Timeline and root cause"
+    minutes: 10
+    checks: [2, 3]
+  - title: "Action items and final length"
+    minutes: 10
+    checks: [0, 1, 2, 3, 4, 5]
 solution: solution/
 unlocks:
   - p2-w09-project-001

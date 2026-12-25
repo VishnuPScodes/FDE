@@ -102,6 +102,11 @@ checks:
 hints:
   - Use the customer's own file in the live moment, not made up data.
   - The Ask should be one small, dated step, such as a four week pilot.
+cheer: "Five beats, and the officers will see their own 45 minutes in the second one."
+checkpoints:
+  - { title: "Outline the headings", minutes: 4, checks: [0, 1, 2, 3, 4] }
+  - { title: "Draft each section", minutes: 12, checks: [6, 7, 8, 9, 10] }
+  - { title: "Final: check length and submit", minutes: 4, checks: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12] }
 solution: solution/
 unlocks:
 - p4-w19-adopt-002

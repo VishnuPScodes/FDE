@@ -148,6 +148,10 @@ hints:
   - 'Start with the deadline: ask what is driving it, and what happens if it is missed.'
   - Ask what matters most, then what can wait. Do not offer to do everything.
   - In your notes, move the deferred items to a named later phase.
+cheer: "\"Everything by Diwali\" shrank to one thing: matched invoices before the audit."
+checkpoints:
+  - { title: "Run the conversation", minutes: 12, checks: [0, 1, 2] }
+  - { title: "Write up the agreement", minutes: 8, checks: [0, 1, 2, 3, 4, 5, 6] }
 solution: solution/
 unlocks:
 - p4-w18-write-012

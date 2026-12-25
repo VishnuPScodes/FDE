@@ -90,6 +90,17 @@ checks:
 hints:
 - 'Numbers should say what was counted: reminders sent, patients who replied, messages that failed.'
 - End with one request and a date, such as please review the Marathi wording by Wednesday.
+cheer: "One minute to read, one clear ask. Customers love that."
+checkpoints:
+  - title: "Done this week and numbers"
+    minutes: 8
+    checks: [0, 1, 5, 6, 7]
+  - title: "Next week and what you need"
+    minutes: 7
+    checks: [2, 3, 8, 9, 10]
+  - title: "Trim it and finish"
+    minutes: 5
+    checks: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]
 solution: solution/
 unlocks:
 - p5-w21-cap-015

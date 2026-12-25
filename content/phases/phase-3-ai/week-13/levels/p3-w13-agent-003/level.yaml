@@ -37,6 +37,25 @@ hints:
   - Write a small helper `result(content, is_error)` that builds the tool message, so every branch returns the same shape.
   - "Wrap only the tool call in `try/except Exception as error:` and use `type(error).__name__`."
   - "`json.dumps(..., ensure_ascii=False)` keeps names like `₹` and Devanagari readable."
+feedback:
+  - when:
+      stdout_contains: "\\u20b9"
+    message: "The rupee sign came out as an escape code. Pass ensure_ascii=False to json.dumps."
+  - when:
+      stdout_contains: "unexpected keyword argument 'year'"
+    message: "Bad arguments reached the function. Run validate_args first and return before calling fn."
+cheer: "Whatever the model sends, your dispatcher answers instead of crashing."
+checkpoints:
+  - title: "Run a known tool"
+    minutes: 10
+    tests: [test_success_returns_json_content, test_unknown_tool_lists_available_tools]
+  - title: "Accept arguments sent as a string"
+    minutes: 7
+    tests: [test_string_arguments_are_parsed, test_bad_json_arguments]
+  - title: "Turn bad input and failures into messages"
+    minutes: 8
+    tests: [test_invalid_arguments_do_not_run_the_tool, test_tool_exception_becomes_error_message]
+    checks: [0]
 solution: solution/
 unlocks: [p3-w13-agent-004]
 tags: [tool-calling, dispatch, tally]

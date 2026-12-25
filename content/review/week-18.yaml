@@ -1,0 +1,54 @@
+- id: w18-design-docs-1
+  lesson: phases/phase-4-customer/week-18/lessons/01-design-docs.md
+  prompt: "Which heading does most to stop scope creep later?"
+  options: ["Context", "Non-goals", "Open questions"]
+  answer: 1
+  why: "Non-goals list what you are deliberately not doing, so you can point back to the agreed page."
+- id: w18-design-docs-2
+  lesson: phases/phase-4-customer/week-18/lessons/01-design-docs.md
+  prompt: "Why include Alternatives considered?"
+  options: ["It shows the customer you did not jump at the first idea", "It makes the document long enough to look serious", "It lets the customer design the system for you"]
+  answer: 0
+  why: "Without alternatives the customer wonders why you chose this path."
+- id: w18-design-docs-3
+  lesson: phases/phase-4-customer/week-18/lessons/01-design-docs.md
+  prompt: "Your change touches live patient bookings. What should the doc also have?"
+  options: ["A longer story of everything you learned", "A list of vendors you like", "A rollout and rollback plan"]
+  answer: 2
+  why: "Rollback answers how to go back if it goes wrong on Monday morning."
+- id: w18-exec-memos-1
+  lesson: phases/phase-4-customer/week-18/lessons/02-exec-memos.md
+  prompt: "What goes at the top of a memo to a CEO?"
+  options: ["The background and history", "A request for their thoughts", "What you want them to do"]
+  answer: 2
+  why: "Executives read the top, then stop, so the answer goes first."
+- id: w18-exec-memos-2
+  lesson: phases/phase-4-customer/week-18/lessons/02-exec-memos.md
+  prompt: "A pilot is at risk, but you can fix it. Which status colour?"
+  options: ["Green", "Amber", "Red"]
+  answer: 1
+  why: "Amber means at risk but fixable. Red means you need help."
+- id: w18-exec-memos-3
+  lesson: phases/phase-4-customer/week-18/lessons/02-exec-memos.md
+  prompt: "A pilot missed its target. Which memo is right?"
+  options: ["State what happened, the impact, cause, fix and decision needed, up front", "Open with the good results and put the miss in paragraph four", "Explain that the customer's staff entered bad data"]
+  answer: 0
+  why: "Do not hide bad news, take ownership and do not blame the customer's team."
+- id: w18-scope-negotiation-1
+  lesson: phases/phase-4-customer/week-18/lessons/03-scope-negotiation.md
+  prompt: "The owner asks, \"Can you also add billing?\" What do you do first?"
+  options: ["Say yes and worry about the date later", "Ask what the real deadline is and what matters most", "Tell them it is out of scope"]
+  answer: 1
+  why: "Ask questions first. Yes to everything breaks the deadline and a flat no breaks the relationship."
+- id: w18-scope-negotiation-2
+  lesson: phases/phase-4-customer/week-18/lessons/03-scope-negotiation.md
+  prompt: "Which is a good trade offer?"
+  options: ["\"Add billing and go live on 14 April, or keep 10 March and do billing in phase 2.\"", "\"We will try to fit billing in somehow and let you know if the date has to move.\"", "\"Billing is not part of this project, so we can only deliver what we agreed.\""]
+  answer: 0
+  why: "A trade needs two options, each with a clear cost, and the customer chooses."
+- id: w18-scope-negotiation-3
+  lesson: phases/phase-4-customer/week-18/lessons/03-scope-negotiation.md
+  prompt: "You agreed the scope in a meeting. What next?"
+  options: ["Start building, since everyone in the room heard the same thing", "Write it up in the final report when the project ends", "Send a note the same day: what is in, what waits, next step"]
+  answer: 2
+  why: "Memory shifts after a week, so write the agreement down the same day."

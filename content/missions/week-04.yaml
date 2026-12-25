@@ -1,0 +1,31 @@
+- id: w04-oauth-oidc-1
+  module: oauth-oidc
+  title: "Customer call: sign in without sharing passwords"
+  customer: "Meera, refunds lead"
+  problem: "My team and our nightly jobs need to reach our API without passing passwords around."
+  reply: "People sign in properly and the jobs have their own tokens. No more shared password."
+  levels: [p1-w04-oa-001, p1-w04-oa-002, p1-w04-oa-003, p1-w04-oa-004]
+  finale: true
+- id: w04-jwt-rbac-1
+  module: jwt-rbac
+  title: "Customer call: who holds this token?"
+  customer: "Ananya, security lead"
+  problem: "I want proof that a token is genuine and can do no more than its job."
+  reply: "Verified before trusted, and read or write only as needed. That passes my review."
+  levels: [p1-w04-jwt-001, p1-w04-jwt-002, p1-w04-jwt-003, p1-w04-jwt-004, p1-w04-jwt-005]
+  finale: true
+- id: w04-secrets-management-1
+  module: secrets-management
+  title: "Keep it out of sight"
+  customer: "Ananya, security lead"
+  problem: "Secrets and customer details keep turning up where they should not."
+  reply: "Secrets on the server, clean logs and one narrow identity per service. Much better."
+  levels: [p1-w04-sm-001, p1-w04-sm-002, p1-w04-sm-003]
+- id: w04-secrets-management-2
+  module: secrets-management
+  title: "Customer call: a key has leaked"
+  customer: "Ananya, security lead"
+  problem: "A client secret was pushed to a public repository this morning."
+  reply: "Rotated first, tidied second, and now the team has a safe way to share keys. Thank you."
+  levels: [p1-w04-sm-004, p1-w04-sm-005, p1-w04-sm-006]
+  finale: true

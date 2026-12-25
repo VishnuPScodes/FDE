@@ -37,6 +37,7 @@ hints:
   - Histogram metrics end in _bucket. Wrap rate() of the bucket in sum by (le).
   - histogram_quantile(0.95, ...) gives the 95th percentile.
   - The result is in seconds. A normal p95 here is under half a second.
+cheer: "You asked for the p95 and found the wait the average was hiding."
 solution: solution/
 unlocks:
   - p2-w09-obs-007

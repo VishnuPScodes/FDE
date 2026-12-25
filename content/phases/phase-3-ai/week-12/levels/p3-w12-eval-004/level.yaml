@@ -64,6 +64,22 @@ checks:
 hints:
 - 'Without `sort_keys=True` and a sort by id, the same data can hash differently. That makes version numbers useless.'
 - 'Index both lists by id: `{r["id"]: r for r in rows}`. Then dict key sets (`-` and `&`) give added, removed and common ids.'
+feedback:
+  - when:
+      stdout_contains: "{'changed': []} != {'changed': ['a']}"
+    message: "An edited row is not showing as changed. Compare the row contents, not only the ids."
+  - when:
+      stdout_contains: "assert dataset_version([B, A]) == v"
+    message: "Sort the rows by id and use sort_keys=True, so ordering cannot change the version."
+cheer: "Every score can now say which dataset it came from. That ends a lot of arguments."
+checkpoints:
+  - title: "Fingerprint the dataset"
+    minutes: 10
+    tests: [test_version_shape_and_order_independence, test_version_changes_on_edit]
+  - title: "Diff two versions"
+    minutes: 10
+    tests: [test_diff]
+    checks: [0]
 solution: solution/
 unlocks:
 - p3-w12-eval-015

@@ -98,6 +98,25 @@ checks:
 hints:
 - Use a dict keyed by id. Assigning to an existing key replaces the item, which is exactly what upsert means.
 - Normalise both the stored vectors and the query. Then the dot product is the cosine similarity.
+feedback:
+  - when:
+      stdout_contains: "('a', -5.0)"
+    message: "The index changed when the caller changed their list. Store a new list of your own."
+  - when:
+      stdout_contains: "('hdfc#1', 3.0)"
+    message: "A score above 1 means a vector is not normalised. Scale the stored vector and the query to length 1."
+cheer: "Upsert, delete, filter, query. You just built the core of a vector store."
+checkpoints:
+  - title: "Store a normalised copy and search it"
+    minutes: 12
+    tests: [test_query, test_stores_a_copy]
+  - title: "Replace items and filter by metadata"
+    minutes: 7
+    tests: [test_upsert_replaces, test_where]
+  - title: "Delete and reject bad input"
+    minutes: 6
+    tests: [test_errors]
+    checks: [0]
 solution: solution/
 unlocks:
 - p3-w11-rag-009

@@ -119,6 +119,11 @@ checks:
 hints:
 - Hours saved = files the branch handles x minutes saved per file / 60. Then multiply by the hourly cost.
 - A report that lists its gaps is believed more than one that does not.
+cheer: "₹1,80,000 in three months, and you said plainly what is still an estimate."
+checkpoints:
+  - { title: "Outline the headings", minutes: 5, checks: [0, 1, 2, 3, 4] }
+  - { title: "Draft each section", minutes: 15, checks: [6, 7, 8, 9, 10, 11, 12, 13] }
+  - { title: "Final: check length and submit", minutes: 5, checks: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15] }
 solution: solution/
 unlocks:
 - p4-w19-adopt-015

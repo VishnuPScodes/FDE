@@ -31,6 +31,22 @@ checks:
 hints:
   - "`-32002` is the code the MCP spec uses for a missing resource."
   - Check the type of `uri` before you look it up, so a list or number cannot crash the server.
+feedback:
+  - when:
+      stdout_contains: "Extra items in the left set"
+    message: "The listing carries the document text. Send only uri, name, description and mimeType."
+  - when:
+      stdout_contains: "KeyError: 'policy://health/secret'"
+    message: "An unknown URI crashed the server. Return error -32002 instead."
+cheer: "Policy wording, served on request. Small listings, full text only when asked."
+checkpoints:
+  - title: "List the resources"
+    minutes: 8
+    tests: [test_list_resources_without_text, test_tools_still_work]
+  - title: "Read one resource safely"
+    minutes: 12
+    tests: [test_read_text_resource, test_read_json_resource, test_unknown_resource, test_bad_uri_param]
+    checks: [0]
 solution: solution/
 unlocks: [p3-w14-mcp-004]
 tags: [mcp, resources, insurance]

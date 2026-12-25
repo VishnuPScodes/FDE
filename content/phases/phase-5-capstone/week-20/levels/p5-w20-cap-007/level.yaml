@@ -92,6 +92,17 @@ checks:
 hints:
 - Personal data includes names and phone numbers, not only Aadhaar and PAN.
 - 'Deletion needs a trigger or a date: ''deleted 30 days after the pilot ends''.'
+cheer: "You named the personal fields and a delete date. That is real care."
+checkpoints:
+  - title: "List the sources and personal data"
+    minutes: 8
+    checks: [0, 1, 6]
+  - title: "Set consent and access"
+    minutes: 9
+    checks: [2, 3, 7, 8]
+  - title: "Set deletion and agree the rules"
+    minutes: 8
+    checks: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]
 solution: solution/
 unlocks:
 - p5-w20-cap-008

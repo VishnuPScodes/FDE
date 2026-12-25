@@ -16,10 +16,9 @@ import {
 import { clockMinute } from '../lib/observability/stats';
 import { ROOT_CAUSE_OPTIONS, SERVICE_OPTIONS, type QueryKind, type QueryResult } from '../lib/observability/types';
 import { loadWorkspaceFiles, saveWorkspaceFiles } from '../lib/virtual-files';
-import CheckResultsPanel from './CheckResultsPanel';
 import { LineChart, Waterfall } from './ObservabilityCharts';
 import styles from './ObservabilityWorkspace.module.css';
-import { useSubmitShortcut, submitButtonProps } from '../hooks/useSubmitShortcut';
+import { useWorkspaceReset, useWorkspaceStage } from './level/stage';
 
 interface Props { level: LevelMeta; hintsUsed: number; onPassed: () => void }
 type Tab = QueryKind | 'alerts' | 'report';
@@ -61,7 +60,6 @@ export default function ObservabilityWorkspace({ level, hintsUsed, onPassed }: P
   const [tab, setTab] = useState<Tab>('logs');
   const [queries, setQueries] = useState<Record<QueryKind, string>>({ logs: '', metrics: '', traces: '' });
   const [outputs, setOutputs] = useState<Partial<Record<QueryKind, QueryResult>>>({});
-  const [confirmReset, setConfirmReset] = useState(false);
   const tabRefs = useRef<Partial<Record<Tab, HTMLButtonElement | null>>>({});
 
   const checks = level.checks;
@@ -135,16 +133,15 @@ export default function ObservabilityWorkspace({ level, hintsUsed, onPassed }: P
     await submit(gradeObservabilityLevel(level.checks, state));
   };
 
-  const reset = () => {
+  useWorkspaceReset(() => {
     const fresh = createObservabilityState(config, starter[ALERT_FILE] ?? '');
     setQueries({ logs: '', metrics: '', traces: '' });
     setOutputs({});
-    setConfirmReset(false);
     update(fresh);
-    setStatus('Level reset. Your queries and report were cleared.');
-  };
+    setStatus('Your queries and report are cleared.');
+  });
 
-  useSubmitShortcut(onSubmit, true);
+  useWorkspaceStage({ run: onSubmit, disabled: !ready, results, stats: passStats, status });
   if (!ready) return <div className={styles.loading}>Loading telemetry…</div>;
 
   const renderQueryTab = (kind: QueryKind) => {
@@ -183,25 +180,6 @@ export default function ObservabilityWorkspace({ level, hintsUsed, onPassed }: P
 
   return (
     <section className={styles.workspace} aria-label="Observability workspace">
-      <header className={styles.toolbar}>
-        <div>
-          <strong>Observability · payments platform (simulated)</strong>
-          <span className={styles.muted}> api-gateway → payments (UPI) · invoices (GST)</span>
-        </div>
-        <div className={styles.actions}>
-          {confirmReset ? (
-            <span className={styles.confirm} role="group" aria-label="Confirm reset">
-              <span>Clear queries and report?</span>
-              <button type="button" className="btn btn-secondary" onClick={reset}>Yes, reset</button>
-              <button type="button" className="btn btn-secondary" onClick={() => setConfirmReset(false)} autoFocus>Cancel</button>
-            </span>
-          ) : (
-            <button type="button" className="btn btn-secondary" onClick={() => setConfirmReset(true)}>Reset level</button>
-          )}
-          <button type="button" className="btn btn-primary" {...submitButtonProps} onClick={() => void onSubmit()}>Submit</button>
-        </div>
-      </header>
-
       <div role="tablist" aria-label="Telemetry views" className={styles.tabs}>
         {TABS.map((item, index) => (
           <button
@@ -333,7 +311,6 @@ export default function ObservabilityWorkspace({ level, hintsUsed, onPassed }: P
         )}
       </div>
 
-      <CheckResultsPanel results={results} status={status} stats={passStats} />
     </section>
   );
 }

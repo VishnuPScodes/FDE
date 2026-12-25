@@ -44,6 +44,7 @@ checks:
 hints:
 - 18 to 9 is minus 9 points, and also minus 50% relative.
 - Activity counts what your system did. Outcomes count what changed for the customer.
+cheer: "A flattering number did not fool you."
 solution: solution/
 unlocks:
 - p5-w22-cap-004

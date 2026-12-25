@@ -56,6 +56,27 @@ hints:
 - A regex with a group for the final five digits makes it easy to keep the last four.
 - Use (?<!\d) before and (?!\d) after the number so longer digit strings are left alone.
 - 'safe_log: sort the items, skip the token key and run mask_phone on str(value).'
+feedback:
+  - when:
+      stdout_contains: "== 'Reminder sent to XXXXXX3210'"
+    message: "`+91 98765 43210` should become `XXXXXX3210`. Allow an optional `+91` or `91`, and one space or hyphen in the middle."
+  - when:
+      stdout_contains: "ref XXXXXX"
+    message: "A 14-digit reference was masked as if it held a phone number. Refuse a match with a digit just before or after it."
+  - when:
+      stdout_contains: "order XXXXXX"
+    message: "`1234567890` starts with 1, so it is not a mobile number. The first digit must be 6 to 9."
+  - when:
+      stdout_contains: "token=abc"
+    message: "The token reached the log line. Skip the `token` key completely."
+cheer: "Phone numbers out, order numbers untouched. Your logs can be shared."
+checkpoints:
+  - title: "Mask the phone numbers"
+    minutes: 15
+    tests: [test_masks_spaced_and_prefixed, test_leaves_other_numbers]
+  - title: "Build the safe log line"
+    minutes: 10
+    tests: [test_masks_spaced_and_prefixed, test_leaves_other_numbers, test_safe_log]
 solution: solution/
 unlocks:
 - p5-w22-cap-011

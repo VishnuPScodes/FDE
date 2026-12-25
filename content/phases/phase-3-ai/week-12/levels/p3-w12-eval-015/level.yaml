@@ -82,6 +82,22 @@ checks:
 hints:
 - Python's built-in `hash()` changes between runs for strings. Use `hashlib.sha256` so the split never changes.
 - Validate `holdout_pct` first, then loop once and append each row to one of two lists.
+feedback:
+  - when:
+      stdout_contains: "assert first <= second"
+    message: "Rows changed sides when the list changed. Decide each split by hashing the id, not shuffling."
+cheer: "A holdout that stays put when the file grows. Your scores can stay honest."
+checkpoints:
+  - title: "Split by the hash bucket"
+    minutes: 10
+    tests: [test_disjoint_and_complete, test_roughly_the_requested_share, test_uses_the_sha256_bucket]
+  - title: "Keep it stable and in order"
+    minutes: 5
+    tests: [test_stable_when_rows_reordered_or_added, test_order_preserved]
+  - title: "Reject a bad percentage"
+    minutes: 5
+    tests: [test_edges_and_validation]
+    checks: [0]
 solution: solution/
 unlocks:
 - p3-w12-eval-005

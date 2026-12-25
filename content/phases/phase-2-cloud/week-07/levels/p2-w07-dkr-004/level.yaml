@@ -24,6 +24,7 @@ checks:
 hints:
   - The build context contains app.py, not server.py.
   - Change the COPY source to app.py, then rerun docker build.
+cheer: "You read the COPY error and believed it. That habit saves hours."
 solution: solution/
 unlocks: [p2-w07-dkr-005]
 tags: [docker, build-context, debugging]

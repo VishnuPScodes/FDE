@@ -1,0 +1,32 @@
+- id: w06-data-ingestion-1
+  module: data-ingestion
+  title: "Customer call: open every file Meera sends"
+  customer: "Meera, refunds lead"
+  problem: "My refund data arrives as odd CSVs, old Excel sheets and PDF statements, and half of them will not open properly."
+  reply: "The CSVs and old Excel sheets open now, and the PDF text comes out page by page. I can stop retyping them."
+  levels: [p1-w06-etl-001, p1-w06-etl-002, p1-w06-etl-006, p1-w06-etl-007, p1-w06-etl-012]
+  finale: true
+- id: w06-etl-patterns-1
+  module: etl-patterns
+  title: "Clean up the refund rows"
+  customer: "Meera, refunds lead"
+  problem: "The same customer shows up twice, some amounts are blank and my totals never match."
+  reply: "The paise finally match, and the bad rows come with a reason I can act on. Thank you."
+  levels: [p1-w06-etl-003, p1-w06-etl-004, p1-w06-etl-005, p1-w06-etl-009]
+  finale: false
+- id: w06-etl-patterns-2
+  module: etl-patterns
+  title: "Customer call: numbers Meera can sign"
+  customer: "Meera, refunds lead"
+  problem: "Finance wants proof that no refund row was lost or counted twice since the last run."
+  reply: "Read, accepted, duplicate and rejected now add up, so I can sign this for finance."
+  levels: [p1-w06-etl-010, p1-w06-etl-011, p1-w06-etl-014]
+  finale: true
+- id: w06-legacy-systems-1
+  module: legacy-systems
+  title: "Customer call: join the old systems"
+  customer: "Meera, refunds lead"
+  problem: "Our oldest system only answers in XML, and I need it combined with the CSV export and the nightly file drop."
+  reply: "All three feeds arrive as one list, and I can see where each record came from. That is what we needed."
+  levels: [p1-w06-etl-008, p1-w06-etl-013, p1-w06-etl-015]
+  finale: true

@@ -61,6 +61,14 @@ starter_files:
 
     def test_stopwords_only():
         assert rerank("what is the", CANDIDATES) == []
+
+
+    def test_exact_phrase_beats_better_rank():
+        candidates = [
+            {"id": "d1", "text": "Card linked to a debit account.", "retrieval_rank": 1},
+            {"id": "d2", "text": "Debit card limits and fees.", "retrieval_rank": 2},
+        ]
+        assert rerank("Debit  Card", candidates) == ["d2", "d1"]
 checks:
 - kind: pytest_passes
   label: All tests pass
@@ -68,6 +76,22 @@ checks:
 hints:
 - Turn query terms and candidate tokens into sets, then `len(terms & words)` counts the overlap.
 - Sort by `(-score, retrieval_rank)` so higher scores come first and the original order breaks ties.
+feedback:
+  - when:
+      stdout_contains: "assert ['d1', 'd2'] == ['d2', 'd1']"
+    message: "Both match two words, but only d2 has the exact phrase. Add 2 when the whole query appears in the text."
+  - when:
+      stdout_contains: "assert ['c1', 'c2', 'c3'] == []"
+    message: "Only filler words were asked, so nothing should come back. Skip stopwords and drop zero scores."
+cheer: "A reranker you can explain line by line. Support leads love that."
+checkpoints:
+  - title: "Score by matching words"
+    minutes: 12
+    tests: [test_phrase_match_wins, test_ties_use_retrieval_rank, test_drops_zero_scores_and_respects_top_n, test_stopwords_only]
+  - title: "Reward the whole phrase"
+    minutes: 8
+    tests: [test_exact_phrase_beats_better_rank]
+    checks: [0]
 solution: solution/
 unlocks:
 - p3-w11-rag-012

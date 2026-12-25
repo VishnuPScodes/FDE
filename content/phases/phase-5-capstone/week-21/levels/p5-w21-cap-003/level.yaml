@@ -80,6 +80,17 @@ checks:
 hints:
 - 'The first milestone should be end to end: one real record in, one result out.'
 - Done means a real user used it on real work, not that the code is finished.
+cheer: "Small days, dated. You will know by Tuesday if Monday slipped."
+checkpoints:
+  - title: "Lay out the milestones"
+    minutes: 10
+    checks: [0, 5]
+  - title: "Add the log and check-ins"
+    minutes: 8
+    checks: [1, 2, 6, 7]
+  - title: "Define done and finish"
+    minutes: 7
+    checks: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
 solution: solution/
 unlocks:
 - p5-w21-cap-004

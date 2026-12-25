@@ -1,14 +1,17 @@
-import { Navigate } from 'react-router-dom';
+import { Navigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
+import { canGuestOpen, signUpPath } from '../lib/guest';
 import type { ReactNode } from 'react';
 
 /**
- * Wraps routes that require authentication.
- * Redirects to /sign-in if not authenticated.
- * Redirects to /consent if user hasn't accepted consent.
+ * Wraps the app's own pages.
+ * Guests may open the pages in canGuestOpen; anything else asks them to sign up, then comes back.
+ * Signed-in users go to /consent until they have accepted it.
  */
 export default function ProtectedRoute({ children }: { children: ReactNode }) {
   const { user, loading, needsConsent } = useAuth();
+  const { pathname, search, hash } = useLocation();
+  const here = pathname + search + hash;
 
   if (loading) {
     return (
@@ -29,11 +32,12 @@ export default function ProtectedRoute({ children }: { children: ReactNode }) {
   }
 
   if (!user) {
-    return <Navigate to="/sign-in" replace />;
+    if (canGuestOpen(pathname)) return <>{children}</>;
+    return <Navigate to={signUpPath(here)} replace />;
   }
 
   if (needsConsent) {
-    return <Navigate to="/consent" replace />;
+    return <Navigate to={`/consent?next=${encodeURIComponent(here)}`} replace />;
   }
 
   return <>{children}</>;

@@ -63,6 +63,14 @@ checks:
 hints:
 - Total calls in the month is `calls_per_day * days`. Multiply that by the cost of one call.
 - '`min(sorted(models), key=...)` returns the first minimum, so sorting the names first handles ties.'
+feedback:
+  - when:
+      stdout_contains: "assert 17.2 == 516.0"
+    message: "That is one day's cost. Multiply by `days`."
+  - when:
+      stdout_contains: "'frontier' == 'small-fast'"
+    message: "That is not the cheapest one. Compare full monthly cost and take the smallest."
+cheer: "A monthly number and the cheapest model. Finance can stop guessing."
 solution: solution/
 unlocks:
 - p3-w10-llm-003

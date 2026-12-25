@@ -2,6 +2,7 @@ import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { loadLevel } from '../lib/content-loader';
+import StageHarness from './level/StageHarness';
 import DockerWorkspace from './DockerWorkspace';
 
 vi.mock('../contexts/AuthContext', () => ({ useAuth: () => ({ user: null, session: null }) }));
@@ -12,7 +13,7 @@ describe('DockerWorkspace', () => {
   it('edits a Dockerfile, runs docker build, and submits passing checks', async () => {
     const user = userEvent.setup();
     const level = await loadLevel('p2-w07-dkr-001');
-    render(<DockerWorkspace level={level} hintsUsed={0} onPassed={() => undefined} />);
+    render(<StageHarness><DockerWorkspace level={level} hintsUsed={0} onPassed={() => undefined} /></StageHarness>);
 
     const dockerfile = await screen.findByRole('textbox', { name: 'Edit Dockerfile' });
     fireEvent.change(dockerfile, { target: { value: 'FROM python:3.12-slim\nWORKDIR /app\nCOPY app.py .\nCMD ["python", "app.py"]' } });

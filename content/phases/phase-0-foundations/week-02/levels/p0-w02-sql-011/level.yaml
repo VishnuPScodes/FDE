@@ -10,7 +10,7 @@ type: sql
 environment: sql
 lesson: ../../lessons/05-window-functions.md
 task: |
-  For customer 1, list each order and the previous order's total. Keep the first order with a NULL previous total.
+  For customer 1, list each `order_id` and the previous order's total, named `previous_total`. Keep the first order with a NULL previous total.
 starter_files:
   - path: main.sql
     content: "-- Use LAG over customer 1's order history\n"
@@ -28,3 +28,4 @@ hints:
 solution: solution/
 unlocks: [p0-w02-sql-012]
 tags: [sql, window-function, lag]
+cheer: "LAG looked one row back for you."

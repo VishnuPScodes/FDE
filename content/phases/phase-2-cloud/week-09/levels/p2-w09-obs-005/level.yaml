@@ -37,6 +37,7 @@ hints:
   - rate() turns a counter that only goes up into a per-second speed.
   - Divide the rate of 5xx requests by the rate of all requests. Match 5xx with status=~"5..".
   - Multiply the ratio by 100 to get a percent.
+cheer: "\"It's failing\" is now a percentage you can put on a slide."
 solution: solution/
 unlocks:
   - p2-w09-obs-006

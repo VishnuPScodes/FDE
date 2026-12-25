@@ -26,3 +26,4 @@ hints:
   - Collect only what the feature needs and keep it only as long as needed.
 unlocks: [p1-w04-sm-006]
 tags: [pii, privacy, minimization]
+cheer: "You kept only what the feature needs. Less to lose."

@@ -69,6 +69,21 @@ hints:
 - Write a small helper that fetches one page with a retry loop.
 - On the last failed attempt, re-raise the TimeoutError instead of swallowing it.
 - Breaking out of the loop on error returns partial totals. That is the bug interviewers look for.
+feedback:
+  - when:
+      stdout_contains: "assert None == {'KA': 1500"
+    message: "`total_by_state` gives back `None`. Return the dictionary of totals."
+  - when:
+      stdout_contains: "DID NOT RAISE"
+    message: "A page that keeps timing out must raise `TimeoutError`. Do not return partial totals."
+cheer: "Retried, then raised. No quiet half-totals on your watch."
+checkpoints:
+  - title: "Follow every page"
+    minutes: 10
+    tests: [test_happy_path]
+  - title: "Retry, then give up loudly"
+    minutes: 15
+    tests: [test_happy_path, test_retries_then_succeeds, test_gives_up]
 solution: solution/
 unlocks:
 - p6-w23-int-005

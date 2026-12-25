@@ -130,6 +130,14 @@ hints:
 - Start with why she thinks of it. The numbers question only makes sense after she explains.
 - Ask how patients pay today. A working workaround is the best reason to defer a feature.
 - Ask what matters most. Her own priority gives you a respectful reason to say not now.
+cheer: "You asked why first, and the reminders stayed on top."
+checkpoints:
+  - title: "Find out what is behind the ask"
+    minutes: 12
+    checks: [0, 1, 2]
+  - title: "Record the decision"
+    minutes: 8
+    checks: [0, 1, 2, 3, 4, 5]
 solution: solution/
 unlocks:
 - p5-w20-cap-015

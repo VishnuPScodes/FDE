@@ -25,3 +25,4 @@ hints:
   - Use the demo client ID and secret shown in the workspace and request `api:read`.
 unlocks: [p1-w04-oa-003]
 tags: [oauth, client-credentials, service-accounts]
+cheer: "A service signed itself in. No human needed, no redirect."

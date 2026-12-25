@@ -25,6 +25,7 @@ checks:
 hints:
   - Create the first container with docker run -d --name api -p 8080:8000 api:local.
   - The second run should fail; stop api to release the host port.
+cheer: "That port error will find you again on a real server, and you will know it."
 solution: solution/
 unlocks: [p2-w07-dkr-007]
 tags: [docker, logs, ports, troubleshooting]

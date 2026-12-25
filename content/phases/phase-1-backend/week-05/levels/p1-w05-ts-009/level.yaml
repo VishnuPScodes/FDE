@@ -46,3 +46,4 @@ hints:
 solution: solution/
 unlocks: [p1-w05-ts-010]
 tags: [typescript, generics]
+cheer: "One helper, any type, no any."

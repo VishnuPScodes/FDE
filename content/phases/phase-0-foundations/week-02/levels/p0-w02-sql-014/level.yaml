@@ -10,7 +10,7 @@ type: sql
 environment: sql
 lesson: ../../lessons/06-models-indexes-transactions.md
 task: |
-  Create an index on event_log.customer_id, then use EXPLAIN on a lookup for customer 77. The plan should use your index.
+  Create an index named `idx_event_log_customer_id` on `event_log(customer_id)`, then use EXPLAIN on a lookup for customer 77. The plan should use your index.
 starter_files:
   - path: main.sql
     content: "-- Create an index, then inspect a selective lookup with EXPLAIN\n"
@@ -25,3 +25,4 @@ hints:
 solution: solution/
 unlocks: [p0-w02-sql-015]
 tags: [sql, index, explain, performance]
+cheer: "The plan names your index. PostgreSQL is using what you built."

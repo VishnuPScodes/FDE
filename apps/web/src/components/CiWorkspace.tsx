@@ -9,10 +9,9 @@ import { createCiState, isHiddenCiFile, runCiCommand } from '../lib/ci-runtime';
 import type { CiConclusion, CiRunRecord, CiState } from '../lib/ci-types';
 import type { LevelMeta } from '../lib/content-loader';
 import { loadWorkspaceFiles, saveWorkspaceFiles } from '../lib/virtual-files';
-import CheckResultsPanel from './CheckResultsPanel';
-import { ResetControl } from './CraftWorkspaceParts';
 import styles from './CiWorkspace.module.css';
-import { useSubmitShortcut, submitButtonProps } from '../hooks/useSubmitShortcut';
+import { lastOpenFile, rememberFile } from '../lib/editor-place';
+import { useWorkspaceReset, useWorkspaceStage } from './level/stage';
 
 interface Props { level: LevelMeta; hintsUsed: number; onPassed: () => void }
 
@@ -93,7 +92,7 @@ export default function CiWorkspace({ level, hintsUsed, onPassed }: Props) {
   const { onKeyDown, reset: resetHistory } = useTerminalInput({ value: command, setValue: setCommand, phrases: CI_COMMANDS, history });
   const [transcript, setTranscript] = useState(BANNER);
   const [, setRevision] = useState(0);
-  const { submit, status, passStats, results, clearResults } = useLevelSubmission({ levelId: level.id, hintsUsed, onPassed });
+  const { submit, status, passStats, results, clearResults, setStatus } = useLevelSubmission({ levelId: level.id, hintsUsed, onPassed });
 
   const persist = useCallback(async (snapshot: CiState) => {
     await saveWorkspaceFiles(fileKey, { ...snapshot.files, [META_KEY]: JSON.stringify({ ...snapshot, files: {} }) });
@@ -101,6 +100,7 @@ export default function CiWorkspace({ level, hintsUsed, onPassed }: Props) {
 
   const hydrate = useCallback(async (fresh: boolean) => {
     const initial = starterFiles(level);
+    if (fresh) setStatus('Back to the starting files.');
     if (fresh) await saveWorkspaceFiles(fileKey, {});
     const stored = fresh ? initial : await loadWorkspaceFiles(fileKey, initial);
     const { [META_KEY]: metadata, ...files } = stored;
@@ -115,13 +115,13 @@ export default function CiWorkspace({ level, hintsUsed, onPassed }: Props) {
     }
     stateRef.current = next;
     const names = Object.keys(next.files).filter((path) => !isHiddenCiFile(path));
-    setActiveFile(names.find((path) => path.startsWith('.github/workflows/')) ?? names[0] ?? '');
+    setActiveFile(lastOpenFile(fileKey, names) ?? names.find((path) => path.startsWith('.github/workflows/')) ?? names[0] ?? '');
     setTranscript(text);
     setCommand('');
     clearResults();
     setRevision((version) => version + 1);
     setReady(true);
-  }, [clearResults, fileKey, level]);
+  }, [clearResults, fileKey, level, setStatus]);
 
   useEffect(() => {
     setReady(false);
@@ -155,7 +155,8 @@ export default function CiWorkspace({ level, hintsUsed, onPassed }: Props) {
     await submit(gradeCiLevel(level.checks, stateRef.current));
   };
 
-  useSubmitShortcut(grade, true);
+  useWorkspaceStage({ run: grade, disabled: !ready, results, stats: passStats, status });
+  useWorkspaceReset(() => hydrate(true));
   if (!ready) return <div className={styles.loading}>Starting the CI simulator…</div>;
   const state = stateRef.current;
   const files = Object.keys(state.files).filter((path) => !isHiddenCiFile(path)).sort();
@@ -164,22 +165,20 @@ export default function CiWorkspace({ level, hintsUsed, onPassed }: Props) {
   return (
     <section className={styles.workspace} aria-label="CI/CD simulator workspace">
       <div className={styles.toolbar}>
-        <strong>CI/CD · simulated GitHub Actions</strong>
+        <strong>Simulated GitHub Actions</strong>
         <button type="button" className="btn btn-secondary" onClick={() => execute('push main')}>Run workflow</button>
-        <button type="button" className="btn btn-primary" {...submitButtonProps} onClick={() => void grade()}>Submit</button>
       </div>
       <div className={styles.tabs} role="tablist" aria-label="Repository files">
         {files.map((file) => (
-          <button key={file} type="button" role="tab" aria-selected={file === activeFile} className={styles.tab} onClick={() => setActiveFile(file)}>{file}</button>
+          <button key={file} type="button" role="tab" aria-selected={file === activeFile} className={styles.tab} onClick={() => { rememberFile(fileKey, file); setActiveFile(file); }}>{file}</button>
         ))}
       </div>
-      <CodeEditor className={styles.editor} ariaLabel={'Edit ' + activeFile} path={activeFile} value={state.files[activeFile] ?? ''} onChange={editFile} />
+      <CodeEditor className={styles.editor} ariaLabel={'Edit ' + activeFile} path={activeFile} value={state.files[activeFile] ?? ''} onChange={editFile} placeKey={fileKey} />
       <form className={styles.commandRow} onSubmit={(event) => { event.preventDefault(); execute(command); }}>
         <label htmlFor="ci-command">$</label>
         <input id="ci-command" aria-label="CI command" value={command} onChange={(event) => setCommand(event.target.value)} onKeyDown={onKeyDown} placeholder="push main, pr feature/x, tag v1.4.0, dispatch" autoComplete="off" />
         <button className="btn btn-secondary" type="submit">Run</button>
       </form>
-      <p className={styles.help}>Everything runs in simulation in your browser. Nothing is pushed to GitHub and no real secrets are used.</p>
       <h3 className={styles.panelTitle}>Terminal</h3>
       <pre className={styles.terminal} aria-label="CI terminal output" aria-live="polite">{transcript}</pre>
       <h3 className={styles.panelTitle}>Workflow runs</h3>
@@ -188,10 +187,6 @@ export default function CiWorkspace({ level, hintsUsed, onPassed }: Props) {
           {runs.map((run, index) => <RunCard key={run.id} run={run} open={index === 0} onApprove={() => execute('approve')} onReject={() => execute('reject')} />)}
         </div>
       )}
-      <div className={styles.footer}>
-        <ResetControl onReset={() => { void hydrate(true); }} />
-      </div>
-      <CheckResultsPanel results={results} status={status} stats={passStats} />
     </section>
   );
 }

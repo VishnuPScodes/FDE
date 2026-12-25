@@ -30,6 +30,7 @@ hints:
   - "setup-python can cache pip packages itself. Look for its cache input."
   - "Add cache: pip under with: for actions/setup-python@v5."
   - "Push twice. Use the Run workflow button two times and compare the logs."
+cheer: "Cache restored. The second run didn't download it all again."
 solution: solution/
 unlocks: [p2-w07-ci-005]
 tags: ["ci", "caching"]

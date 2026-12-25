@@ -2,15 +2,18 @@
 title: "Cost and latency: pay less, answer faster"
 week: 15
 module: cost-latency
+voice: zoya
 ---
 
 ## What you're about to do
 
-You will turn token counts into rupees, measure p50 and p95 latency, add a cache for repeated questions, and route easy questions to a cheaper model.
+Sooner or later someone from finance walks over holding the model invoice. I like to have the answer ready before they sit down.
+
+You'll turn token counts into rupees, measure p50 and p95 latency, add a cache for repeated questions, and route easy questions to a cheaper model.
 
 ## The idea
 
-Models charge per token, quoted in dollars per million tokens. Input and output have different prices. Your finance team thinks in rupees, so convert, and keep the exchange rate in one place.
+A model bills like a taxi meter. It counts tokens, quoted in dollars per million tokens. Input and output have different prices. Your finance team thinks in rupees, so convert, and keep the exchange rate in one place.
 
 ```python
 usd = (input_tokens * in_price + output_tokens * out_price) / 1_000_000
@@ -19,7 +22,7 @@ inr = round(usd * 83.0, 4)
 
 Cached input tokens cost about 10% of the normal price when the provider has seen the same prefix. Count them separately.
 
-**Latency** is best shown with percentiles. The p50 is the typical wait. The p95 is the wait that 1 in 20 users go past. A service with a good average and a bad p95 still feels broken, because people remember the slow ones. Set an SLO (a promise), such as "p95 under 2 seconds", and check it.
+**Latency** is best shown with percentiles. Picture a queue at a bank counter. The p50 is the typical wait. The p95 is the wait that 1 in 20 users go past. A service with a good average and a bad p95 still feels broken, because people remember the slow ones. Set an SLO (a promise), such as "p95 under 2 seconds", and check it.
 
 Three cheap wins:
 
@@ -29,7 +32,7 @@ Three cheap wins:
 
 ## Common mistakes
 
-Caching answers that depend on the user ("what is my balance?") under a key that ignores the user. Include everything that changes the answer in the key, or do not cache it.
+Caching answers that depend on the user ("what is my balance?") under a key that ignores the user. That hands one person's answer to another. Include everything that changes the answer in the key, or do not cache it.
 
 Reporting only the mean latency.
 

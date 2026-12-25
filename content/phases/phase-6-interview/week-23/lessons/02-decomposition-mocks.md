@@ -2,11 +2,12 @@
 title: "Decomposition mocks"
 week: 23
 module: decomp-mocks
+voice: zoya
 ---
 
 ## What you're about to do
 
-You will do two timed decomposition mocks. Each takes 25 minutes and uses the same eight headings.
+Someone says "use AI" and then looks at you. You will practise that moment with two timed decomposition mocks. Each takes 25 minutes and uses the same eight headings.
 
 ## The framework
 
@@ -28,7 +29,7 @@ MVP: day-before WhatsApp confirm with address check
 
 ## Common mistakes
 
-Jumping straight to architecture is the classic error. If you start drawing a vector database before you know the metric, you have lost the room.
+Jumping straight to architecture is the classic error. I have drawn the vector database first myself. Do that before you know the metric and you have lost the room.
 
 Another mistake is ignoring rollout. Say who pilots it, for how long and what number decides the next step.
 

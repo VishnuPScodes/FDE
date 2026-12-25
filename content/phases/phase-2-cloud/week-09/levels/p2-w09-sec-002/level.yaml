@@ -44,6 +44,7 @@ checks:
 hints:
   - Deleting a file does not remove it from Git history. Treat the key as already stolen.
   - A secret store lets you rotate a key without changing code.
+cheer: "Revoke first. You'll be glad that is a reflex one day."
 solution: solution/
 unlocks:
   - p2-w09-sec-003

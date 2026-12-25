@@ -29,3 +29,4 @@ hints:
   - Put the item ID in the path, for example `/api/items/101`.
   - A 404 is a final answer about that resource, so do not retry it the way you would a temporary 500.
 tags: [http, status-codes, not-found]
+cheer: "A found item and an honest 404. Both are correct answers."

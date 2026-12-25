@@ -141,6 +141,10 @@ checks:
 hints:
 - 'Start with his world: "Can you walk me through where the policy data lives today?"'
 - Ask how access works before you ask about the past. Some facts need an earlier answer first.
+cheer: "Suresh has been burned before, and he still told you the rules."
+checkpoints:
+  - { title: "Run the interview", minutes: 12, checks: [0, 1, 2] }
+  - { title: "Write up your notes", minutes: 8, checks: [0, 1, 2, 3, 4, 5, 6] }
 solution: solution/
 unlocks:
 - p4-w16-disc-015

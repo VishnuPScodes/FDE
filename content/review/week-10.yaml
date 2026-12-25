@@ -1,0 +1,90 @@
+- id: w10-tokens-1
+  lesson: phases/phase-3-ai/week-10/lessons/01-tokens-context-and-cost.md
+  prompt: "Using about 4 characters per token, rounded up, how many tokens is a 10 character string?"
+  options: ["2", "3", "10"]
+  answer: 1
+  why: "10 divided by 4 is 2.5, and rounding up gives 3. Floor division would undercount."
+- id: w10-tokens-2
+  lesson: phases/phase-3-ai/week-10/lessons/01-tokens-context-and-cost.md
+  prompt: "What counts against the context window in one call?"
+  options: ["Your input and the model's answer together", "Only the text you send", "Only the newest user message"]
+  answer: 0
+  why: "That is why you reserve room for the reply when you trim history."
+- id: w10-tokens-3
+  lesson: phases/phase-3-ai/week-10/lessons/01-tokens-context-and-cost.md
+  prompt: "Chat history has grown too long. What do you drop?"
+  options: ["The system prompt", "The newest user message", "The oldest turns"]
+  answer: 2
+  why: "Keep the rules and the new question, and remove the oldest conversation first."
+- id: w10-sampling-1
+  lesson: phases/phase-3-ai/week-10/lessons/02-sampling-temperature-top-p.md
+  prompt: "What does lowering the temperature from 1.0 to 0.2 do?"
+  options: ["Rare tokens get picked more often", "The top token wins even more often", "The reply gets shorter"]
+  answer: 1
+  why: "Dividing the logits by a small number widens the gaps between them."
+- id: w10-sampling-2
+  lesson: phases/phase-3-ai/week-10/lessons/02-sampling-temperature-top-p.md
+  prompt: "Probabilities are 0.5, 0.3, 0.15 and 0.05. With top-p at 0.8, how many tokens are kept?"
+  options: ["Two", "One", "Four"]
+  answer: 0
+  why: "0.5 plus 0.3 reaches 0.8, so the rest are dropped."
+- id: w10-sampling-3
+  lesson: phases/phase-3-ai/week-10/lessons/02-sampling-temperature-top-p.md
+  prompt: "`math.exp(1000)` overflows in your softmax. What fixes it without changing the result?"
+  options: ["Divide every logit by 1000", "Raise the temperature to 1000", "Subtract the largest logit from all of them first"]
+  answer: 2
+  why: "Softmax depends only on the differences between logits."
+- id: w10-messages-1
+  lesson: phases/phase-3-ai/week-10/lessons/03-messages-streaming-structured-output.md
+  prompt: "A streamed line reads `data: [DONE]`. What should your code do?"
+  options: ["Parse it with `json.loads`", "Stop reading the stream", "Add `[DONE]` to the reply"]
+  answer: 1
+  why: "It is an end marker, not JSON."
+- id: w10-messages-2
+  lesson: phases/phase-3-ai/week-10/lessons/03-messages-streaming-structured-output.md
+  prompt: "Two tool calls stream at once and their argument pieces arrive mixed. What do you group them by?"
+  options: ["Arrival order", "The tool name in each piece", "The `index` on each piece"]
+  answer: 2
+  why: "Only the first piece carries the name and id. Every piece carries its index."
+- id: w10-messages-3
+  lesson: phases/phase-3-ai/week-10/lessons/03-messages-streaming-structured-output.md
+  prompt: "The provider's JSON mode returned valid JSON. What do you still do?"
+  options: ["Check the fields and types in your own code", "Send it straight to the bank's system", "Ask the model if it is correct and trust a yes"]
+  answer: 0
+  why: "Valid JSON can still miss a field or put a number in quotes."
+- id: w10-caching-1
+  lesson: phases/phase-3-ai/week-10/lessons/04-caching-and-batches.md
+  prompt: "Your system prompt starts with the current time. What happens to prompt caching?"
+  options: ["Nothing, small changes are ignored", "The cache never hits, with no warning", "The API rejects the request until it is removed"]
+  answer: 1
+  why: "The prefix must be identical byte for byte, so put changing text last."
+- id: w10-caching-2
+  lesson: phases/phase-3-ai/week-10/lessons/04-caching-and-batches.md
+  prompt: "Batch results come back. How do you match them to your inputs?"
+  options: ["By `custom_id`", "By position in the file", "By which result finished first"]
+  answer: 0
+  why: "Results can arrive in any order and some may fail."
+- id: w10-caching-3
+  lesson: phases/phase-3-ai/week-10/lessons/04-caching-and-batches.md
+  prompt: "Which job suits a batch API?"
+  options: ["A live chat reply", "A card-block request on the phone", "Tagging 5,000 complaints overnight"]
+  answer: 2
+  why: "Nobody is waiting, and batches are often about half price."
+- id: w10-prompts-1
+  lesson: phases/phase-3-ai/week-10/lessons/05-prompt-engineering.md
+  prompt: "Why escape `<` and `>` in user text that you wrap in tags?"
+  options: ["So the model reads it faster, since tags are slow to parse", "So the text cannot close your tag and pose as your rules", "So it uses fewer tokens"]
+  answer: 1
+  why: "User text is data. A typed `</query>` must stay plain text."
+- id: w10-prompts-2
+  lesson: phases/phase-3-ai/week-10/lessons/05-prompt-engineering.md
+  prompt: "An example uses the label `pharmacy`, which is not in your allowed list. What is the risk?"
+  options: ["The model ignores all the examples", "The API returns an error, because it checks your labels", "The model copies it, and nothing can route it"]
+  answer: 2
+  why: "Examples are followed closely, so they must use your exact labels."
+- id: w10-prompts-3
+  lesson: phases/phase-3-ai/week-10/lessons/05-prompt-engineering.md
+  prompt: "A customer says \"the bot is wrong\". What do you do first?"
+  options: ["Ask for five real examples", "Move to a bigger model", "Raise the temperature"]
+  answer: 0
+  why: "Most fixes are a clearer rule or one more example, and you need to see the failures to find it."

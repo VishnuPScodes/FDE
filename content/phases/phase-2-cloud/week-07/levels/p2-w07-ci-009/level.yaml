@@ -29,10 +29,19 @@ checks:
   - {"kind": "sim_state", "path": "runs", "contains": "Rollback workflow_dispatch main completed/success", "label": "The rollback run succeeded"}
   - {"kind": "sim_state", "path": "deployments", "contains": "production 1.4.0 rollback", "label": "A rollback deployment was recorded"}
   - {"kind": "sim_state", "path": "environments", "contains": "production current=1.4.0 health=healthy", "label": "Production is healthy on 1.4.0"}
+  - {"kind": "sim_state", "path": "jobs", "matches": "job \\S+ \\S+ env=production", "label": "The rollback job uses the production environment"}
 hints:
   - "The production secret lives in the production environment. Add environment: production to the job."
   - "Workflows must be on main before dispatch works. Type push main first."
   - "Then type dispatch rollback.yml and approve (or use the Approve button)."
+cheer: "Rolled back first, questions later. Calm work."
+checkpoints:
+  - title: "Fix the workflow, push it and start the rollback"
+    minutes: 12
+    checks: [3]
+  - title: "Approve it and get 1.4.0 back, healthy"
+    minutes: 8
+    checks: [0, 1, 2, 3]
 solution: solution/
 unlocks: [p2-w07-ci-010]
 tags: ["ci", "rollback", "deploy"]

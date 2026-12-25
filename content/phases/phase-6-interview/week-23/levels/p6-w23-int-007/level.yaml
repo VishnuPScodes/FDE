@@ -140,6 +140,14 @@ hints:
 - Begin by asking what happened. He will calm down when he feels heard.
 - Ask whether the bad invoices have anything in common. Patterns point to the root cause.
 - Ask what he needs and what level of accuracy he can trust, then who you should work with.
+cheer: "Rajesh got listened to before he got an answer."
+checkpoints:
+  - title: "Run the conversation"
+    minutes: 12
+    checks: [0, 1, 2]
+  - title: "Write your next steps"
+    minutes: 8
+    checks: [0, 1, 2, 3, 4, 5]
 solution: solution/
 unlocks:
 - p6-w23-int-008

@@ -2,11 +2,14 @@
 title: "Quantifying pain in hours and rupees"
 week: 16
 module: discovery-interviews
+voice: zoya
 ---
 
 ## What you're about to do
 
-You'll turn interview notes from a Coimbatore textile exporter into numbers. Then you'll write a problem statement that the operations manager would sign.
+I once told a CFO that a process was "really painful". He said, "How painful?" and waited. I had nothing.
+
+So you'll turn interview notes from a Coimbatore textile exporter into numbers. Then you'll write a problem statement that the operations manager would sign.
 
 ## The idea
 
@@ -19,6 +22,8 @@ To turn time into money, multiply hours by a fully loaded hourly cost. That is s
 Show your maths. A CFO trusts a number they can check.
 
 ## A small example
+
+Read it like a shop bill, one line at a time:
 
 ```
 2 staff × 25 hours a month = 50 hours a month

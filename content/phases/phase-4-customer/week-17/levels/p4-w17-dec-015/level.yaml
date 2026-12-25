@@ -126,6 +126,11 @@ checks:
 hints:
   - A vague request needs a narrow first goal. Pick one subject and one exam.
   - List your assumptions in a separate section so the owner can correct them quickly.
+cheer: "\"Use AI to improve our results\" is now a plan with its guesses showing."
+checkpoints:
+  - { title: "Outline: headings and assumptions", minutes: 5, checks: [0, 1, 2, 3, 4, 5, 6, 7, 8] }
+  - { title: "Draft each section", minutes: 15, checks: [10, 11, 12, 13, 14, 15, 16, 17, 18, 19] }
+  - { title: "Final: length and self-review", minutes: 10, checks: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21] }
 solution: solution/
 unlocks:
   - p4-w18-write-001

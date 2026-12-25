@@ -34,6 +34,7 @@ hints:
   - "Find the group id with aws ec2 describe-security-groups --filters Name=group-name,Values=web-sg --query SecurityGroups[0].GroupId --output text."
   - "Remove a rule with revoke-security-group-ingress and the same --protocol, --port and --cidr that created it."
   - "A /32 means exactly one IP address. 0.0.0.0/0 means every IP address."
+cheer: "Bots can stop knocking. SSH answers only the office now."
 solution: solution/
 unlocks: [p2-w08-aws-006]
 tags: [aws, ec2, security-groups]

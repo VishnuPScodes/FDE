@@ -35,6 +35,14 @@ checks:
 hints:
 - 'The file name is case-sensitive: CASE_STUDY.md at the root of the repo.'
 - If the repo was transferred to your customer, submit the new owner/name.
+cheer: "Your work has a public address now."
+checkpoints:
+  - title: "Publish CASE_STUDY.md"
+    minutes: 10
+    checks: [0]
+  - title: "Link it and run checks"
+    minutes: 10
+    checks: [0, 1]
 solution: solution/
 unlocks:
 - p5-w22-capstone-001

@@ -101,6 +101,7 @@ checks:
 hints:
 - Use people's names and their own words. It proves you listened.
 - Offer two options, then end with a date.
+cheer: "Privacy and Malayalam are both on record, with a next step and a day."
 solution: solution/
 unlocks:
 - p4-w19-adopt-006

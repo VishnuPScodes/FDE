@@ -31,6 +31,25 @@ hints:
   - "Loop with `for attempt in range(1, max_attempts + 1):` and put `return fn()` inside `try`."
   - "Only catch `TransientError`. Other exceptions should fly out on their own."
   - On the last attempt, re-raise with a bare `raise` instead of sleeping.
+feedback:
+  - when:
+      stdout_contains: "assert [0.5] == [7]"
+    message: "The error carried retry_after. Wait exactly that long instead of your own delay."
+  - when:
+      stdout_contains: "DID NOT RAISE <class 'ValueError'>"
+    message: "A bad request was retried. Catch only TransientError."
+cheer: "The 7 pm rush can throw 429s at you now. You wait, then try again, politely."
+checkpoints:
+  - title: "Retry with a doubling wait"
+    minutes: 10
+    tests: [test_success_needs_no_sleep, test_backoff_doubles, test_works_with_the_fake_model]
+  - title: "Cap the wait and obey retry_after"
+    minutes: 8
+    tests: [test_delay_is_capped, test_retry_after_wins]
+  - title: "Know when to give up"
+    minutes: 7
+    tests: [test_gives_up_and_raises_last_error, test_other_errors_are_not_retried]
+    checks: [0]
 solution: solution/
 unlocks: [p3-w13-agent-008]
 tags: [agents, retries, backoff, rate-limits]

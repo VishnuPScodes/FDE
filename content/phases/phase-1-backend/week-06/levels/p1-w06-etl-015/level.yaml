@@ -75,6 +75,27 @@ hints:
   - Parse SOAP records by local XML tag name so namespaces do not break the adapter.
   - Validate required fields before deduplication. Count each rejected input row.
   - Choose one record per normalized GSTIN by `(updated_at, source)` and sort the final keys.
+feedback:
+  - when:
+      stdout_contains: "'NoneType' object is not subscriptable"
+    message: "`run_etl` returns nothing yet. Return a dictionary with records, quarantine, counts and checkpoint."
+  - when:
+      stdout_contains: "assert [] == ['27ABCDE"
+    message: "No records came out. Gather the rows from all three feeds before picking winners."
+  - when:
+      stdout_contains: "KeyError: 'checkpoint'"
+    message: "The result has no `checkpoint`. Add the newest accepted `updated_at`, or `None`."
+cheer: "Three messy feeds, one clean list, and every reject explained. That is real FDE work."
+checkpoints:
+  - title: "Empty feeds give an empty result"
+    minutes: 15
+    tests: ["test_empty_feeds_are_safe"]
+  - title: "One winner per GSTIN, with counts and checkpoint"
+    minutes: 15
+    tests: ["test_reconciles_and_quarantines"]
+  - title: "Run it twice and pass every test"
+    minutes: 15
+    tests: ["test_reconciles_and_quarantines", "test_empty_feeds_are_safe", "test_rerun_is_deterministic"]
 solution: solution/
 unlocks: [p2-w07-dkr-001]
 tags: [project, etl, csv, xml, data-quality, integration]

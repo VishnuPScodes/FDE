@@ -64,6 +64,17 @@ hints:
   - "for_each needs a set or map. Wrap the list: for_each = toset(var.teams). Inside the block use each.key."
   - "assume_role_policy must be JSON text. jsonencode({ ... }) turns an HCL object into JSON."
   - "Attach with role = aws_iam_role.app.name and the AmazonS3ReadOnlyAccess policy ARN."
+cheer: "Buckets, role, policy, output, clean plan. A small stack, built by you."
+checkpoints:
+  - title: "Create a bucket per team with for_each"
+    minutes: 9
+    checks: [0, 1]
+  - title: "Add the IAM role and attach the policy"
+    minutes: 9
+    checks: [2, 3]
+  - title: "Add the output and finish with a clean plan"
+    minutes: 7
+    checks: [0, 1, 2, 3, 4, 5]
 solution: solution/
 unlocks: [p2-w08-k8s-001]
 tags: [terraform, for_each, iam]

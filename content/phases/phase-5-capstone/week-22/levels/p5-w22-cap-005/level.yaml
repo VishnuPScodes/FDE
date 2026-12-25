@@ -88,6 +88,17 @@ hints:
 - Read your runbook as if you were the front desk person on a busy Monday. Remove any jargon.
 - If the system is down, what does the business do? Write that fallback down.
 - 'List every account: hosting, WhatsApp, database, GitHub, domain. Who owns each one after today?'
+cheer: "A runbook for a bad day, and the keys where they belong."
+checkpoints:
+  - title: "Daily check and common problems"
+    minutes: 14
+    checks: [0, 1, 2, 6, 7]
+  - title: "Contacts and ownership"
+    minutes: 13
+    checks: [3, 4, 8, 9]
+  - title: "Test it on a reader and finish"
+    minutes: 13
+    checks: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]
 solution: solution/
 unlocks:
 - p5-w22-cap-012

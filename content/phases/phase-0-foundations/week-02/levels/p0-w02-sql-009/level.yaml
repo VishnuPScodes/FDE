@@ -10,7 +10,7 @@ type: sql
 environment: sql
 lesson: ../../lessons/04-joins-and-cte.md
 task: |
-  Use a CTE to calculate delivered order revenue by city. Include the city and revenue, sorted by city.
+  Use a CTE to calculate delivered order revenue by city. Name the columns `city` and `revenue`, and sort by city.
 starter_files:
   - path: main.sql
     content: "-- Use WITH to name your delivered-order summary\n"
@@ -29,3 +29,4 @@ hints:
 solution: solution/
 unlocks: [p0-w02-sql-010]
 tags: [sql, cte, aggregate, join]
+cheer: "The CTE gave that middle step a name, and the city totals fell out."

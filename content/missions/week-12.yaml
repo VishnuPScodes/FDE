@@ -1,0 +1,24 @@
+- id: w12-golden-datasets-1
+  module: golden-datasets
+  title: 'Customer call: a test set we trust'
+  customer: 'Support team, online store'
+  problem: 'Our managers ask whether the support assistant works, and we have no fixed set of questions to prove it.'
+  reply: 'We finally have a checked, versioned question set with a holdout. Thank you.'
+  levels: [p3-w12-eval-001, p3-w12-eval-002, p3-w12-eval-003, p3-w12-eval-004, p3-w12-eval-015]
+  finale: true
+- id: w12-retrieval-metrics-1
+  module: retrieval-metrics
+  title: 'Customer call: measure the search'
+  customer: 'Support team, online store'
+  problem: 'Our agents say search on returns and refunds is getting worse, but nobody can put a number on it.'
+  reply: 'Now we can see the scores and exactly which questions fail. That is what we needed.'
+  levels: [p3-w12-eval-005, p3-w12-eval-006, p3-w12-eval-007, p3-w12-eval-008, p3-w12-eval-009]
+  finale: true
+- id: w12-llm-as-judge-1
+  module: llm-as-judge
+  title: 'Customer call: stop bad changes'
+  customer: Sahyadri Bank
+  problem: 'A prompt change broke our support answers last month and no one noticed until customers did.'
+  reply: 'A change that lowers answer quality now fails the build before it reaches us. Thank you.'
+  levels: [p3-w12-eval-010, p3-w12-eval-011, p3-w12-eval-012, p3-w12-eval-013, p3-w12-eval-014]
+  finale: true

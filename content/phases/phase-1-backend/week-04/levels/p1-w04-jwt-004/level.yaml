@@ -30,3 +30,4 @@ hints:
   - The `token_use` claim tells you whether you hold an access token or an ID token. Verify the access token.
 unlocks: [p1-w04-jwt-005]
 tags: [jwt, claims, subject]
+cheer: "You know who the token is about, from claims you verified."

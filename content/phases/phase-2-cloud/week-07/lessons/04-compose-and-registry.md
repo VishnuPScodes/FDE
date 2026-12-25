@@ -1,5 +1,18 @@
-# Compose and a simulated registry
+---
+title: "Compose and a simulated registry"
+week: 7
+module: docker-basics
+voice: zoya
+---
 
-Compose describes a local application as services. Services can refer to images and declare dependencies; docker compose up -d creates the service containers together. docker compose down removes those containers. This simulator supports a focused subset of Compose for service relationships and lifecycle practice.
+## More than one box
 
-The simulated registry is private to your current level. Tag an image with a registry host, log in to the simulated registry, then push it. Pushing before login gives a realistic permissions error. No image data is uploaded or pushed onto the public internet.
+Real apps come in pieces: an API, a worker, maybe a database. Compose is a file that describes them as services, including which one depends on which.
+
+`docker compose up -d` creates the service containers together. `docker compose down` removes them. Compose here starts images you already have, so build yours first. This simulator covers a focused part of Compose, enough to practise how services relate and how they start and stop.
+
+To hand your image to another machine, you use a registry, a shared shelf for images. Tag the image with the registry's host name, log in, then push.
+
+Push before you log in and you get a permissions error, as you would on a real one. I have done this more than once, usually when in a hurry.
+
+The registry here is simulated and private to this level. Nothing you push leaves your browser or reaches the public internet.

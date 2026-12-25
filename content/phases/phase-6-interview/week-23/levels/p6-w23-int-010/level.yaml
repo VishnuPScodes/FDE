@@ -54,6 +54,24 @@ hints:
 - Split on "|" and require exactly three parts before reading anything.
 - Strip "Rs", the rupee sign and commas before calling float(), and wrap it in try/except ValueError.
 - Compare status.strip().lower() to "paid", then round the sum once at the end.
+feedback:
+  - when:
+      stdout_contains: "could not convert string to float"
+    message: "Strip `Rs.`, `Rs`, `₹` and commas, and use `try` so a bad amount is skipped."
+  - when:
+      stdout_contains: "assert 1250.0 == 3099.5"
+    message: "Only the line that says exactly `Paid` was counted. Trim and lower-case the status first."
+  - when:
+      stdout_contains: "assert 2599.5 == 3099.5"
+    message: "`Rs. 500` is missing from your total. Remove `Rs.` before `Rs`, or a dot is left in front of the number."
+cheer: "Only paid rupees counted, however they were typed."
+checkpoints:
+  - title: "Total the paid lines"
+    minutes: 15
+    tests: [test_total]
+  - title: "Check the empty cases"
+    minutes: 10
+    tests: [test_total, test_empty]
 solution: solution/
 unlocks:
 - p6-w23-int-011

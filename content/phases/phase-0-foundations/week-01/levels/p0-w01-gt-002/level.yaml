@@ -9,7 +9,7 @@ estimated_minutes: 5
 type: terminal
 environment: git
 lesson: ../../lessons/07-git-basics.md
-task: 'Add one short line to `README.md`, save the file, stage it with `git add README.md`, and commit it with a clear message.'
+task: 'Add the line `My first commit` to `README.md`, save the file, stage it with `git add README.md`, and commit it with a clear message.'
 starter_files:
   - path: README.md
     content: |
@@ -36,3 +36,4 @@ hints:
   - 'Run `git add README.md`, then `git commit -m "Add project note"`.'
 unlocks: [p0-w01-gt-003]
 tags: [git, add, commit]
+cheer: "Your first commit. That version is safe in history now."

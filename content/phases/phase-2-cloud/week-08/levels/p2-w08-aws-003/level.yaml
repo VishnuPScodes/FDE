@@ -33,6 +33,7 @@ hints:
   - "An explicit Deny always beats an Allow. Run aws iam list-user-policies --user-name intern, then get-user-policy on each one."
   - "The Deny uses Resource arn:aws:s3:::fde-reports-mumbai/* which covers every folder. Narrow it to arn:aws:s3:::fde-reports-mumbai/archive/*."
   - "Overwrite the inline policy with put-user-policy using the same --policy-name, then confirm with simulate-principal-policy."
+cheer: "You found the Deny and narrowed it instead of deleting it. Well judged."
 solution: solution/
 unlocks: [p2-w08-aws-004]
 tags: [aws, iam, debugging, deny]

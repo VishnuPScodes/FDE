@@ -1,0 +1,81 @@
+- id: w03-http-1
+  lesson: phases/phase-1-backend/week-03/lessons/01-http-fundamentals.md
+  prompt: "A request gets `429 Too Many Requests`. What should the client do?"
+  options:
+    - "Send it again immediately"
+    - "Give up, because the route does not exist"
+    - "Wait as `Retry-After` says, then try again"
+  answer: 2
+  why: "429 means slow down, and the header says for how long."
+- id: w03-http-2
+  lesson: phases/phase-1-backend/week-03/lessons/01-http-fundamentals.md
+  prompt: "A response has `next_page: 2`. What does that mean?"
+  options:
+    - "There are more records to request"
+    - "Page 2 failed and needs a retry"
+    - "The request used the wrong method"
+  answer: 0
+  why: "Keep requesting until there is no next page."
+- id: w03-http-3
+  lesson: phases/phase-1-backend/week-03/lessons/01-http-fundamentals.md
+  prompt: "Why send an `Idempotency-Key` with a payment request?"
+  options:
+    - "So the server answers faster"
+    - "So a retry does not create a second payment"
+    - "So the request body is hidden"
+  answer: 1
+  why: "The server returns the first result for a repeated key."
+- id: w03-webhooks-1
+  lesson: phases/phase-1-backend/week-03/lessons/02-webhooks-and-signatures.md
+  prompt: "What does the signature on a webhook show?"
+  options:
+    - "The body was signed with the shared secret and not changed"
+    - "The body is valid JSON"
+    - "The event has never been sent before"
+  answer: 0
+  why: "It says nothing about replays. Those need the delivery ID."
+- id: w03-webhooks-2
+  lesson: phases/phase-1-backend/week-03/lessons/02-webhooks-and-signatures.md
+  prompt: "A signed request arrives a second time with the same delivery ID. What now?"
+  options:
+    - "Process it, since the signature is valid"
+    - "Ask the sender for a new secret"
+    - "Reject it without processing it again"
+  answer: 2
+  why: "A valid copy is a replay. Each delivery is handled once."
+- id: w03-webhooks-3
+  lesson: phases/phase-1-backend/week-03/lessons/02-webhooks-and-signatures.md
+  prompt: "You edit one character of the body after signing. What happens?"
+  options:
+    - "The signature updates by itself"
+    - "The signature check fails"
+    - "Only the edited field is rejected"
+  answer: 1
+  why: "The signature covers the exact bytes of the whole body."
+- id: w03-fastapi-1
+  lesson: phases/phase-1-backend/week-03/lessons/03-fastapi-in-process.md
+  prompt: "How do you make a missing item return 404 in FastAPI?"
+  options:
+    - "`return None`"
+    - "`raise HTTPException(status_code=404)`"
+    - "`return {\"status_code\": 404}`"
+  answer: 1
+  why: "Returning a value sends the success status. Raising sets the status."
+- id: w03-fastapi-2
+  lesson: phases/phase-1-backend/week-03/lessons/03-fastapi-in-process.md
+  prompt: "What does `response_model` do?"
+  options:
+    - "Checks the request body before the function runs"
+    - "Sets the path of the route"
+    - "Limits the response to the fields in the model"
+  answer: 2
+  why: "Fields that are not in the model are left out."
+- id: w03-fastapi-3
+  lesson: phases/phase-1-backend/week-03/lessons/03-fastapi-in-process.md
+  prompt: "Why are the handlers here written with `async def`?"
+  options:
+    - "Pyodide cannot start the thread a plain `def` needs"
+    - "FastAPI does not allow plain `def`"
+    - "`async def` turns off input checking"
+  answer: 0
+  why: "FastAPI runs plain `def` handlers in a thread pool."

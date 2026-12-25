@@ -8,7 +8,7 @@
 
 import yaml from 'js-yaml';
 import { validateCurriculum, validateLevel } from '@fde/content-schema';
-import type { Check, FeedbackRule } from '@fde/content-schema';
+import type { Check, Checkpoint, FeedbackRule } from '@fde/content-schema';
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -53,6 +53,7 @@ export interface LevelMeta {
   tags?: string[];
   mobile_compatible?: boolean;
   timed?: boolean;
+  checkpoints?: Checkpoint[];
 }
 
 // ─── Cache ────────────────────────────────────────────────────────────────────
@@ -99,9 +100,10 @@ export async function loadLevel(levelId: string): Promise<LevelMeta> {
   if (cached) return cached;
 
   const file = findContentFile(yamlFiles, `/levels/${levelId}/level.yaml`);
-  if (!file) throw new Error(`Level ${levelId} was not found in bundled content.`);
-  const text = await yamlFiles[file]!();
-  const parsed = validateLevel(yaml.load(text));
+  // A few levels live in a folder with another name, so fall back to the index, which goes by id.
+  const raw = file ? yaml.load(await yamlFiles[file]!()) : (await loadAllLevels()).find((level) => level.id === levelId);
+  if (!raw) throw new Error(`Level ${levelId} was not found in bundled content.`);
+  const parsed = validateLevel(raw);
   if (!parsed.success) throw new Error(`Invalid level ${levelId}: ${parsed.errors.join('; ')}`);
   const data = parsed.data as LevelMeta;
 

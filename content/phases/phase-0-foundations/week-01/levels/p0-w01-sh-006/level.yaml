@@ -23,9 +23,10 @@ checks:
   - kind: sim_state
     assert: contains
     path: __stdout__
-    contains: ' 2 '
+    contains: "2\n"
 hints:
   - 'A pipe (`|`) sends the output of one command into the next command.'
   - 'Use `cat tickets.csv | grep high | wc -l`.'
 solution: solution/
 tags: [shell, pipes, grep, wc]
+cheer: "Three commands, one pipe line, one answer. That's real shell work."

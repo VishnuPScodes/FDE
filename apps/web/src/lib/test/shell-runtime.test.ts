@@ -9,6 +9,22 @@ function run(state: ReturnType<typeof createShellState>, command: string) {
 }
 
 describe('simulated Linux shell', () => {
+  it('lists directories, single files and missing paths like a real shell', () => {
+    let state = createShellState({ '/workspace/notes.txt': 'hi\n' });
+    state = run(state, 'mkdir reports');
+    expect(runShellCommand(state, 'ls').stdout).toBe('notes.txt  reports\n');
+    expect(runShellCommand(state, 'ls reports')).toMatchObject({ stdout: '', exitCode: 0 });
+    expect(runShellCommand(state, 'ls notes.txt').stdout).toBe('notes.txt\n');
+    expect(runShellCommand(state, 'ls missing')).toMatchObject({ exitCode: 2, stderr: "ls: cannot access 'missing': No such file or directory\n" });
+  });
+
+  it('counts only what wc is asked to count', () => {
+    const state = createShellState({ '/workspace/a.txt': 'one two\nthree\n' });
+    expect(runShellCommand(state, 'wc -l a.txt').stdout).toBe('2 a.txt\n');
+    expect(runShellCommand(state, 'cat a.txt | wc -w').stdout).toBe('3\n');
+    expect(runShellCommand(state, 'wc a.txt').stdout.trim().split(/\s+/)).toEqual(['2', '3', '14', 'a.txt']);
+  });
+
   it('supports navigation, directories, file redirection and inspection', () => {
     let state = createShellState();
     state = run(state, 'mkdir reports');
@@ -25,10 +41,10 @@ describe('simulated Linux shell', () => {
       '/workspace/tickets.csv': 'id,priority\n1,high\n2,low\n3,high\n',
     });
     const result = runShellCommand(state, 'cat tickets.csv | grep high | wc -l');
-    expect(result.stdout.trim().split(/\s+/)[0]).toBe('2');
+    expect(result.stdout).toBe('2\n');
     expect(
       gradeShellLevel(
-        [{ kind: 'sim_state', assert: 'contains', path: '__stdout__', contains: ' 2 ' }],
+        [{ kind: 'sim_state', assert: 'contains', path: '__stdout__', contains: '2\n' }],
         result.state,
       )[0]?.passed,
     ).toBe(true);

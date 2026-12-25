@@ -85,6 +85,7 @@ checks:
 hints:
 - A goal without a number cannot fail, so it cannot succeed either. Add a figure and a date.
 - 'Name the baseline: what the number is today, and where you read it from.'
+cheer: "Every goal has a number and a date. Nothing left to argue about later."
 solution: solution/
 unlocks:
 - p4-w18-write-005

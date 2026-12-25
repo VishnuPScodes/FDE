@@ -32,6 +32,14 @@ checks:
 hints:
   - Filter out blank timestamps before choosing a maximum.
   - If there are no timestamps, return `current` unchanged.
+feedback:
+  - when:
+      stdout_contains: "'2026-02-04' == '2026-02-05'"
+    message: "You took the last record, not the newest. Use the largest `updated_at`."
+  - when:
+      stdout_contains: "assert None == '2026-02-01'"
+    message: "An empty batch must return `current`, or the checkpoint is lost."
+cheer: "Your bookmark moves to the newest record and stays put on a quiet night."
 solution: solution/
 unlocks: [p1-w06-etl-012]
 tags: [python, incremental-load, checkpoint]

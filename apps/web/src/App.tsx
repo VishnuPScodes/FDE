@@ -1,5 +1,5 @@
-import { lazy, Suspense } from 'react';
-import { BrowserRouter, Navigate, Route, Routes, useLocation } from 'react-router-dom';
+import { lazy, Suspense, useEffect } from 'react';
+import { BrowserRouter, Navigate, Route, Routes, useLocation, useNavigate } from 'react-router-dom';
 import { AuthProvider, useAuth } from './contexts/AuthContext';
 import { ThemeProvider } from './contexts/ThemeContext';
 
@@ -20,12 +20,14 @@ const DashboardPage = lazy(() => import('./pages/DashboardPage'));
 const LearnPage = lazy(() => import('./pages/LearnPage'));
 const ModulePage = lazy(() => import('./pages/ModulePage'));
 const LevelPage = lazy(() => import('./pages/LevelPage'));
+const ReviewPage = lazy(() => import('./pages/ReviewPage'));
 const ProfilePage = lazy(() => import('./pages/ProfilePage'));
 const SettingsPage = lazy(() => import('./pages/SettingsPage'));
 const AdminPage = lazy(() => import('./pages/AdminPage'));
 
 // Guards
 import ProtectedRoute from './components/ProtectedRoute';
+import { takeReturnPath } from './lib/guest';
 
 // Read once, before Supabase clears it from the address bar. Only this tab was opened from the email.
 const OPENED_FROM_RESET_LINK = /[#&](type=recovery|error_code=otp_expired)\b/.test(window.location.hash);
@@ -38,12 +40,27 @@ function RecoveryRedirect() {
   return needed && pathname !== '/reset-password' ? <Navigate to="/reset-password" replace /> : null;
 }
 
+/** Google sign-in and confirmation links always open the dashboard; carry on to the page that asked for an account. */
+function ReturnRedirect() {
+  const { user, loading, needsConsent } = useAuth();
+  const { pathname } = useLocation();
+  const navigate = useNavigate();
+  const ready = !loading && user !== null && !needsConsent;
+  useEffect(() => {
+    if (!ready) return;
+    const next = takeReturnPath();
+    if (next && pathname === '/dashboard') void navigate(next, { replace: true });
+  }, [ready, pathname, navigate]);
+  return null;
+}
+
 export default function App() {
   return (
     <BrowserRouter>
       <ThemeProvider>
         <AuthProvider>
           <RecoveryRedirect />
+          <ReturnRedirect />
           <Suspense fallback={null}>
           <Routes>
             {/* ── Public routes ── */}
@@ -66,6 +83,7 @@ export default function App() {
               <Route path="/learn" element={<LearnPage />} />
               <Route path="/learn/module/:moduleId" element={<ModulePage />} />
               <Route path="/level/:levelId" element={<LevelPage />} />
+              <Route path="/review" element={<ReviewPage />} />
               <Route path="/profile" element={<ProfilePage />} />
               <Route path="/settings" element={<SettingsPage />} />
               <Route path="/admin" element={<AdminPage />} />

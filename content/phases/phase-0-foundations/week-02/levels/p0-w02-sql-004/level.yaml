@@ -10,7 +10,7 @@ type: sql
 environment: sql
 lesson: ../../lessons/03-aggregates.md
 task: |
-  Return one row per order status and count how many orders have that status. Sort by status.
+  Return one row per order status and count how many orders have that status. Name the columns `status` and `order_count`. Sort by status.
 starter_files:
   - path: main.sql
     content: "-- Group orders by status\n"
@@ -30,3 +30,4 @@ hints:
 solution: solution/
 unlocks: [p0-w02-sql-005]
 tags: [sql, group-by, count]
+cheer: "Twelve orders became five tidy lines."

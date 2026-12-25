@@ -1,0 +1,81 @@
+- id: w20-find-your-customer-1
+  lesson: phases/phase-5-capstone/week-20/lessons/01-find-your-customer.md
+  prompt: "A shop owner has an hour a week and will share sample data. The problem comes up once a year. Which sign of a good customer is missing?"
+  options:
+    - "They feel the pain every week"
+    - "They can give you access to data"
+    - "They have time to talk to you"
+  answer: 0
+  why: "Without weekly pain nobody asks \"when will it be ready?\", and the project stalls."
+- id: w20-find-your-customer-2
+  lesson: phases/phase-5-capstone/week-20/lessons/01-find-your-customer.md
+  prompt: "Why does the lesson push you towards a real customer instead of a demo?"
+  options:
+    - "A real customer will write part of the code and test it for you"
+    - "You get messy data, changing needs and honest feedback"
+    - "A real customer means you are sure to get a job at the end"
+  answer: 1
+  why: "That mix is the job of a Forward Deployed Engineer, and few demo projects have it."
+- id: w20-find-your-customer-3
+  lesson: phases/phase-5-capstone/week-20/lessons/01-find-your-customer.md
+  prompt: "Which line belongs in your first outreach message?"
+  options:
+    - "I will automate your whole clinic"
+    - "Can you give me full access to your booking system and patient list today?"
+    - "Could I visit for 30 minutes on Thursday to see how bookings work?"
+  answer: 2
+  why: "It asks for a small, specific amount of time and promises nothing you cannot do."
+- id: w20-discovery-for-real-1
+  lesson: phases/phase-5-capstone/week-20/lessons/02-discovery-for-real.md
+  prompt: "\"Do you use WhatsApp?\" gets a \"yes\" and nothing else. Which question finds out more?"
+  options:
+    - "Is WhatsApp the best tool for taking bookings?"
+    - "Don't you find WhatsApp messy for bookings?"
+    - "How do patients reach you when they want to book?"
+  answer: 2
+  why: "It starts with \"how\", so the answer is a description of the work, not a yes or no."
+- id: w20-discovery-for-real-2
+  lesson: phases/phase-5-capstone/week-20/lessons/02-discovery-for-real.md
+  prompt: "Why ask for numbers early?"
+  options:
+    - "They become your baseline in week 22"
+    - "They let you skip asking about data"
+    - "They show the customer you are good at maths"
+  answer: 0
+  why: "Without a baseline you cannot prove impact later."
+- id: w20-discovery-for-real-3
+  lesson: phases/phase-5-capstone/week-20/lessons/02-discovery-for-real.md
+  prompt: "Ten minutes in, you feel like describing your solution. What goes wrong if you do?"
+  options:
+    - "The customer will ask you for a discount"
+    - "Your notes will be too long to use in the case study later on"
+    - "The rest of the call is about your idea, not their problem"
+  answer: 2
+  why: "You lose the time you needed for their workflow, numbers and stories."
+- id: w20-scope-on-one-page-1
+  lesson: phases/phase-5-capstone/week-20/lessons/03-scope-on-one-page.md
+  prompt: "Your scope says \"reduce no-shows\". What do you add so that you can tell when it is finished?"
+  options:
+    - "A longer list of the features you will build"
+    - "Today's rate, a target and a time window"
+    - "The name of the tool that sends the messages"
+  answer: 1
+  why: "\"From 18% to under 10% in four weeks\" can be checked. \"Reduce\" never ends."
+- id: w20-scope-on-one-page-2
+  lesson: phases/phase-5-capstone/week-20/lessons/03-scope-on-one-page.md
+  prompt: "What does the out-of-scope list do for you?"
+  options:
+    - "It lists the known bugs you plan to leave in after the pilot ends"
+    - "It protects you when the customer asks for one more small thing"
+    - "It replaces the success metric when that is hard to agree"
+  answer: 1
+  why: "Good ideas are written down for later, so two weeks of build time stays on one useful thing."
+- id: w20-scope-on-one-page-3
+  lesson: phases/phase-5-capstone/week-20/lessons/03-scope-on-one-page.md
+  prompt: "Under the data rules, what counts as personal data at the clinic?"
+  options:
+    - "The number of slots per day"
+    - "The clinic's opening time"
+    - "Patient names and phone numbers"
+  answer: 2
+  why: "Names and phone numbers identify people, so the DPDP Act expects consent and care."

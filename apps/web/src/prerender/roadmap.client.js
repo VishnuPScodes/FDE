@@ -4,7 +4,6 @@
   var road = document.getElementById('road');
   var stops = Array.prototype.slice.call(road.querySelectorAll('.r-stop'));
   var pace = document.getElementById('pace');
-  plan.hidden = false;
   road.classList.add('is-live');
 
   function update() {
@@ -28,6 +27,17 @@
     document.getElementById('plan-go').href = '#' + first.id;
   }
   plan.addEventListener('input', update);
+  // Carry the answer into level 1, unless they already chose one there (see hooks/useTopicStart.ts).
+  document.getElementById('plan-start').addEventListener('click', function () {
+    var start = plan.querySelector('input[name=start]:checked').dataset.start;
+    if (!start) return;
+    try {
+      var saved = JSON.parse(localStorage.getItem('fde-topic-starts') || '{}');
+      if (saved['python-basics']) return;
+      saved['python-basics'] = start;
+      localStorage.setItem('fde-topic-starts', JSON.stringify(saved));
+    } catch { /* storage blocked */ }
+  });
   plan.addEventListener('submit', function (event) { event.preventDefault(); });
   update();
 

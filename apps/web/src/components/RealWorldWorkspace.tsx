@@ -2,9 +2,8 @@ import { useEffect, useState } from 'react';
 import { useAuth } from '../contexts/AuthContext';
 import { useLevelSubmission, type SubmissionCheckResult } from '../hooks/useLevelSubmission';
 import type { LevelMeta } from '../lib/content-loader';
-import CheckResultsPanel from './CheckResultsPanel';
 import styles from './RealWorldWorkspace.module.css';
-import { useSubmitShortcut, submitButtonProps } from '../hooks/useSubmitShortcut';
+import { useWorkspaceStage } from './level/stage';
 
 interface Props { level: LevelMeta; hintsUsed: number; onPassed: () => void }
 
@@ -31,7 +30,7 @@ export default function RealWorldWorkspace({ level, hintsUsed, onPassed }: Props
   const { session, user } = useAuth();
   const token = session?.access_token;
   const storageKey = `fde-realworld:${user?.id ?? 'guest'}:${level.id}`;
-  const { submit, status, passStats, results, setStatus } = useLevelSubmission({ levelId: level.id, hintsUsed, onPassed });
+  const { submit, status, passStats, results, clearResults, setStatus } = useLevelSubmission({ levelId: level.id, hintsUsed, onPassed });
   const [url, setUrl] = useState('');
   const [repo, setRepo] = useState('');
   const [running, setRunning] = useState(false);
@@ -114,6 +113,7 @@ export default function RealWorldWorkspace({ level, hintsUsed, onPassed }: Props
       }
       await submit(all);
     } catch {
+      clearResults();
       setStatus('Could not reach the platform server. Check your connection and try again.');
     } finally {
       setRunning(false);
@@ -130,7 +130,7 @@ export default function RealWorldWorkspace({ level, hintsUsed, onPassed }: Props
     else setStatus(data.error ?? 'Could not issue a token.');
   }
 
-  useSubmitShortcut(runChecks, !running);
+  useWorkspaceStage({ label: 'Run checks', run: runChecks, busy: running, busyText: 'Our server is visiting your app. A sleeping free host can take a minute.', results, stats: passStats, status });
 
   return (
     <div className={styles.workspace}>
@@ -168,9 +168,7 @@ export default function RealWorldWorkspace({ level, hintsUsed, onPassed }: Props
             )}
           </div>
         )}
-        <button type="submit" className="btn btn-primary" {...submitButtonProps} disabled={running}>{running ? 'Checking…' : 'Run checks'}</button>
       </form>
-      <CheckResultsPanel results={results} status={status} stats={passStats} />
     </div>
   );
 }

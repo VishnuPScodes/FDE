@@ -93,6 +93,17 @@ checks:
 hints:
 - Your customer's existing tools (Sheets, WhatsApp, Tally, Excel) should appear in Components.
 - 'For each failure ask: who notices, and what do they do? A retry, a manual fallback or an alert.'
+cheer: "Failure modes written before the failure. Future you says thanks."
+checkpoints:
+  - title: "Context, components and data flow"
+    minutes: 14
+    checks: [0, 1, 2, 6, 7]
+  - title: "Failure modes and cost"
+    minutes: 13
+    checks: [3, 4, 8, 9]
+  - title: "Read through and finish"
+    minutes: 13
+    checks: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]
 solution: solution/
 unlocks:
 - p5-w21-cap-010

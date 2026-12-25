@@ -142,6 +142,7 @@ checks:
 hints:
   - Ask who will be in the room first, since each person cares about something different.
   - Ask what worries the team, then plan a moment in the demo that answers it.
+cheer: "You found out who's in the room before deciding what to show them."
 solution: solution/
 unlocks:
 - p4-w19-adopt-004

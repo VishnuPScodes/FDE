@@ -22,6 +22,7 @@ checks:
 hints:
   - Run the image with --name api, then stop api.
   - docker start api returns a stopped container to the running state.
+cheer: "Stopped is not gone. Same container, back at work."
 solution: solution/
 unlocks: [p2-w07-dkr-013]
 tags: [docker, lifecycle, restart]

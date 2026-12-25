@@ -126,6 +126,20 @@ hints:
 - One project can supply several stories, but use at least three projects across the bank.
 - Pushback means you disagreed with a customer politely and explained why. Show the outcome.
 - 'Measurable Impact needs a number: percent, hours, rupees or users.'
+cheer: "Eight stories, ready to reach for. Keep this file."
+checkpoints:
+  - title: "Outline all eight themes"
+    minutes: 15
+    checks: [0, 1, 2, 3, 4, 5, 6, 7]
+  - title: "Ambiguity, failure and pushback"
+    minutes: 15
+    checks: [9, 10, 11, 18]
+  - title: "Pressure, domain and conflict"
+    minutes: 15
+    checks: [12, 13, 14]
+  - title: "Ethics, impact and review"
+    minutes: 15
+    checks: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20]
 solution: solution/
 unlocks:
   - p6-w24-mock-001

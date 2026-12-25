@@ -30,6 +30,14 @@ checks:
 hints:
   - Trim both identifier and name before validation.
   - Keep the original row in the rejection record so it can be repaired.
+feedback:
+  - when:
+      stdout_contains: "cannot unpack non-iterable NoneType"
+    message: "Return two lists, `accepted, rejected`, even when one is empty."
+  - when:
+      stdout_contains: "{'id': ' 7 '"
+    message: "The spaces around the values are still there. Trim before you accept a row."
+cheer: "Good rows go in, bad rows wait with a reason. Nothing vanishes."
 solution: solution/
 unlocks: [p1-w06-etl-005]
 tags: [python, validation, quarantine]

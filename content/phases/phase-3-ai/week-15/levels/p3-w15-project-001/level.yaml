@@ -37,6 +37,7 @@ hints:
   - "The file name is case-sensitive: `EVALS.md` at the root of the repo, not in a folder."
   - "Free hosts sleep when idle. Open the health URL once in your browser to wake it before you submit."
   - "A good EVALS.md is short: one table of scores, one line each for p95 latency and rupees per question, and one paragraph on what still fails."
+cheer: "It's live, it's healthy and the eval numbers are written down. That's Project B shipped."
 solution: solution/
 unlocks: []
 tags: [project, rag, agents, evals, realworld]

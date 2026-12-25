@@ -74,6 +74,22 @@ checks:
 hints:
 - Filter first, then take the top k. Taking the top k and then filtering can leave you with fewer than k results.
 - '`metadata.get(key, value) == value` treats a missing key as a match. Check `key not in metadata` explicitly.'
+feedback:
+  - when:
+      stdout_contains: "where False = matches({'state': 'KA'}, {'state': ['KA', 'TN']})"
+    message: "A list filter means any of these. Check that the value is in the list."
+  - when:
+      stdout_contains: "assert [] == ['ka-2024'"
+    message: "The filtered search came back empty. Filter the chunks first, then take the top k of what is left."
+cheer: "A Karnataka customer now gets Karnataka policies. Filter first, then rank."
+checkpoints:
+  - title: "Write the matches rule"
+    minutes: 10
+    tests: [test_matches]
+  - title: "Filter, then rank"
+    minutes: 10
+    tests: [test_filtered_search, test_list_filter, test_no_filter]
+    checks: [0]
 solution: solution/
 unlocks:
 - p3-w11-rag-008

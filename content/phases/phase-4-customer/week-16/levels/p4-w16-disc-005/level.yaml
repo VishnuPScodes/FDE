@@ -152,6 +152,10 @@ checks:
 hints:
   - The CFO won't talk about cost until he knows you understand the volume. Ask about volume first.
   - Once you know the cost, ask how a decision like this gets approved and who else must say yes.
+cheer: "A sceptical CFO told you how a yes actually gets made."
+checkpoints:
+  - { title: "Run the interview", minutes: 12, checks: [0, 1, 2] }
+  - { title: "Write up your notes", minutes: 8, checks: [0, 1, 2, 3, 4] }
 solution: solution/
 unlocks:
   - p4-w16-disc-006

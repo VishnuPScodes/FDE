@@ -41,3 +41,4 @@ hints:
 solution: solution/
 unlocks: [p1-w05-ts-009]
 tags: [typescript, record, literal-types]
+cheer: "Zero counts included. Dashboards need those."

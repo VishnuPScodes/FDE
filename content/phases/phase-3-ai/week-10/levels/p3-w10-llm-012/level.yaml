@@ -92,6 +92,7 @@ checks:
 hints:
 - Write plain instructions, one rule per sentence. The checks look for the words GST, "I don't know" (or "do not know"), PAN and Aadhaar.
 - Inside JSON, a double quote in your text must be written as `\"`. Single quotes are fine as they are.
+cheer: "Scoped, honest about doubt, careful with PAN and Aadhaar. A bot you can defend."
 solution: solution/
 unlocks:
 - p3-w10-llm-013

@@ -4,14 +4,15 @@ import { Terminal } from '@xterm/xterm';
 import '@xterm/xterm/css/xterm.css';
 import { useAuth } from '../contexts/AuthContext';
 import { loadStarterFile } from '../lib/content-loader';
-import { gradeShellLevel, type ShellCheckResult } from '../lib/shell-grader';
+import { gradeShellLevel } from '../lib/shell-grader';
 import { createShellState, runShellCommand, type ShellState } from '../lib/shell-runtime';
-import { getProgress, saveProgress } from '../lib/progress';
+import { useLevelSubmission } from '../hooks/useLevelSubmission';
+import { terminalTheme } from '../lib/editor-theme';
 import { loadWorkspaceFiles, saveWorkspaceFiles } from '../lib/virtual-files';
 import type { LevelMeta } from '../lib/content-loader';
 import styles from './ShellWorkspace.module.css';
 import ResettableWorkspace from './ResettableWorkspace';
-import { useSubmitShortcut, submitButtonProps } from '../hooks/useSubmitShortcut';
+import { useWorkspaceStage } from './level/stage';
 
 const V86LinuxPanel = lazy(() => import('./V86LinuxPanel'));
 
@@ -23,20 +24,15 @@ interface ShellWorkspaceProps {
 const META_KEY = '__fde_shell_session__';
 
 function ShellWorkspaceInner({ level, hintsUsed, onPassed }: ShellWorkspaceProps) {
-  const { user, session } = useAuth();
+  const { user } = useAuth();
+  const { submit, status, results, passStats } = useLevelSubmission({ levelId: level.id, hintsUsed, onPassed });
   const terminalHost = useRef<HTMLDivElement>(null);
   const terminalRef = useRef<Terminal | null>(null);
   const stateRef = useRef<ShellState>(createShellState());
   const lineRef = useRef('');
   const historyOffset = useRef(0);
-  const startedAt = useRef(Date.now());
-  const timeSpentBase = useRef(0);
   const fileKey = `${user?.id ?? 'guest'}:${level.id}:shell`;
   const [ready, setReady] = useState(false);
-  const [checks, setChecks] = useState<ShellCheckResult[] | null>(null);
-  const [status, setStatus] = useState('Starting practice shell…');
-  const [progressMessage, setProgressMessage] = useState('');
-  const [attempts, setAttempts] = useState(0);
   const [vmMode, setVmMode] = useState(false);
 
   const persist = useCallback(async () => {
@@ -62,12 +58,6 @@ function ShellWorkspaceInner({ level, hintsUsed, onPassed }: ShellWorkspaceProps
       if (result.stderr) terminal?.write(`\x1b[31m${result.stderr.replace(/\n/g, '\r\n')}\x1b[0m`);
       terminal?.write(result.prompt);
       void persist();
-      setStatus(
-        result.exitCode === 0
-          ? `Exit code ${result.exitCode}`
-          : `Command failed with exit code ${result.exitCode}`,
-      );
-      setChecks(null);
     },
     [persist],
   );
@@ -76,8 +66,6 @@ function ShellWorkspaceInner({ level, hintsUsed, onPassed }: ShellWorkspaceProps
     let active = true;
     async function hydrate() {
       setReady(false);
-      setChecks(null);
-      startedAt.current = Date.now();
       const starter: Record<string, string> = {};
       for (const file of level.starter_files ?? []) {
         const text = file.content ?? (await loadStarterFile(level.id, file.path, file.from));
@@ -108,7 +96,6 @@ function ShellWorkspaceInner({ level, hintsUsed, onPassed }: ShellWorkspaceProps
       }
       stateRef.current = next;
       setReady(true);
-      setStatus('Practice shell ready. Type help to see available commands.');
     }
     void hydrate();
     return () => {
@@ -118,25 +105,20 @@ function ShellWorkspaceInner({ level, hintsUsed, onPassed }: ShellWorkspaceProps
 
   useEffect(() => {
     if (!ready || !terminalHost.current) return;
-    const cssVar = (name: string, fallback: string) =>
-      getComputedStyle(document.documentElement).getPropertyValue(name).trim() || fallback;
     const terminal = new Terminal({
       convertEol: true,
       fontFamily: '"JetBrains Mono", "Fira Code", monospace',
       fontSize: 13,
       cursorBlink: true,
-      theme: {
-        background: cssVar('--terminal-bg', '#0a0c08'),
-        foreground: cssVar('--terminal-fg', '#d7d9e0'),
-        cursor: cssVar('--terminal-accent', '#c9f73a'),
-      },
+      theme: terminalTheme(),
     });
     const fit = new FitAddon();
     terminal.loadAddon(fit);
     terminal.open(terminalHost.current);
     fit.fit();
     terminalRef.current = terminal;
-    terminal.write('FDE Linux practice shell · simulated environment\r\n');
+    if (window.matchMedia('(pointer: fine)').matches) terminal.focus();
+    terminal.write('Practice shell. Type help for commands.\r\n');
     terminal.write(`learner@fde:${stateRef.current.cwd} $ `);
     const input = terminal.onData((data) => {
       if (data === '\r') {
@@ -228,74 +210,25 @@ function ShellWorkspaceInner({ level, hintsUsed, onPassed }: ShellWorkspaceProps
     };
   }, [execute, ready]);
 
-  useEffect(() => {
-    if (!session?.access_token) return;
-    let active = true;
-    void getProgress(session.access_token)
-      .then((rows) => {
-        if (!active) return;
-        const row = rows.find((item) => item.level_id === level.id);
-        setAttempts(row?.attempts ?? 0);
-        timeSpentBase.current = row?.time_spent_sec ?? 0;
-        if (row?.status === 'passed') onPassed();
-      })
-      .catch(() => undefined);
-    return () => {
-      active = false;
-    };
-  }, [level.id, onPassed, session?.access_token]);
-
-  const submit = useCallback(async () => {
-    const nextAttempts = attempts + 1;
-    setAttempts(nextAttempts);
-    const results = gradeShellLevel(level.checks, stateRef.current);
-    setChecks(results);
-    const passed = results.length > 0 && results.every((check) => check.passed);
-    const timeSpent = timeSpentBase.current + Math.floor((Date.now() - startedAt.current) / 1000);
-    if (session?.access_token) {
-      await saveProgress(session.access_token, {
-        level_id: level.id,
-        status: passed ? 'passed' : 'in_progress',
-        attempts: nextAttempts,
-        hints_used: hintsUsed,
-        time_spent_sec: timeSpent,
-      }).catch(() => undefined);
-      if (passed) onPassed();
-      setProgressMessage(
-        passed ? 'Level passed. Your progress is saved.' : 'Your work is saved on this device.',
-      );
-    } else {
-      setProgressMessage(
-        passed
-          ? 'Checks passed. Sign in to save progress across devices.'
-          : 'Keep going. Your work is saved on this device.',
-      );
-    }
-  }, [attempts, hintsUsed, level.checks, level.id, onPassed, session?.access_token]);
-
-  useSubmitShortcut(submit, !vmMode);
+  useWorkspaceStage({
+    run: () => submit(gradeShellLevel(level.checks, stateRef.current)), disabled: !ready || vmMode,
+    results, stats: passStats, status, focus: () => terminalRef.current?.focus(),
+  });
   if (!ready) return <div className={styles.loading}>Starting practice shell…</div>;
-  const passed = checks?.length ? checks.every((check) => check.passed) : false;
 
   return (
     <section className={styles.workspace} aria-label="Linux shell workspace">
       <div className={styles.toolbar}>
         <div className={styles.title}>
           <span className={styles.prompt}>bash</span>
-          <span>{vmMode ? 'Linux virtual machine' : status}</span>
         </div>
         <div className={styles.actions}>
-          <button className={vmMode ? 'btn btn-secondary' : 'btn btn-primary'} onClick={() => setVmMode(false)} aria-pressed={!vmMode}>Practice shell</button>
-          <button className={vmMode ? 'btn btn-primary' : 'btn btn-secondary'} onClick={() => setVmMode(true)} aria-pressed={vmMode}>Linux VM</button>
-          {!vmMode && <button className="btn btn-primary" {...submitButtonProps} onClick={() => void submit()}>Submit</button>}
+          <button className={`btn btn-sm ${vmMode ? 'btn-ghost' : 'btn-secondary'}`} onClick={() => setVmMode(false)} aria-pressed={!vmMode}>Practice shell</button>
+          <button className={`btn btn-sm ${vmMode ? 'btn-secondary' : 'btn-ghost'}`} onClick={() => setVmMode(true)} aria-pressed={vmMode}>Linux VM</button>
         </div>
       </div>
       <div className={vmMode ? styles.hidden : styles.modeContent}>
         <div ref={terminalHost} className={styles.terminal} aria-label="Linux terminal" />
-        <div className={styles.help}>
-          This is a safe, simulated Linux shell. It supports common file, text and environment
-          commands; it does not access your computer or the network.
-        </div>
       </div>
       {vmMode && <div className={styles.modeContent}>
         <Suspense fallback={<div className={styles.loading}>Loading Linux VM runtime…</div>}>
@@ -303,36 +236,9 @@ function ShellWorkspaceInner({ level, hintsUsed, onPassed }: ShellWorkspaceProps
         </Suspense>
         <div className={styles.help}>
           This is a separate Buildroot Linux guest. It has no network access and does not share files
-          with the practice shell. Use Practice shell to complete and submit this level.
+          with the practice shell. Go back to the practice shell to finish this level.
         </div>
       </div>}
-      {checks && (
-        <div
-          className={`${styles.checks} ${passed ? styles.passed : styles.failed}`}
-          aria-live="polite"
-        >
-          <h3>{passed ? 'All checks passed' : 'Some checks need work'}</h3>
-          {checks.map((check, index) => (
-            <p key={`${check.kind}-${index}`}>
-              {check.passed ? '✓' : '×'} {check.label}
-              {!check.passed && (
-                <>
-                  <br />
-                  <code>Expected: {check.expected || '(no specific value)'}</code>
-                  <br />
-                  <code>Got: {check.actual || '(empty)'}</code>
-                </>
-              )}
-            </p>
-          ))}
-          {progressMessage && <p>{progressMessage}</p>}
-        </div>
-      )}
-      {!checks && progressMessage && (
-        <p className={styles.status} role="status">
-          {progressMessage}
-        </p>
-      )}
     </section>
   );
 }

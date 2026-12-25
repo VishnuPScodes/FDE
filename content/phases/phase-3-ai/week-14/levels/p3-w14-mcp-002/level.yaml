@@ -33,6 +33,22 @@ hints:
   - Protocol errors (bad method, unknown tool, bad params) use `err()`. A tool that ran and failed still returns `ok()` with `isError` set.
   - "Build the listing with a comprehension: `{\"name\": name, \"description\": t[\"description\"], \"inputSchema\": t[\"inputSchema\"]}`."
   - "Format a tool exception as `f\"{type(error).__name__}: {error}\"`."
+feedback:
+  - when:
+      stdout_contains: "'code': -32603"
+    message: "A tool that ran and failed is not a protocol error. Return a result with isError set to True."
+cheer: "An AI client can now use your claims tools, and a failed lookup doesn't break it."
+checkpoints:
+  - title: "List the tools"
+    minutes: 10
+    tests: [test_tools_list, test_handshake_still_works]
+  - title: "Run a tool"
+    minutes: 10
+    tests: [test_call_tool_success, test_list_result_is_json_text]
+  - title: "Sort the two kinds of failure"
+    minutes: 10
+    tests: [test_unknown_tool_is_protocol_error, test_invalid_arguments_are_protocol_errors, test_tool_failure_is_a_result_with_is_error]
+    checks: [0]
 solution: solution/
 unlocks: [p3-w14-mcp-003]
 tags: [mcp, tools, json-rpc]

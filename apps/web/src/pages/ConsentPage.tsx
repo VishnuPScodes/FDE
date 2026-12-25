@@ -1,6 +1,7 @@
 import { useAuth } from '../contexts/AuthContext';
 import { useState } from 'react';
-import { Navigate, useNavigate } from 'react-router-dom';
+import { Navigate, useNavigate, useSearchParams } from 'react-router-dom';
+import { safeReturnPath } from '../lib/guest';
 import styles from './ConsentPage.module.css';
 
 const CONSENT_VERSION = '1.0';
@@ -8,11 +9,13 @@ const CONSENT_VERSION = '1.0';
 export default function ConsentPage() {
   const { acceptConsent, profile, user, loading } = useAuth();
   const navigate = useNavigate();
+  const [params] = useSearchParams();
+  const next = safeReturnPath(params.get('next')) ?? '/dashboard';
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState('');
 
-  if (!loading && !user) return <Navigate to="/sign-in" replace />;
-  if (profile?.consent_version === CONSENT_VERSION && !submitting) return <Navigate to="/dashboard" replace />;
+  if (!loading && !user) return <Navigate to={`/sign-in?next=${encodeURIComponent(next)}`} replace />;
+  if (profile?.consent_version === CONSENT_VERSION && !submitting) return <Navigate to={next} replace />;
   if (!profile) {
     return <div className={styles.page}><div className={styles.card} role="status">Loading your account…</div></div>;
   }
@@ -24,7 +27,7 @@ export default function ConsentPage() {
     setError('');
     try {
       await acceptConsent(CONSENT_VERSION);
-      void navigate('/dashboard', { replace: true });
+      void navigate(next, { replace: true });
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Could not record your consent. Please try again.');
       setSubmitting(false);

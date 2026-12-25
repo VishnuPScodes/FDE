@@ -32,8 +32,12 @@ hints:
   - "Anchor the pattern at both ends so extra digits fail: `^POL-[0-9]{6}$`."
   - Optional fields go in `properties` but not in `required`.
 feedback:
-  - when: { stdout_contains: "additionalProperties" }
+  - when: { stdout_contains: '>       assert schema["additionalProperties"]' }
     message: Set `additionalProperties` to `False` so the model cannot invent extra fields.
+  - when:
+      stdout_contains: "POL-2045189 should not match"
+    message: "Anchor the pattern with ^ and $. Without them a longer number still matches."
+cheer: "That schema is a contract now. A sloppy policy number won't get past it."
 solution: solution/
 unlocks: [p3-w13-agent-002]
 tags: [tool-calling, json-schema, insurance]

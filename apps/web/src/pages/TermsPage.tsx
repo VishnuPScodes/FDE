@@ -20,7 +20,7 @@ export default function TermsPage() {
         <section>
           <h2>Your account</h2>
           <p>
-            You sign in with your email and password (or a Google account, where offered). You are
+            You can play the first few levels without an account. After that, you sign in with your email and password (or a Google account, where offered). You are
             responsible for keeping your password and account secure. One person, one account. Do not share your account.
           </p>
         </section>

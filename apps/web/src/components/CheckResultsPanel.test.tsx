@@ -9,7 +9,7 @@ describe('CheckResultsPanel pass banner', () => {
   it('shows time and attempts when passed', () => {
     render(<CheckResultsPanel results={pass} stats={{ attempts: 3, timeSec: 125 }} />);
     expect(screen.getByText('Level passed')).toBeTruthy();
-    expect(screen.getByText('2m 05s · 3 attempts')).toBeTruthy();
+    expect(screen.getByText('2m 05s, 3 attempts')).toBeTruthy();
   });
   it('hides the banner when a check fails', () => {
     render(<CheckResultsPanel results={fail} stats={{ attempts: 1, timeSec: 5 }} />);

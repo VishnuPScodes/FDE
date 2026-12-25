@@ -71,6 +71,22 @@ checks:
 hints:
 - 'Split sentences with a look-behind so the punctuation stays: `re.split(r"(?<=[.?!])\s+", answer)`.'
 - Keep `cited` as a list and only append ids you have not seen, so order is kept and repeats are dropped.
+feedback:
+  - when:
+      stdout_contains: "'cited': ['upi#3', 'upi#7', 'upi#3'"
+    message: "upi#3 is listed twice. Keep each cited id once, in the order it first appears."
+  - when:
+      stdout_contains: "::test_context"
+    message: "Check the chunk tags, and escape &, < and > with html.escape(text, quote=False)."
+cheer: "Made-up sources now get caught in code, before any customer reads them."
+checkpoints:
+  - title: "Build the tagged context"
+    minutes: 8
+    tests: [test_context]
+  - title: "Check the citations"
+    minutes: 12
+    tests: [test_check_citations]
+    checks: [0]
 solution: solution/
 unlocks:
 - p3-w11-rag-013

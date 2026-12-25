@@ -49,6 +49,17 @@ hints:
   - 'Start with: service:payments level:error | count by error_type. One type dominates.'
   - Read an error line. The message text names the exact failure.
   - Evidence should quote the message or the metric, not only say "it was broken".
+cheer: "Logs, traces and metrics agreed. An expired certificate, proved."
+checkpoints:
+  - title: "Read the logs and a failing trace"
+    minutes: 8
+    checks: [0, 2]
+  - title: "Check the certificate metric"
+    minutes: 7
+    checks: [1]
+  - title: "File the incident report"
+    minutes: 10
+    checks: [0, 1, 2, 3, 4, 5]
 solution: solution/
 unlocks:
   - p2-w09-sec-001

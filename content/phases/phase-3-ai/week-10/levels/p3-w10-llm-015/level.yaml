@@ -111,6 +111,24 @@ hints:
 - 'Keep a dict from `index` to `{"id": ..., "name": ..., "parts": []}`. Use `setdefault` so the first piece creates the entry.'
 - Only set `id` and `name` when a piece actually has them. Later pieces leave them out.
 - Join the parts with `"".join(...)`, then wrap `json.loads` in `try/except json.JSONDecodeError` and raise `ValueError` from it.
+feedback:
+  - when:
+      stdout_contains: "['second', 'first'] == ['first', 'second']"
+    message: "Calls came out in arrival order. Return them sorted by `index`."
+  - when:
+      stdout_contains: "JSONDecodeError: Expecting ',' delimiter"
+    message: "Pieces of two calls got joined together. Group each piece by its own `index`."
+cheer: "Two tool calls, pieces all mixed up, and you sorted every one. Hard level, done."
+checkpoints:
+  - title: "Assemble one call from its pieces"
+    minutes: 10
+    tests: ["test_one_call_in_pieces", "test_empty_arguments_mean_empty_dict", "test_plain_text_reply_has_no_tool_calls"]
+  - title: "Keep parallel calls apart"
+    minutes: 8
+    tests: ["test_parallel_calls_with_mixed_pieces", "test_sorted_by_index_not_arrival"]
+  - title: "Report cut-off arguments, all tests pass"
+    minutes: 7
+    tests: ["test_one_call_in_pieces", "test_parallel_calls_with_mixed_pieces", "test_sorted_by_index_not_arrival", "test_empty_arguments_mean_empty_dict", "test_plain_text_reply_has_no_tool_calls", "test_lines_after_done_are_ignored", "test_cut_off_arguments_raise"]
 solution: solution/
 unlocks:
 - p3-w10-llm-012

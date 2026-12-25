@@ -1,0 +1,81 @@
+- id: w04-oauth-1
+  lesson: phases/phase-1-backend/week-04/lessons/01-oauth-and-oidc.md
+  prompt: "A nightly job calls an API with no user involved. Which flow fits?"
+  options:
+    - "Client Credentials"
+    - "Authorization Code with PKCE"
+    - "Sending a user password with each call"
+  answer: 0
+  why: "The service signs in as itself. There is no one to redirect."
+- id: w04-oauth-2
+  lesson: phases/phase-1-backend/week-04/lessons/01-oauth-and-oidc.md
+  prompt: "Which token tells the client who signed in?"
+  options:
+    - "The access token"
+    - "The ID token"
+    - "The `code_verifier`"
+  answer: 1
+  why: "An access token is for calling APIs. The ID token carries identity."
+- id: w04-oauth-3
+  lesson: phases/phase-1-backend/week-04/lessons/01-oauth-and-oidc.md
+  prompt: "In PKCE, what is sent when exchanging the code?"
+  options:
+    - "The original `code_verifier`"
+    - "The `code_challenge` again"
+    - "The user's password"
+  answer: 0
+  why: "The provider hashes the verifier and compares it with the challenge."
+- id: w04-jwt-1
+  lesson: phases/phase-1-backend/week-04/lessons/02-jwt-and-access-control.md
+  prompt: "You decoded a JWT and can read its claims. Can you trust them?"
+  options:
+    - "Yes, because only the issuer can encode them"
+    - "Yes, if the header looks normal"
+    - "Not until the signature and claims are checked"
+  answer: 2
+  why: "Anyone can decode or edit the payload."
+- id: w04-jwt-2
+  lesson: phases/phase-1-backend/week-04/lessons/02-jwt-and-access-control.md
+  prompt: "Which claim says who the token is meant for?"
+  options:
+    - "`iss`"
+    - "`aud`"
+    - "`exp`"
+  answer: 1
+  why: "`iss` is who issued it, and `exp` is when it expires."
+- id: w04-jwt-3
+  lesson: phases/phase-1-backend/week-04/lessons/02-jwt-and-access-control.md
+  prompt: "A job only reads reports. Which scope should it ask for?"
+  options:
+    - "`api:read api:write`, to be safe"
+    - "`api:read` only"
+    - "`api:write` only"
+  answer: 1
+  why: "Ask for what the task needs and nothing more."
+- id: w04-secrets-1
+  lesson: phases/phase-1-backend/week-04/lessons/03-secrets-and-pii.md
+  prompt: "When can a key safely appear in browser code?"
+  options:
+    - "When it is private and the code is minified"
+    - "When only signed-in users can open the page"
+    - "When it is public, with limited permissions"
+  answer: 2
+  why: "Anyone can read browser code, so the server must still enforce the rules."
+- id: w04-secrets-2
+  lesson: phases/phase-1-backend/week-04/lessons/03-secrets-and-pii.md
+  prompt: "Why give each service its own identity?"
+  options:
+    - "One can be revoked without breaking the others"
+    - "The services run faster"
+    - "Its secret never needs rotating"
+  answer: 0
+  why: "It also shows which service did what."
+- id: w04-secrets-3
+  lesson: phases/phase-1-backend/week-04/lessons/03-secrets-and-pii.md
+  prompt: "Why decide how long to keep personal data?"
+  options:
+    - "It lets you collect more fields"
+    - "Data you have deleted cannot leak later"
+    - "It means logs no longer need redacting"
+  answer: 1
+  why: "Keep it only as long as the feature needs it."

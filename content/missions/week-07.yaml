@@ -1,0 +1,40 @@
+- id: w07-docker-basics-1
+  module: docker-basics
+  title: "Box up the tracking service"
+  customer: "Anil Varghese, operations head, Malabar Freight, Kochi"
+  problem: "Our tracking service runs on one developer's laptop and nowhere else."
+  reply: "It builds into a small image, runs without root and answers on a port. No more borrowing that laptop."
+  levels: [p2-w07-dkr-001, p2-w07-dkr-002, p2-w07-dkr-003, p2-w07-dkr-004, p2-w07-dkr-005]
+  finale: false
+- id: w07-docker-basics-2
+  module: docker-basics
+  title: "When a container misbehaves"
+  customer: "Anil Varghese, operations head, Malabar Freight, Kochi"
+  problem: "Services clash, stop or go quiet at the depot, and nobody knows where to look."
+  reply: "A port clash does not scare my night staff now, and the health check tells us when a service is well."
+  levels: [p2-w07-dkr-006, p2-w07-dkr-007, p2-w07-dkr-008, p2-w07-dkr-009, p2-w07-dkr-010]
+  finale: false
+- id: w07-docker-basics-3
+  module: docker-basics
+  title: "Customer call: ship it to the depot"
+  customer: "Anil Varghese, operations head, Malabar Freight, Kochi"
+  problem: "The depot server needs the same image we tested, with its settings and its worker running."
+  reply: "The depot pulls the image from the registry and the worker is running beside the API. That is what I asked for."
+  levels: [p2-w07-dkr-011, p2-w07-dkr-012, p2-w07-dkr-013, p2-w07-dkr-014, p2-w07-dkr-015]
+  finale: true
+- id: w07-github-actions-cicd-1
+  module: github-actions-cicd
+  title: "Let a robot run the tests"
+  customer: "Nisha Rao, engineering manager, Acme Pay"
+  problem: "Changes reach our orders service untested, and we hear about it from customers."
+  reply: "Every change to main is tested on three Python versions now, and the API key stays out of the logs."
+  levels: [p2-w07-ci-001, p2-w07-ci-002, p2-w07-ci-003, p2-w07-ci-004, p2-w07-ci-005]
+  finale: false
+- id: w07-github-actions-cicd-2
+  module: github-actions-cicd
+  title: "Customer call: release without fear"
+  customer: "Nisha Rao, engineering manager, Acme Pay"
+  problem: "A bad release on a busy evening stops orders, and going back takes hours."
+  reply: "Production waits for an approval, and a bad release can be rolled back the same way. I can sleep during the festival sale."
+  levels: [p2-w07-ci-006, p2-w07-ci-007, p2-w07-ci-008, p2-w07-ci-009, p2-w07-ci-010]
+  finale: true

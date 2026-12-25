@@ -9,10 +9,12 @@ const OUTCOMES = [
   { title: 'Answers for the interview', text: 'A case study, a bank of stories and practice for coding, problem breakdown and customer rounds.', when: 'Week 24' },
 ];
 
+/** Guests can play the first five levels, so every start link opens level 1. */
+const START = '/level/p0-w01-py-001';
+
 const SHOTS = [
-  { src: '/home/lesson.jpg', alt: 'A Python level: a short lesson card on the left and a code editor on the right', title: 'Read a little. Then build.', text: 'Lessons are short cards, one idea each. The editor is right beside them.' },
-  { src: '/home/passed.jpg', alt: 'The level passed screen showing XP earned, streak and daily goal', title: 'Know in seconds if it works.', text: 'Every level checks your work straight away, and offers a hint when you are stuck.' },
-  { src: '/home/dashboard.jpg', alt: 'The dashboard with the next level, daily goal, rank, streak and badges', title: 'Come back tomorrow.', text: 'Your next level, streak and rank are waiting. A few minutes a day still counts.' },
+  { src: '/home/lesson.jpg', alt: 'A Python level: the task on top, the code below it, and the result of running it', title: 'Read a little. Then build.', text: 'Lessons are short cards, one idea each. Then you do the task and see in seconds if it works.' },
+  { src: '/home/dashboard.jpg', alt: 'The Today page with the next level, a short daily review and the streak', title: 'Come back tomorrow.', text: 'Your next level and a 3-minute review are waiting. A few minutes a day keeps your streak.' },
 ];
 
 const PHASES = [
@@ -26,13 +28,14 @@ const PHASES = [
 ];
 
 const FAQ = [
+  ['Do I need an account to start?', 'No. Play the first five levels right away, and your progress stays in this browser. Create a free account when you want to keep it and go further.'],
   ['Is it really free?', 'Yes. Every level is free, with no card and no paid tier. The AI levels need an API key from an AI provider, and some providers offer free ones.'],
   ['I am a beginner. Can I do this?', 'Yes. It starts with printing your name in Python. Each topic asks what you have done before and starts you in the right place.'],
   ['I already write code. Will I be bored?', 'You can go straight to any topic. Tell it you have used something in real projects and it skips the lesson and gives you the task.'],
   ['How long does it take?', 'The path is planned over 24 weeks. The levels add up to about 118 hours, or roughly 5 hours a week, plus the time you put into your own projects.'],
   ['Do I need to install anything?', 'No. Python, SQL, a terminal and simulators for Docker, Kubernetes, Terraform and AWS all run in your browser. A laptop works best. Optional real-world levels use your own machine.'],
   ['Will I get a job or a certificate?', 'We do not promise a job, and there is no certificate. You finish with deployed projects and a case study you can show.'],
-  ['What do you do with my data?', 'We keep your account details, sign-in device details and progress. You can export or delete them at any time. No ads and no selling data.'],
+  ['What do you do with my data?', 'Before you sign up, your progress stays in your browser. With an account, we keep your account details, sign-in device details and progress. You can export or delete them at any time. No ads and no selling data.'],
 ];
 
 export default function LandingPage() {
@@ -46,36 +49,33 @@ export default function LandingPage() {
           <a href="/roadmap">Roadmap</a>
           <a href="#faq">FAQ</a>
         </nav>
-        <a href="/sign-in" className={styles.cta} id="cta-signin-header">Start free</a>
+        <div className={styles.headerActions}>
+          <a href="/sign-in" id="link-signin">Sign in</a>
+          <a href={START} className={styles.cta} id="cta-start-header">Start free</a>
+        </div>
       </header>
 
       <main>
         <section className={styles.hero}>
-          <h1>Become the <em>Forward Deployed Engineer</em> they send in.</h1>
-          <div className={styles.heroFoot}>
+          <div>
+            <h1>Become the <em>Forward Deployed Engineer</em> they send in.</h1>
             <p>Companies have AI demos. They need people who can make them work inside a real business. Learn that job by doing it, free, in your browser.</p>
             <div className={styles.heroActions}>
-              <a href="/sign-in" className={styles.cta} id="cta-signin-hero">Start free</a>
-              <a href="#job" className={styles.ghost}>Live a week in the job ↓</a>
+              <a href={START} className={styles.cta} id="cta-start-hero">Start free</a>
+              <span>No account needed. Level 1 takes 3 minutes.</span>
             </div>
           </div>
+          <FixIt />
         </section>
 
         <JobStory />
-        <FixIt />
-
-        <section className={styles.after}>
-          <p>Refunds used to take <s>4 days</s>.</p>
-          <p>Now they take <b>6 minutes</b>.</p>
-          <p className={styles.afterNote}>Meera and her company are made up. The work is not: you practise every part of that week here. <a href="/what-is-a-forward-deployed-engineer">More about the role and what it pays</a></p>
-        </section>
 
         <section className={styles.shots} aria-labelledby="shots-title">
-          <h2 id="shots-title">No videos.<br />You do the work.</h2>
-          {SHOTS.map((shot, index) => (
-            <figure key={shot.src} className={styles.shot} style={{ '--i': index } as React.CSSProperties}>
-              <figcaption><h3>{shot.title}</h3><p>{shot.text}</p></figcaption>
+          <h2 id="shots-title">No videos. You do the work.</h2>
+          {SHOTS.map((shot) => (
+            <figure key={shot.src}>
               <img src={shot.src} alt={shot.alt} width={1600} height={950} loading="lazy" />
+              <figcaption><h3>{shot.title}</h3><p>{shot.text}</p></figcaption>
             </figure>
           ))}
         </section>
@@ -88,7 +88,7 @@ export default function LandingPage() {
         </section>
 
         <section id="curriculum" className={styles.path} aria-labelledby="path-title">
-          <h2 id="path-title">389 levels.<br />7 phases. ₹0.</h2>
+          <h2 id="path-title">389 levels. 7 phases. ₹0.</h2>
           <ol>
             {PHASES.map((phase) => (
               <li key={phase.title}><a href={phase.href}><strong>{phase.title}</strong><span>{phase.topics}</span><b>{phase.levels} levels</b></a></li>
@@ -103,8 +103,8 @@ export default function LandingPage() {
 
         <section className={styles.final}>
           <h2>Someone out there is still waiting 4 days.</h2>
-          <a href="/sign-in" className={styles.cta} id="cta-signin-footer">Start your first level</a>
-          <p>Free account. No card. The first level takes about 3 minutes.</p>
+          <a href={START} className={styles.cta} id="cta-start-footer">Start your first level</a>
+          <p>No account needed to start. No card. The first level takes about 3 minutes.</p>
         </section>
       </main>
 
@@ -119,7 +119,7 @@ export default function LandingPage() {
         </nav>
       </footer>
 
-      <div className={styles.bar}><span><b>₹0</b> Full course, all practice</span><a href="/sign-in" className={styles.cta}>Start free</a></div>
+      <div className={styles.bar}><span><b>₹0</b> No sign-up to start</span><a href={START} className={styles.cta}>Start free</a></div>
     </div>
   );
 }

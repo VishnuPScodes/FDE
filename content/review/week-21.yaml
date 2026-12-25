@@ -1,0 +1,81 @@
+- id: w21-architecture-and-milestones-1
+  lesson: phases/phase-5-capstone/week-21/lessons/01-architecture-and-milestones.md
+  prompt: "A CA firm in Surat works in Tally and Excel. How should your capstone fit in?"
+  options:
+    - "Build around Tally and Excel"
+    - "Move them to a new dashboard in week one"
+    - "Wait until they change their tools"
+  answer: 0
+  why: "Your customer already has tools, and a busy owner should not have to learn new ones first."
+- id: w21-architecture-and-milestones-2
+  lesson: phases/phase-5-capstone/week-21/lessons/01-architecture-and-milestones.md
+  prompt: "Which is the better way to plan milestones?"
+  options:
+    - "A full list of features, each ticked off when the whole build is finished"
+    - "A small result for each day, such as one test message sent"
+    - "One big goal for the whole week"
+  answer: 1
+  why: "A daily milestone shows progress even when something breaks."
+- id: w21-architecture-and-milestones-3
+  lesson: phases/phase-5-capstone/week-21/lessons/01-architecture-and-milestones.md
+  prompt: "Why does skipping logs hurt you in week 22?"
+  options:
+    - "The free host will reject an app that has no log file in the repo"
+    - "The architecture diagram becomes invalid"
+    - "You need numbers then, and unlogged events cannot be measured"
+  answer: 2
+  why: "Impact is measured from what you logged."
+- id: w21-ship-it-free-1
+  lesson: phases/phase-5-capstone/week-21/lessons/02-ship-it-free.md
+  prompt: "What should the `/health` route return?"
+  options:
+    - "A list of your environment variables"
+    - "The text `ok`"
+    - "The full usage log"
+  answer: 1
+  why: "A 200 status with the word ok tells you and the checker the service is alive."
+- id: w21-ship-it-free-2
+  lesson: phases/phase-5-capstone/week-21/lessons/02-ship-it-free.md
+  prompt: "Where do secrets such as tokens belong?"
+  options:
+    - "In a `.env` file, pushed to the repo so it is backed up"
+    - "In the platform's environment variables"
+    - "In the README so you can find them"
+  answer: 1
+  why: "Keep secrets in environment variables, never in the repo."
+- id: w21-ship-it-free-3
+  lesson: phases/phase-5-capstone/week-21/lessons/02-ship-it-free.md
+  prompt: "A hosting platform asks for a card before you can deploy. What does the lesson say to do?"
+  options:
+    - "Pick another platform from the list"
+    - "Add the card and set a reminder to remove it"
+    - "Use a friend's card until the pilot ends"
+  answer: 0
+  why: "No card means no surprise bill, and the lesson lists several hosts that did not need one."
+- id: w21-iterate-with-the-customer-1
+  lesson: phases/phase-5-capstone/week-21/lessons/03-iterate-with-the-customer.md
+  prompt: "Your customer asks for a new feature in the check-in. What comes first?"
+  options:
+    - "Say yes and work out the cost later"
+    - "Ask why and how many people it affects"
+    - "Explain that the scope is signed and frozen"
+  answer: 1
+  why: "Understand the change, then show its cost and let the customer choose."
+- id: w21-iterate-with-the-customer-2
+  lesson: phases/phase-5-capstone/week-21/lessons/03-iterate-with-the-customer.md
+  prompt: "What does a good change request record?"
+  options:
+    - "The feature name, and a promise of when it will ship"
+    - "A list of who complained and when"
+    - "The request, the reason, the impact and the decision"
+  answer: 2
+  why: "With all four written down, nobody is surprised later by what moved or why."
+- id: w21-iterate-with-the-customer-3
+  lesson: phases/phase-5-capstone/week-21/lessons/03-iterate-with-the-customer.md
+  prompt: "\"The reminders are too early.\" How should you treat it?"
+  options:
+    - "As a complaint to defend against"
+    - "As useful data about how the service is used"
+    - "As something to ignore until the project ends"
+  answer: 1
+  why: "It shows people are using it, and tells you what to adjust."

@@ -70,6 +70,17 @@ checks:
 hints:
   - 'Use the STRIDE words: spoofing, tampering, repudiation, information disclosure, denial of service, elevation of privilege.'
   - For each threat, write one control that stops it or makes it cheaper to spot.
+cheer: "One page, threats paired with controls. A customer can actually read that."
+checkpoints:
+  - title: "Say what you protect and where people get in"
+    minutes: 8
+    checks: [0, 1]
+  - title: "Pair threats with controls"
+    minutes: 12
+    checks: [2, 3]
+  - title: "Add residual risk and check the length"
+    minutes: 5
+    checks: [0, 1, 2, 3, 4, 5]
 solution: solution/
 unlocks:
   - p2-w09-sec-005

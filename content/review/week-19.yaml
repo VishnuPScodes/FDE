@@ -1,0 +1,54 @@
+- id: w19-demo-storytelling-1
+  lesson: phases/phase-4-customer/week-19/lessons/01-demo-storytelling.md
+  prompt: "What is the best way to open a demo?"
+  options: ["A quick tour of the main features on screen", "The audience's pain, in their own words", "How the tool was built"]
+  answer: 1
+  why: "The Hook names the pain in the audience's own words."
+- id: w19-demo-storytelling-2
+  lesson: phases/phase-4-customer/week-19/lessons/01-demo-storytelling.md
+  prompt: "The Wi-Fi drops in the middle of your demo. What do you do?"
+  options: ["Apologise at length and keep refreshing until the page loads", "Skip to the Ask and hope that nobody noticed the gap", "Say your prepared line and switch to the recorded fallback"]
+  answer: 2
+  why: "A calm recovery builds more trust than a perfect run."
+- id: w19-demo-storytelling-3
+  lesson: phases/phase-4-customer/week-19/lessons/01-demo-storytelling.md
+  prompt: "What data is best for the Live moment?"
+  options: ["The customer's own anonymised file", "Made-up sample rows that always work", "As many different cases as you can fit"]
+  answer: 0
+  why: "Fake data does not feel real, and one real case is remembered."
+- id: w19-change-management-1
+  lesson: phases/phase-4-customer/week-19/lessons/02-change-management.md
+  prompt: "A senior clerk fears the tool will take her job. What do you do first?"
+  options: ["Explain why her fear is wrong", "Ask open questions and listen", "Train her on every feature"]
+  answer: 1
+  why: "Do not argue. The real worry is often smaller and easy to fix."
+- id: w19-change-management-2
+  lesson: phases/phase-4-customer/week-19/lessons/02-change-management.md
+  prompt: "Which success signal shows the tool is really being used?"
+  options: ["The share of files that go through the tool", "The number of logins each week", "The number of people who attended training"]
+  answer: 0
+  why: "Measure real work done through the tool, not logins."
+- id: w19-change-management-3
+  lesson: phases/phase-4-customer/week-19/lessons/02-change-management.md
+  prompt: "How should training be run?"
+  options: ["One long session that covers everything", "A long manual that people read on their own", "Short and hands on, thirty minutes with real work"]
+  answer: 2
+  why: "People forget a long session by Friday."
+- id: w19-roi-measurement-1
+  lesson: phases/phase-4-customer/week-19/lessons/03-roi-measurement.md
+  prompt: "When should you measure the baseline?"
+  options: ["After the tool has run for a while", "Before you start", "Only if the finance head asks"]
+  answer: 1
+  why: "Without a baseline you cannot prove anything later."
+- id: w19-roi-measurement-2
+  lesson: phases/phase-4-customer/week-19/lessons/03-roi-measurement.md
+  prompt: "A tool saves ₹70,000 a month and costs ₹25,000 a month. Setup is ₹1,80,000. What is the payback period?"
+  options: ["About 2.6 months", "7.2 months", "4 months"]
+  answer: 2
+  why: "Net benefit is ₹45,000 a month, and ₹1,80,000 divided by ₹45,000 is 4."
+- id: w19-roi-measurement-3
+  lesson: phases/phase-4-customer/week-19/lessons/03-roi-measurement.md
+  prompt: "The tool saves 200 staff hours a month, but the salary bill stays the same. How do you report it?"
+  options: ["As time freed for other work", "As rupees saved from the salary bill", "As profit the company has earned"]
+  answer: 0
+  why: "Saved hours are not saved rupees unless spending actually falls."

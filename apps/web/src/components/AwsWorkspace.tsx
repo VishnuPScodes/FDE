@@ -9,9 +9,8 @@ import { isPublicSubnet } from '../lib/aws/services/ec2';
 import type { AwsState } from '../lib/aws/types';
 import { gradeAwsLevel } from '../lib/aws-grader';
 import type { LevelMeta } from '../lib/content-loader';
-import CheckResultsPanel from './CheckResultsPanel';
 import styles from './AwsWorkspace.module.css';
-import { useSubmitShortcut, submitButtonProps } from '../hooks/useSubmitShortcut';
+import { useWorkspaceReset, useWorkspaceStage } from './level/stage';
 
 interface Props { level: LevelMeta; hintsUsed: number; onPassed: () => void }
 
@@ -28,7 +27,7 @@ function starterFiles(level: LevelMeta): Record<string, string> {
 export default function AwsWorkspace({ level, hintsUsed, onPassed }: Props) {
   const { user } = useAuth();
   const storageKey = `fde-aws:${user?.id ?? 'guest'}:${level.id}`;
-  const { submit, status, passStats, results, clearResults } = useLevelSubmission({ levelId: level.id, hintsUsed, onPassed });
+  const { submit, status, passStats, results, clearResults, setStatus } = useLevelSubmission({ levelId: level.id, hintsUsed, onPassed });
   const [aws, setAws] = useState<AwsState>(() => createLevelState(starterFiles(level)));
   const [transcript, setTranscript] = useState(WELCOME);
   const [command, setCommand] = useState('');
@@ -78,7 +77,7 @@ export default function AwsWorkspace({ level, hintsUsed, onPassed }: Props) {
     persist({ state: result.state, transcript: nextTranscript, commands: nextCommands });
   };
 
-  const reset = () => {
+  useWorkspaceReset(() => {
     try { localStorage.removeItem(storageKey); } catch { /* ignore */ }
     setAws(createLevelState(starterFiles(level)));
     setTranscript(WELCOME);
@@ -86,24 +85,18 @@ export default function AwsWorkspace({ level, hintsUsed, onPassed }: Props) {
     setCommand('');
     resetHistory();
     clearResults();
-  };
+    setStatus('Back to an empty account.');
+  });
 
-  const submitChecks = () => { void submit(gradeAwsLevel(level.checks, aws)); };
+  const submitChecks = () => submit(gradeAwsLevel(level.checks, aws));
   const bill = useMemo(() => estimateBill(aws), [aws]);
   const files = Object.keys(aws.files).filter((name) => !name.startsWith('.'));
 
-  useSubmitShortcut(submitChecks, true);
+  useWorkspaceStage({ run: submitChecks, results, stats: passStats, status });
   if (error) return <div className={styles.loading} role="alert">Could not start this level: {error}</div>;
 
   return (
     <section className={styles.workspace} aria-label="AWS simulator workspace">
-      <div className={styles.toolbar}>
-        <strong>AWS · simulated account in ap-south-1 (Mumbai)</strong>
-        <div className={styles.actions}>
-          <button className="btn btn-secondary" type="button" onClick={reset}>Reset level</button>
-          <button className="btn btn-primary" {...submitButtonProps} type="button" onClick={submitChecks}>Submit</button>
-        </div>
-      </div>
       <div className={styles.body}>
         <div className={styles.terminalPane}>
           <pre ref={outputRef} className={styles.transcript} aria-label="AWS terminal output" aria-live="polite">{transcript}</pre>
@@ -126,7 +119,6 @@ export default function AwsWorkspace({ level, hintsUsed, onPassed }: Props) {
           <Section title="IAM users" items={Object.values(aws.iam.users).map((item) => `${item.name}: ${[...item.attachedPolicies.map((arn) => arn.split('/').pop()), ...Object.keys(item.inlinePolicies)].join(', ') || 'no policies'}`)} />
         </aside>
       </div>
-      <CheckResultsPanel results={results} status={status} stats={passStats} />
     </section>
   );
 }

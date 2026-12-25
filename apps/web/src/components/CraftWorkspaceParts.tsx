@@ -1,5 +1,4 @@
 import { plainString } from '../lib/plain-string';
-import { useState } from 'react';
 import type { Check } from '@fde/content-schema';
 import type { AiClient } from '../lib/ai/types';
 import { checklistKey, type WritingCheckResult } from '../lib/writing-grader';
@@ -14,7 +13,7 @@ export function RubricScores({ results }: { results: WritingCheckResult[] | null
       {scored.map((result) => (
         <ul key={result.label}>
           {result.rubricScores!.map((score) => (
-            <li key={score.criterion}><strong>{score.score}/5</strong> {score.criterion}{score.feedback && <span> — {score.feedback}</span>}</li>
+            <li key={score.criterion}><strong>{score.score}/5</strong> {score.criterion}{score.feedback && <span>: {score.feedback}</span>}</li>
           ))}
         </ul>
       ))}
@@ -68,17 +67,3 @@ export function RubricPanel({ checks, ai }: { checks: Check[]; ai: AiClient | nu
     </details>
   );
 }
-
-/** Two-step inline reset confirmation. */
-export function ResetControl({ onReset, label = 'Reset level' }: { onReset: () => void; label?: string }) {
-  const [confirming, setConfirming] = useState(false);
-  if (!confirming) return <button type="button" className="btn btn-ghost" onClick={() => setConfirming(true)}>{label}</button>;
-  return (
-    <span className={styles.confirm} role="group" aria-label="Confirm reset">
-      <span>Erase your work?</span>
-      <button type="button" className="btn btn-secondary" onClick={() => { setConfirming(false); onReset(); }} autoFocus>Yes, reset</button>
-      <button type="button" className="btn btn-ghost" onClick={() => setConfirming(false)}>Cancel</button>
-    </span>
-  );
-}
-

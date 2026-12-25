@@ -54,6 +54,7 @@ hints:
   - Group with "| count by status" and then again with "| count by error_type".
   - The top row of each table is the most common value.
   - A 503 with PoolTimeout points at a shared resource running out, not a bug in one request.
+cheer: "PoolTimeout, not just \"errors\". Now you have something to act on."
 solution: solution/
 unlocks:
   - p2-w09-obs-003

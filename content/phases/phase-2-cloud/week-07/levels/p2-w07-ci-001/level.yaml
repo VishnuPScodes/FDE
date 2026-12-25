@@ -29,6 +29,7 @@ hints:
   - "A job runs on a fresh empty machine. The first step should be actions/checkout@v4 so your files are there."
   - "Add actions/setup-python@v5 with python-version '3.12', then run pip install -r requirements.txt, then pytest."
   - "Press Run workflow. Open the failed step in the log if the run turns red."
+cheer: "Your first green run. A robot checks your work now."
 solution: solution/
 unlocks: [p2-w07-ci-002]
 tags: ["ci", "github-actions", "workflow"]

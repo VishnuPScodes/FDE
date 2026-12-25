@@ -3,7 +3,7 @@ title: Spot good discovery questions
 phase: 5
 week: 20
 module: capstone-discovery
-order: 5
+order: 4
 difficulty: 2
 estimated_minutes: 5
 type: quiz
@@ -44,6 +44,7 @@ checks:
 hints:
 - Open questions start with how, what or walk me through. They cannot be answered with yes or no.
 - A baseline needs a number, a time span and a source you can check again later.
+cheer: "You can now tell a question from a pitch."
 solution: solution/
 unlocks:
 - p5-w20-cap-011

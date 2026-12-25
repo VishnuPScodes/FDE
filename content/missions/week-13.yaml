@@ -1,0 +1,31 @@
+- id: w13-tool-schemas-1
+  module: tool-schemas
+  title: 'Customer call: safe tools'
+  customer: 'Finance head, Pune manufacturer'
+  problem: 'We want an assistant that looks things up in Tally, but a wrong or made-up request must never run.'
+  reply: 'Bad requests get turned away, and it reads our Tally vouchers without ever seeing a PAN. Thank you.'
+  levels: [p3-w13-agent-001, p3-w13-agent-002, p3-w13-agent-003, p3-w13-agent-004]
+  finale: true
+- id: w13-agent-loops-1
+  module: agent-loops
+  title: 'An agent for the support desk'
+  customer: 'Claims head, Pune motor insurer'
+  problem: 'One claim question can need several lookups, and the model service is slow just when we are busiest.'
+  reply: 'It looks up claims, copes with the evening rush and hands over to our officers when it is stuck.'
+  levels: [p3-w13-agent-005, p3-w13-agent-006, p3-w13-agent-007, p3-w13-agent-008]
+- id: w13-agent-loops-2
+  module: agent-loops
+  title: 'Customer call: keep the agent in check'
+  customer: 'Bengaluru e-commerce seller'
+  problem: 'The assistant repeats the same calls, and we cannot predict how many actions one question will cost.'
+  reply: 'It checks all our warehouses in one turn, stops repeating itself, and never goes past the limit we set.'
+  levels: [p3-w13-agent-009, p3-w13-agent-013, p3-w13-agent-014]
+  finale: true
+- id: w13-human-in-the-loop-1
+  module: human-in-the-loop
+  title: 'Customer call: a person signs off'
+  customer: 'Bengaluru e-commerce company'
+  problem: 'No refund above ₹10,000 and no account closure can happen without a person, and our auditors need the record.'
+  reply: 'Big refunds now wait for our reviewer, and the audit log hides personal data. We can sign this off.'
+  levels: [p3-w13-agent-010, p3-w13-agent-011, p3-w13-agent-015, p3-w13-agent-012]
+  finale: true

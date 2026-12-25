@@ -53,6 +53,11 @@ checks:
 hints:
 - '`enumerate(ranking, start=1)` gives ranks starting at 1.'
 - Keep a `seen` set per list so a duplicate id later in the same list adds nothing.
+feedback:
+  - when:
+      stdout_contains: "ZeroDivisionError"
+    message: "With k=0, a rank of 0 divides by zero. Ranks start at 1: use enumerate(ranking, start=1)."
+cheer: "Two rankings with scores that can't be added, merged cleanly by position."
 solution: solution/
 unlocks:
 - p3-w11-rag-011

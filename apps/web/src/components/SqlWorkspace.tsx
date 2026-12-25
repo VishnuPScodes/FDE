@@ -9,30 +9,36 @@ import type { editor as MonacoEditor } from 'monaco-editor';
 import '@xterm/xterm/css/xterm.css';
 import { useAuth } from '../contexts/AuthContext';
 import { loadSolutionFiles, loadStarterFile } from '../lib/content-loader';
-import { gradeSqlLevel, type SqlCheckResult } from '../lib/sql-grader';
+import { gradeSqlLevel } from '../lib/sql-grader';
 import { createSqlRuntime, type SqlQueryResult, type SqlRuntime, type SqlTable } from '../lib/sql-runtime';
-import { getProgress, saveProgress } from '../lib/progress';
+import { followCursor } from '../lib/editor-place';
+import { editorTheme, terminalTheme } from '../lib/editor-theme';
 import { loadWorkspaceFiles, saveWorkspaceFiles } from '../lib/virtual-files';
 import type { LevelMeta } from '../lib/content-loader';
+import type { GradedCheck } from '../lib/explain';
 import styles from './SqlWorkspace.module.css';
-import { useSubmitShortcut, submitButtonProps } from '../hooks/useSubmitShortcut';
+import { useLevelSubmission } from '../hooks/useLevelSubmission';
+import { useWorkspaceStage } from './level/stage';
+import ResettableWorkspace from './ResettableWorkspace';
 
 interface SqlWorkspaceProps { level: LevelMeta; hintsUsed: number; onPassed: () => void }
 type MonacoGlobal = typeof globalThis & { MonacoEnvironment?: { getWorker: () => Worker } };
 
 (self as MonacoGlobal).MonacoEnvironment = { getWorker: () => new EditorWorker() };
 
-export default function SqlWorkspace({ level, hintsUsed, onPassed }: SqlWorkspaceProps) {
-  const { user, session } = useAuth();
+/** Queries are for looking around, so running one and submitting an answer stay separate. */
+function SqlWorkspaceInner({ level, hintsUsed, onPassed }: SqlWorkspaceProps) {
+  const { user } = useAuth();
+  const { submit: record, status: submitStatus, results, passStats, clearResults, setStatus: setSubmitStatus } = useLevelSubmission({ levelId: level.id, hintsUsed, onPassed });
   const editorHost = useRef<HTMLDivElement>(null);
   const outputHost = useRef<HTMLDivElement>(null);
   const editorRef = useRef<MonacoEditor.IStandaloneCodeEditor | null>(null);
   const terminalRef = useRef<Terminal | null>(null);
   const runtimeRef = useRef<SqlRuntime | null>(null);
-  const startedAt = useRef(Date.now());
-  const timeSpentBase = useRef(0);
   const fileKey = `${user?.id ?? 'guest'}:${level.id}:sql`;
   const [query, setQuery] = useState('');
+  // Always the text on screen: Submit can come before React has caught up with the last key.
+  const queryRef = useRef('');
   const [setupSql, setSetupSql] = useState('');
   const [ready, setReady] = useState(false);
   const [databaseReady, setDatabaseReady] = useState(false);
@@ -40,10 +46,6 @@ export default function SqlWorkspace({ level, hintsUsed, onPassed }: SqlWorkspac
   const [running, setRunning] = useState(false);
   const [result, setResult] = useState<SqlQueryResult | null>(null);
   const [tables, setTables] = useState<SqlTable[]>([]);
-  const [checks, setChecks] = useState<SqlCheckResult[] | null>(null);
-  const [attempts, setAttempts] = useState(0);
-  const [progressMessage, setProgressMessage] = useState('');
-  const [solution, setSolution] = useState<string | null>(null);
   const [selectedTable, setSelectedTable] = useState<string | null>(null);
 
   const writeOutput = useCallback((text: string) => {
@@ -55,11 +57,7 @@ export default function SqlWorkspace({ level, hintsUsed, onPassed }: SqlWorkspac
     async function hydrate(): Promise<void> {
       setReady(false);
       setDatabaseReady(false);
-      setChecks(null);
       setResult(null);
-      setSolution(null);
-      setProgressMessage('');
-      startedAt.current = Date.now();
       const starter: Record<string, string> = {};
       for (const file of level.starter_files ?? []) {
         starter[file.path] = file.content ?? await loadStarterFile(level.id, file.path, file.from);
@@ -68,6 +66,7 @@ export default function SqlWorkspace({ level, hintsUsed, onPassed }: SqlWorkspac
       if (!active) return;
       const initialQuery = loaded['main.sql'] ?? '-- Write a SQL query here\n';
       const initialSetup = starter['setup.sql'] ?? '';
+      queryRef.current = initialQuery;
       setQuery(initialQuery);
       setSetupSql(initialSetup);
       setReady(true);
@@ -81,7 +80,7 @@ export default function SqlWorkspace({ level, hintsUsed, onPassed }: SqlWorkspac
     const editor = monaco.editor.create(editorHost.current, {
       value: query,
       language: 'sql',
-      theme: 'vs-dark',
+      theme: editorTheme(),
       automaticLayout: true,
       minimap: { enabled: false },
       fontSize: 14,
@@ -90,7 +89,8 @@ export default function SqlWorkspace({ level, hintsUsed, onPassed }: SqlWorkspac
       ariaLabel: 'SQL query editor',
     });
     editorRef.current = editor;
-    const subscription = editor.onDidChangeModelContent(() => setQuery(editor.getValue()));
+    followCursor(editor, fileKey, 'main.sql');
+    const subscription = editor.onDidChangeModelContent(() => { queryRef.current = editor.getValue(); setQuery(queryRef.current); });
     return () => { subscription.dispose(); editor.dispose(); editorRef.current = null; };
   }, [ready]);
 
@@ -101,13 +101,13 @@ export default function SqlWorkspace({ level, hintsUsed, onPassed }: SqlWorkspac
       disableStdin: true,
       fontFamily: '"JetBrains Mono", "Fira Code", monospace',
       fontSize: 12,
-      theme: { background: '#0a0c08', foreground: '#d7d9e0', cursor: '#c9f73a' },
+      theme: terminalTheme(),
     });
     const fit = new FitAddon();
     terminal.loadAddon(fit);
     terminal.open(outputHost.current);
     fit.fit();
-    terminal.write('Query messages will appear here.\r\n');
+    terminal.write('Messages from Postgres show up here.\r\n');
     terminalRef.current = terminal;
     const resize = new ResizeObserver(() => fit.fit());
     resize.observe(outputHost.current);
@@ -145,32 +145,11 @@ export default function SqlWorkspace({ level, hintsUsed, onPassed }: SqlWorkspac
   }, [fileKey, query, ready]);
 
   useEffect(() => {
-    if (!session?.access_token) return;
-    let active = true;
-    void getProgress(session.access_token).then((rows) => {
-      if (!active) return;
-      const row = rows.find((item) => item.level_id === level.id);
-      setAttempts(row?.attempts ?? 0);
-      timeSpentBase.current = row?.time_spent_sec ?? 0;
-      if (row?.status === 'passed') onPassed();
-    }).catch(() => undefined);
-    void saveProgress(session.access_token, {
-      level_id: level.id, status: 'in_progress', attempts: 0, hints_used: 0, time_spent_sec: 0,
-    }).catch(() => undefined);
-    return () => { active = false; };
-  }, [level.id, onPassed, session?.access_token]);
-
-  useEffect(() => {
-    if (!session?.access_token) return;
-    void saveProgress(session.access_token, {
-      level_id: level.id,
-      status: 'in_progress',
-      attempts,
-      hints_used: hintsUsed,
-      time_spent_sec: timeSpentBase.current + Math.floor((Date.now() - startedAt.current) / 1000),
-    }).catch(() => undefined);
-    // Submitting saves its own attempt; saving here too would record it as failed before it is graded.
-  }, [hintsUsed, level.id, session?.access_token]);
+    if (!ready) return;
+    const save = () => { void saveWorkspaceFiles(fileKey, { 'main.sql': queryRef.current }); };
+    window.addEventListener('pagehide', save);
+    return () => { window.removeEventListener('pagehide', save); save(); };
+  }, [fileKey, ready]);
 
   const execute = useCallback(async (sql: string): Promise<SqlQueryResult> => {
     if (!runtimeRef.current || !databaseReady) throw new Error('The SQL database is starting. Try again in a moment.');
@@ -197,49 +176,32 @@ export default function SqlWorkspace({ level, hintsUsed, onPassed }: SqlWorkspac
   }, [databaseReady, writeOutput]);
 
   const runQuery = useCallback(async () => {
-    setChecks(null);
-    try { await execute(query); }
+    try { await execute(queryRef.current); }
     catch { /* The editor status and terminal show the database error. */ }
-  }, [execute, query]);
+  }, [execute]);
 
-  const submit = useCallback(async () => {
-    const nextAttempts = attempts + 1;
-    setAttempts(nextAttempts);
-    setChecks(null);
+  const submit = async () => {
+    let evaluated;
     try {
-      const evaluated = await gradeSqlLevel(level.checks, query, execute);
-      setChecks(evaluated);
-      const output = await runtimeRef.current?.run(query);
-      if (output) setResult(output);
-      const passed = evaluated.length > 0 && evaluated.every((check) => check.passed);
-      if (session?.access_token) {
-        await saveProgress(session.access_token, {
-          level_id: level.id,
-          status: passed ? 'passed' : 'in_progress',
-          attempts: nextAttempts,
-          hints_used: hintsUsed,
-          time_spent_sec: timeSpentBase.current + Math.floor((Date.now() - startedAt.current) / 1000),
-        });
-        if (passed) onPassed();
-        setProgressMessage(passed ? 'Level passed. Your progress is saved.' : 'Keep going. Your work is saved on this device.');
-      } else {
-        setProgressMessage(passed ? 'Checks passed. Sign in to save progress across devices.' : 'Keep going. Your work is saved on this device.');
-      }
+      evaluated = await gradeSqlLevel(level.checks, queryRef.current, execute);
     } catch (error) {
-      setProgressMessage((error as Error).message);
+      if (!databaseReady) { clearResults(); setSubmitStatus((error as Error).message); return; }
+      // Postgres refused the query: a wrong answer with a reason.
+      await record([{ kind: 'sql_error', label: 'The query runs', passed: false, expected: 'rows back', actual: (error as Error).message, error: (error as Error).message } as GradedCheck]);
+      return;
     }
-  }, [attempts, execute, hintsUsed, level, onPassed, query, session?.access_token]);
+    await record(evaluated);
+    // A check with its own SQL leaves its rows on screen; show the learner's again.
+    if (level.checks.some((check) => typeof check.query === 'string' || typeof check.run === 'string')) await runQuery();
+  };
 
-  const revealSolution = useCallback(async () => {
-    try {
-      const files = await loadSolutionFiles(level.id, ['main.sql']);
-      setSolution(files['main.sql'] ?? '');
-    } catch (error) { setProgressMessage((error as Error).message); }
-  }, [level.id]);
+  const loadSolution = async () => (await loadSolutionFiles(level.id, ['main.sql']))['main.sql'] ?? '';
+  useWorkspaceStage({
+    run: submit, busy: running, disabled: !databaseReady, busyText: 'Running your query on the practice database.',
+    results, stats: passStats, status: submitStatus, loadSolution, focus: () => editorRef.current?.focus(),
+  });
 
-  useSubmitShortcut(submit, !running && databaseReady);
   if (!ready) return <div className={styles.loading}>Loading your SQL workspace…</div>;
-  const passed = checks?.length ? checks.every((check) => check.passed) : false;
   const activeTable = tables.find((table) => table.name === selectedTable);
 
   return (
@@ -248,7 +210,6 @@ export default function SqlWorkspace({ level, hintsUsed, onPassed }: SqlWorkspac
         <div className={styles.title}><span className={styles.prompt}>SQL</span><span>{status}</span></div>
         <div className={styles.actions}>
           <button className="btn btn-secondary" disabled={running || !databaseReady} onClick={() => void runQuery()}>Run query</button>
-          <button className="btn btn-primary" {...submitButtonProps} disabled={running || !databaseReady} onClick={() => void submit()}>{running ? 'Running…' : 'Submit'}</button>
           <button className="btn btn-ghost" disabled={running} onClick={() => void startDatabase()}>Reset database</button>
         </div>
       </div>
@@ -277,18 +238,16 @@ export default function SqlWorkspace({ level, hintsUsed, onPassed }: SqlWorkspac
         </div>
       </div>
       {activeTable && <span className={styles.srOnly}>Selected table {activeTable.name}</span>}
-      {checks && <div className={`${styles.checks} ${passed ? styles.passed : styles.failed}`} aria-live="polite">
-        <h3>{passed ? 'All checks passed' : 'Some checks need work'}</h3>
-        {checks.map((check, index) => <div key={`${check.kind}-${index}`} className={styles.checkRow}>
-          <strong>{check.passed ? '✓' : '×'} {check.label}</strong>
-          {!check.passed && <><pre>Expected: {check.expected}</pre><pre>Got: {check.actual || '(no rows)'}</pre></>}
-        </div>)}
-        {progressMessage && <p>{progressMessage}</p>}
-      </div>}
-      {!checks && progressMessage && <p className={styles.progressMessage} role="status">{progressMessage}</p>}
-      {hintsUsed >= 3 && !passed && <button className="btn btn-ghost" onClick={() => void revealSolution()}>Give up and show the solution</button>}
-      {solution !== null && <div className={styles.solution}><h3>Reference solution</h3><pre>{solution}</pre></div>}
     </section>
+  );
+}
+
+export default function SqlWorkspace(props: SqlWorkspaceProps) {
+  const { user } = useAuth();
+  return (
+    <ResettableWorkspace clear={() => saveWorkspaceFiles(`${user?.id ?? 'guest'}:${props.level.id}:sql`, {})}>
+      <SqlWorkspaceInner {...props} />
+    </ResettableWorkspace>
   );
 }
 

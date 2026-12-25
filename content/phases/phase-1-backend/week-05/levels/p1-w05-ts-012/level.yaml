@@ -44,3 +44,4 @@ hints:
 solution: solution/
 unlocks: [p1-w05-ts-013]
 tags: [typescript, async, error-handling]
+cheer: "Success or failure, it always hands back an answer. Never a surprise throw."

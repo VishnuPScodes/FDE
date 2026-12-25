@@ -81,6 +81,22 @@ hints:
   - "Use a dict keyed by `(user, day)` and `dict.get(key, 0)` for the current use."
   - "Check first, then record. Do not add to the count when the call is refused."
   - "`remaining` is `limit - used`, never below zero."
+feedback:
+  - when:
+      stdout_contains: "assert -100 == 100"
+    message: "A refused call was still recorded. Return False before you add the tokens."
+  - when:
+      stdout_contains: "where False = charge('ravi', 500"
+    message: "Usage is being shared between users. Key it on both the user and the day."
+cheer: "One stuck user can't eat the month's budget now. Refusals cost nothing."
+checkpoints:
+  - title: "Charge and count what's left"
+    minutes: 10
+    tests: [test_charge_and_remaining, test_exact_limit_is_allowed, test_remaining_for_new_user]
+  - title: "Refuse cleanly and keep counts apart"
+    minutes: 10
+    tests: [test_refused_call_costs_nothing, test_users_and_days_are_separate, test_negative_tokens]
+    checks: [0]
 solution: solution/
 unlocks: [p3-w14-guard-004]
 tags: [guardrails, budget, cost]

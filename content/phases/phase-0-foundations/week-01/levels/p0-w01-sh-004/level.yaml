@@ -26,3 +26,4 @@ hints:
 solution: solution/
 unlocks: [p0-w01-sh-005]
 tags: [shell, grep, csv]
+cheer: "grep found the urgent ones so you didn't have to squint."

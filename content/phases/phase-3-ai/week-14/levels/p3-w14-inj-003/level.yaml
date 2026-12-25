@@ -75,6 +75,22 @@ hints:
   - "One regex can find both: `(!?)\\[([^\\]]*)\\]\\(([^)\\s]+)\\)`. Group 1 is `!` for images."
   - "Use `re.sub` with a function. It gets the match, so you can look at the url and decide what to return."
   - "`urlparse(url).hostname` is already lower case and ignores the part before `@`."
+feedback:
+  - when:
+      stdout_contains: "+ [bank](https://help.bharatbank.example@evil.example/login)"
+    message: "In https://good@evil/ the host is evil. Read it with urlparse(url).hostname."
+  - when:
+      stdout_contains: "+ ![a](https://cdn.help.bharatbank.example/a.png)"
+    message: "A subdomain is a different host. Compare the whole hostname with the allowed set."
+cheer: "That leaky image trick ends here. Even the @ disguise didn't fool you."
+checkpoints:
+  - title: "Keep safe links, strip the rest"
+    minutes: 12
+    tests: [test_mixed_links_and_images, test_relative_and_anchor_links_stay, test_plain_text_untouched]
+  - title: "Close the sneaky cases"
+    minutes: 13
+    tests: [test_javascript_url_removed, test_host_case_does_not_matter, test_userinfo_trick, test_subdomain_is_not_allowed]
+    checks: [0]
 solution: solution/
 unlocks: [p3-w14-inj-004]
 tags: [prompt-injection, exfiltration, markdown]

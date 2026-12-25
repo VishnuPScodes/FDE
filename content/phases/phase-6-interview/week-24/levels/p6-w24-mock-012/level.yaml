@@ -104,6 +104,17 @@ hints:
   - A good answer shows what you cut and what you protected, and why.
   - Use "I" in Action. Interviewers want to know what you did.
   - End with a number and one line on what you learned.
+cheer: "Deadline, your choices, a number. A clean STAR."
+checkpoints:
+  - title: "Set the situation and task"
+    minutes: 7
+    checks: [0, 1, 5, 6]
+  - title: "Make Action the longest part"
+    minutes: 8
+    checks: [2, 7, 8]
+  - title: "Result and finish"
+    minutes: 5
+    checks: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]
 solution: solution/
 unlocks:
   - p6-w24-mock-013

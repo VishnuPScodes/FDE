@@ -105,6 +105,15 @@ hints:
   - "Use `@contextmanager`. Code before `yield` runs on entry; the `finally` block runs on exit, even after an error."
   - "Keep a stack (a list) of open spans. The parent is the top of the stack when you start. Push on entry, pop in `finally`."
   - "Inside `except Exception as exc:` record the error and then write `raise` on its own line to re-raise it."
+feedback:
+  - when: { stdout_contains: "test_error_is_recorded_and_reraised" }
+    message: "Record the error on the span, then `raise` it again. A tracer must never hide a failure."
+  - when: { stdout_contains: "test_sibling_after_error_has_no_stale_parent" }
+    message: "Take the span off your open-spans stack in a `finally` block, so an error can't leave it behind."
+cheer: "Every slow chatbot now has a suspect list, with times next to each name."
+checkpoints:
+  - { title: "Record one span", minutes: 8, tests: [test_single_span] }
+  - { title: "Nest spans and survive errors", minutes: 12, tests: [test_single_span, test_nested_spans_have_parents, test_error_is_recorded_and_reraised, test_sibling_after_error_has_no_stale_parent] }
 solution: solution/
 unlocks: [p3-w15-ops-002]
 tags: [tracing, spans, llmops]

@@ -34,6 +34,7 @@ hints:
   - "ListBucket applies to the bucket ARN (arn:aws:s3:::fde-reports-mumbai). GetObject applies to the objects: arn:aws:s3:::fde-reports-mumbai/*."
   - "Create the policy with aws iam create-policy, then attach it using the ARN: arn:aws:iam::123456789012:policy/ReportsReadOnly."
   - "Check your work with aws iam simulate-principal-policy --policy-source-arn <user arn> --action-names s3:PutObject --resource-arns <object arn>."
+cheer: "Read and list, no write. Least privilege, proved by the simulator."
 solution: solution/
 unlocks: [p2-w08-aws-003]
 tags: [aws, iam, least-privilege]

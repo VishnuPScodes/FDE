@@ -58,6 +58,11 @@ checks:
 hints:
 - 'Slice first: `retrieved[:k]`. Count how many of those are in `relevant`.'
 - 'Precision divides by `k`, recall divides by `len(relevant)`. Do not divide by the length of the slice.'
+feedback:
+  - when:
+      stdout_contains: "assert 0.5 == 0.2"
+    message: "precision@k divides by k, even when fewer than k results came back."
+cheer: "precision@k and recall@k, by hand. You'll read eval tables differently now."
 solution: solution/
 unlocks:
 - p3-w12-eval-006

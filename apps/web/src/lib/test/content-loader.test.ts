@@ -35,3 +35,9 @@ describe('Week 6 ETL content', () => {
     expect(solution['main.py']).toContain('def run_etl');
   });
 });
+
+describe('levels whose folder is not named after their id', () => {
+  it('loads them by id', async () => {
+    expect((await loadLevel('p4-w18-write-006')).id).toBe('p4-w18-write-006');
+  });
+});

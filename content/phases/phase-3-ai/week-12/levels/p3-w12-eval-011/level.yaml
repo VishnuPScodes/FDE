@@ -98,6 +98,19 @@ checks:
 hints:
 - 'Loop `for _ in range(retries + 1)` and `break` as soon as `parse_judge` returns something other than `None`.'
 - 'Do not count failed parses as zero. Keep `None` in `scores`, list the id in `unparsed`, and average only the real scores.'
+feedback:
+  - when:
+      stdout_contains: "{'c': 0} != {'c': None}"
+    message: "A reply that never parsed became 0. Keep it as None and leave it out of the mean."
+cheer: "It retries, it gives up politely, and it never invents a zero."
+checkpoints:
+  - title: "Judge once and report what never parsed"
+    minutes: 13
+    tests: [test_zero_retries]
+  - title: "Retry a badly formatted reply"
+    minutes: 12
+    tests: [test_retry_recovers_flaky, test_gives_up_and_reports]
+    checks: [0]
 solution: solution/
 unlocks:
 - p3-w12-eval-012

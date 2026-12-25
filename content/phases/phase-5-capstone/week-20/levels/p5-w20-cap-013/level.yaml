@@ -70,6 +70,17 @@ checks:
 hints:
 - 'Use the word because for each Out of Scope item: only a few patients ask, the desk UPI code already works.'
 - Next Steps should say when you will talk about payments again, for example after the pilot numbers are in.
+cheer: "Every 'not now' came with a because. That keeps the goodwill."
+checkpoints:
+  - title: "Say what is in scope"
+    minutes: 8
+    checks: [0, 4]
+  - title: "Explain what is out and why"
+    minutes: 10
+    checks: [1, 5]
+  - title: "Set next steps and review"
+    minutes: 7
+    checks: [0, 1, 2, 3, 4, 5, 6, 7, 8]
 solution: solution/
 unlocks:
 - p5-w20-cap-014

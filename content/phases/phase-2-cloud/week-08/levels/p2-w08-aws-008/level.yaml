@@ -34,6 +34,7 @@ hints:
   - "create-tags takes --resources with several ids and --tags with several Key=...,Value=... pairs."
   - "Get the ids using describe-instances and describe-vpcs with --query and --output text. Do not paste the Name tag over the existing ones; create-tags adds to them."
   - "Tags help with cost reports: you can group the bill by Project or Env."
+cheer: "Two tags, two resources, one command. Finance can find you now."
 solution: solution/
 unlocks: [p2-w08-tf-001]
 tags: [aws, ec2, tagging, cost]

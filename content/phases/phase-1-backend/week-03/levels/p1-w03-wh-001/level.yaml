@@ -23,3 +23,4 @@ hints:
   - If you edit the body after signing, generate a new signature before sending.
 unlocks: [p1-w03-wh-002]
 tags: [webhooks, hmac, http, security]
+cheer: "Signed and accepted. The receiver knows it came from someone with the secret."

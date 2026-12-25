@@ -64,6 +64,7 @@ hints:
   - "Run kubectl describe service orders and look at Endpoints. <none> means the selector matches no pods."
   - "The Service selector must equal the pod label app: orders."
   - "targetPort is the port the container listens on. This image listens on 8080."
+cheer: "Two endpoints and a real reply. Labels and ports, sorted."
 solution: solution/
 unlocks: [p2-w08-k8s-003]
 tags: [kubernetes, service, selectors]

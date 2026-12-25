@@ -26,3 +26,4 @@ hints:
   - A request ID and a short error category help support investigate safely.
 unlocks: [p1-w04-sm-003]
 tags: [pii, privacy, logging]
+cheer: "A log that helps support and gives nothing away."

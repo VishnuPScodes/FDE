@@ -3,7 +3,7 @@ title: Write up your real discovery notes
 phase: 5
 week: 20
 module: capstone-discovery
-order: 4
+order: 7
 difficulty: 3
 estimated_minutes: 45
 type: writing
@@ -106,9 +106,20 @@ hints:
 - If you only have adjectives ("slow", "messy"), go back and ask how many and how long.
 - Quotes need quotation marks. Copy the words they used, not your summary.
 - Data and Access should say who owns the data and what permission you have.
+cheer: "Their words, their numbers, written while fresh. Week 22 will thank you."
+checkpoints:
+  - title: "Who you met and how work runs today"
+    minutes: 15
+    checks: [0, 1, 7]
+  - title: "Pain, numbers and quotes"
+    minutes: 15
+    checks: [2, 3, 8, 9]
+  - title: "Data, open questions and review"
+    minutes: 15
+    checks: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13]
 solution: solution/
 unlocks:
-- p5-w20-cap-010
+- p5-w20-cap-005
 tags:
 - capstone
 - discovery

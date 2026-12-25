@@ -1,7 +1,18 @@
-# Run and debug containers
+---
+title: "Run and debug containers"
+week: 7
+module: docker-basics
+voice: zoya
+---
 
-Use docker run --name api -d -p 8080:8000 app:local to start a detached container with a name and a port mapping. docker ps lists running containers; docker ps -a includes stopped ones. docker logs api shows container output. Stop a container before removing it.
+## Start it, then look at it
 
-Host ports cannot be bound twice. If a second container requests an occupied port, Docker reports a bind error. Check docker ps, change the host side of the mapping, or stop the container that owns the port.
+This command starts a container in the background, names it `api`, and connects host port 8080 to port 8000 inside:
 
-The browser simulator keeps state only in your isolated workspace. It does not start operating-system containers or expose a service on your computer.
+`docker run --name api -d -p 8080:8000 app:local`
+
+Then I look. `docker ps` lists running containers. `docker ps -a` includes the stopped ones, which is where the crashed one is hiding. `docker logs api` shows what it printed. Stop a container before you remove it.
+
+A host port is like a parking spot: one car at a time. Ask for a port that is taken and Docker reports a bind error. Check `docker ps`, then either change the left-hand number or stop the container that holds it.
+
+The simulator keeps its state in your own workspace in the browser. No real container starts on your computer and no service is exposed there.

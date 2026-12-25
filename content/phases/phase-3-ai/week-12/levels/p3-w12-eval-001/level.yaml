@@ -67,6 +67,14 @@ checks:
 hints:
 - '`enumerate(text.splitlines(), 1)` gives you 1-based line numbers even when you skip blank lines.'
 - 'Catch `json.JSONDecodeError` and raise your own `ValueError` with the line number. Build the missing list with `sorted(k for k in REQUIRED if k not in row)`.'
+feedback:
+  - when:
+      stdout_contains: "JSONDecodeError"
+    message: "json.loads hit a blank or broken line. Skip blanks, and raise ValueError with the line number."
+  - when:
+      stdout_contains: "DID NOT RAISE"
+    message: "A bad line got through without an error. Raise ValueError for broken JSON and for missing keys."
+cheer: "Your golden set loads, and a broken line now tells you exactly where to look."
 solution: solution/
 unlocks:
 - p3-w12-eval-002

@@ -10,9 +10,9 @@ import { gradeAiLevel } from '../lib/ai-grader';
 import type { LevelMeta } from '../lib/content-loader';
 import { loadStarterFile } from '../lib/content-loader';
 import { loadWorkspaceFiles, saveWorkspaceFiles, type WorkspaceFiles } from '../lib/virtual-files';
-import CheckResultsPanel from './CheckResultsPanel';
 import styles from './AiWorkspace.module.css';
-import { useSubmitShortcut, submitButtonProps } from '../hooks/useSubmitShortcut';
+import { lastOpenFile, rememberFile } from '../lib/editor-place';
+import { useWorkspaceReset, useWorkspaceStage } from './level/stage';
 
 interface Props { level: LevelMeta; hintsUsed: number; onPassed: () => void }
 
@@ -48,7 +48,6 @@ export default function AiWorkspace({ level, hintsUsed, onPassed }: Props) {
   const [output, setOutput] = useState('');
   const [runError, setRunError] = useState('');
   const [running, setRunning] = useState(false);
-  const [confirmReset, setConfirmReset] = useState(false);
   const [pricingProvider, setPricingProvider] = useState<string | null>(null);
   const filesRef = useRef(files);
   filesRef.current = files;
@@ -65,7 +64,7 @@ export default function AiWorkspace({ level, hintsUsed, onPassed }: Props) {
       if (!active) return;
       setStarter(initial);
       setFiles(saved);
-      setActiveFile(Object.keys(saved).find((path) => path === 'prompt.json') ?? Object.keys(saved)[0] ?? '');
+      setActiveFile(lastOpenFile(fileKey, Object.keys(saved)) ?? Object.keys(saved).find((path) => path === 'prompt.json') ?? Object.keys(saved)[0] ?? '');
       setUserMessage(readPromptConfig(saved).config.sample_user ?? '');
       setReady(true);
     }
@@ -120,42 +119,27 @@ export default function AiWorkspace({ level, hintsUsed, onPassed }: Props) {
     }
   };
 
-  const resetLevel = async () => {
+  useWorkspaceReset(async () => {
     setFiles(starter);
     setActiveFile(Object.keys(starter).find((path) => path === 'prompt.json') ?? Object.keys(starter)[0] ?? '');
     await saveWorkspaceFiles(fileKey, starter);
     setOutput('');
     setRunError('');
     clearResults();
-    setConfirmReset(false);
-    setStatus('Level reset to the starter files.');
-  };
+    setStatus('Back to the starting files.');
+  });
 
-  useSubmitShortcut(handleSubmit, true);
+  useWorkspaceStage({ run: handleSubmit, disabled: !ready, results, stats: passStats, status });
   if (!ready) return <div className={styles.loading} role="status">Loading prompt workspace…</div>;
   const fileNames = Object.keys(files);
 
   return (
     <section className={styles.workspace} aria-label="Prompt playground">
-      <div className={styles.toolbar}>
-        <strong>Prompt playground</strong>
-        <div className={styles.toolbarActions}>
-          {confirmReset ? (
-            <span className={styles.confirm} role="group" aria-label="Confirm level reset">
-              <span>Discard your edits?</span>
-              <button type="button" className="btn btn-secondary" onClick={() => void resetLevel()}>Yes, reset</button>
-              <button type="button" className="btn btn-ghost" onClick={() => setConfirmReset(false)}>Cancel</button>
-            </span>
-          ) : <button type="button" className="btn btn-ghost" onClick={() => setConfirmReset(true)}>Reset level</button>}
-          <button type="button" className="btn btn-primary" {...submitButtonProps} onClick={() => void handleSubmit()}>Submit</button>
-        </div>
-      </div>
-
       <div className={styles.body}>
         <div className={styles.editorPane}>
           <div className={styles.tabs} role="tablist" aria-label="Workspace files">
             {fileNames.map((name) => (
-              <button key={name} type="button" role="tab" aria-selected={name === activeFile} className={name === activeFile ? styles.activeTab : styles.tab} onClick={() => setActiveFile(name)}>{name}</button>
+              <button key={name} type="button" role="tab" aria-selected={name === activeFile} className={name === activeFile ? styles.activeTab : styles.tab} onClick={() => { rememberFile(fileKey, name); setActiveFile(name); }}>{name}</button>
             ))}
           </div>
           <textarea className={styles.editor} aria-label={`Edit ${activeFile}`} spellCheck={false} value={files[activeFile] ?? ''} onChange={(event) => editFile(event.target.value)} />
@@ -179,7 +163,6 @@ export default function AiWorkspace({ level, hintsUsed, onPassed }: Props) {
           <pre className={styles.response} aria-labelledby={`${level.id}-response`} aria-live="polite">{output || (running ? '' : 'Run the prompt to see the model reply here.')}</pre>
         </div>
       </div>
-      <CheckResultsPanel results={results} status={status} stats={passStats} />
     </section>
   );
 }

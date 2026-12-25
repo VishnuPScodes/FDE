@@ -61,6 +61,7 @@ checks:
 hints:
   - 50 hours × ₹400 = ₹20,000 a month of staff time. Add the cash flow cost of delayed refunds.
   - Do not write "we need AI" here. A problem statement describes the pain, not the fix.
+cheer: "A problem Meena can say yes to, with no solution smuggled in."
 solution: solution/
 unlocks:
   - p4-w17-dec-001

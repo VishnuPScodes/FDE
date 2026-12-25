@@ -17,11 +17,15 @@ const PASS_LINES = [
 
 export const passLine = (level: { id: string; cheer?: string }): string => level.cheer ?? pick(PASS_LINES, level.id);
 
+/** Share of the daily goal from which it is fair to call it close. */
+const NEARLY_THERE = 0.7;
+
 export function greeting({ passedCount, streak, today, goal, topic }: { passedCount: number; streak: number; today: number; goal: number; topic: string | undefined }): string {
   if (passedCount === 0) return 'Hi, I’m Zoya. I do this job, and I’ll be around if you get stuck. Ready for level one?';
   if (!topic) return 'You finished everything. I have nothing left to teach you.';
   if (today >= goal) return 'That’s your goal for today. Rest, or do one more if you’re enjoying it.';
-  if (today > 0) return `Good going. We’re in ${topic}, and you’re close to today’s goal.`;
+  if (today >= goal * NEARLY_THERE) return `Good going. We’re in ${topic}, and you’re close to today’s goal.`;
+  if (today > 0) return `Good start today. Shall we carry on with ${topic}?`;
   if (streak > 1) return `${streak} days in a row. Shall we pick up ${topic}?`;
   return `Good to see you. We were in ${topic}. Want to pick it up?`;
 }
@@ -44,6 +48,8 @@ const PYTHON_ERRORS: [RegExp, (match: RegExpExecArray) => string][] = [
   [/AttributeError/, () => 'That value doesn’t have the thing after the dot. Print it and see what it really is.'],
   [/IndexError/, () => 'You asked for an item past the end of the list. Counting starts at 0.'],
   [/ZeroDivisionError/, () => 'Something got divided by zero. Even Python won’t do that.'],
+  // pytest shows the comparison that failed, for example "E   assert 10 == 12".
+  [/^E\s+(?:AssertionError: )?assert (.{1,60}?) == (.{1,60})$/m, (match) => match[1] === match[2] ? 'Close. The two values start and end the same, so the difference is in the middle. Details shows them.' : `The test got \`${match[1]}\` and wanted \`${match[2]}\`.${match[1] === 'None' ? ' Did a function forget its return?' : ''}`],
   [/AssertionError/, () => 'The code ran, but the answer is different from what the test wanted. Compare the two numbers.'],
 ];
 

@@ -1,23 +1,19 @@
-.wrap { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); gap: 5vw; align-items: center; padding: clamp(64px, 11vw, 150px) max(24px, calc((100vw - 1240px) / 2)); background: var(--lime); color: #11140a; --color-brand-500: #11140a; }
-.card { --color-brand-500: var(--lime); }
-.head h2 { color: #11140a; font-size: clamp(3rem, 8vw, 7rem); font-weight: 600; line-height: .92; letter-spacing: -.055em; }
-.head p { max-width: 36ch; margin-top: 24px; color: #2c3417; font-size: 1.15rem; }
-.card { min-width: 0; padding: clamp(18px, 3vw, 36px); border-radius: 28px; background: #11140f; color: #f4f5ee; }
-.card pre { padding: 0; border: 0; background: none; font-size: clamp(.86rem, 1.5vw, 1.15rem); line-height: 1.8; white-space: pre-wrap; overflow-wrap: anywhere; }
+.card { min-width: 0; padding: clamp(18px, 2.4vw, 32px); border-radius: 28px; background: var(--lime); color: #11140a; --color-brand-500: #11140a; }
+.card h2 { color: #11140a; font-size: clamp(1.6rem, 2.5vw, 2.2rem); font-weight: 600; line-height: 1.05; letter-spacing: -.045em; }
+.card .brief { margin: 8px 0 18px; color: #2c3417; }
+.card pre { padding: 18px 20px; border: 0; border-radius: 18px; background: #11140f; color: #f4f5ee; font-size: clamp(.82rem, 1.15vw, 1rem); line-height: 1.8; white-space: pre-wrap; overflow-wrap: anywhere; }
 .card code { color: inherit; font-size: inherit; }
 .card mark { padding: 3px 8px; border-radius: 7px; background: #5b1d12; color: #ffc9be; }
 .card .good { background: var(--lime); color: #11140a; }
-.options { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin: 26px 0 20px; }
-.options button { min-height: 56px; padding: 8px; border: 1px solid #4b5144; border-radius: 16px; background: #1d2119; color: #f4f5ee; font: 600 clamp(.85rem, 1.4vw, 1.05rem) var(--font-mono); cursor: pointer; transition: border-color .15s, transform .15s; }
-.options button:hover:not(:disabled) { border-color: var(--lime); transform: translateY(-2px); }
-.options button[aria-pressed='true'] { border-color: var(--lime); }
+.options { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: 12px 0; }
+.options button { min-height: 52px; padding: 6px; border: 2px solid #11140a; border-radius: 16px; background: none; color: #11140a; font: 700 clamp(.85rem, 1.15vw, 1rem) var(--font-mono); cursor: pointer; transition: background .15s, color .15s; }
+.options button:hover:not(:disabled), .options button[aria-pressed='true'] { background: #11140a; color: #c9f73a; }
 .options button:disabled { cursor: default; }
-.result { min-height: 170px; }
-.result p { margin-top: 12px; color: #d3d6ca; }
-.result strong { color: #fff; }
-.idle { color: #a7ac9c !important; }
+.result { min-height: 158px; }
+.card .result pre { padding: 12px 16px; font-size: .84rem; line-height: 1.6; }
+.card .result p { margin-top: 10px; color: #2c3417; line-height: 1.45; }
+.result strong { color: #11140a; }
+.result a { color: #11140a; font-weight: 700; text-decoration: underline; text-underline-offset: 4px; }
 .card .fail { color: #ff9c8a; }
-.card .pass { color: var(--lime); }
-.win a { display: inline-block; margin-top: 18px; padding: 14px 24px; border-radius: 99px; background: var(--lime); color: #11140a; font-weight: 700; }
-@media (max-width: 480px) { .options { gap: 6px; } .options button { padding: 4px; font-size: .78rem; white-space: nowrap; } .card mark { white-space: nowrap; padding: 3px 5px; } }
-@media (max-width: 860px) { .wrap { grid-template-columns: minmax(0, 1fr); gap: 32px; } }
+.card .pass { color: #c9f73a; }
+@media (max-width: 480px) { .card { border-radius: 24px; } .card pre { padding: 14px; } .options { gap: 6px; } .options button { padding: 4px; font-size: .78rem; white-space: nowrap; } .card mark { white-space: nowrap; padding: 3px 5px; } .result { min-height: 178px; } }

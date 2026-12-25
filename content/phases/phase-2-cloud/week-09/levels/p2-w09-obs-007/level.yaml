@@ -42,6 +42,7 @@ hints:
   - A gauge that climbs steadily and then drops back to zero is a classic leak shape.
   - You can also search logs for msg:"container terminated" to see the reason.
   - 'Evidence example: "payments memory rose to the 768MB limit, then restarts went 0 to 1."'
+cheer: "Memory, restarts, then a report with evidence. No guessing."
 solution: solution/
 unlocks:
   - p2-w09-obs-008

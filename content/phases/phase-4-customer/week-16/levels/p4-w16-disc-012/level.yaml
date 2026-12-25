@@ -131,6 +131,10 @@ checks:
 hints:
 - 'Start broad: "Can you walk me through what happens when a patient calls to book?"'
 - Money questions land better after you know how the problem works. Ask about volume first, then cost.
+cheer: "You got past the chatbot idea to what Dr. Rao really wants."
+checkpoints:
+  - { title: "Run the interview", minutes: 12, checks: [0, 1, 2] }
+  - { title: "Write up your notes", minutes: 8, checks: [0, 1, 2, 3, 4, 5] }
 solution: solution/
 unlocks:
 - p4-w16-disc-013

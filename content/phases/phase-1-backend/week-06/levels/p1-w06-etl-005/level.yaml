@@ -30,6 +30,14 @@ checks:
 hints:
   - Compare each incoming record with the current winner for its GSTIN.
   - Sort the final winners by GSTIN so file order does not affect output order.
+feedback:
+  - when:
+      stdout_contains: "'B' != 'A'"
+    message: "B came out first. Sort the winners by GSTIN before you return them."
+  - when:
+      stdout_contains: "'old' == 'new'"
+    message: "The older copy won. Compare `updated_at` and keep the later one."
+cheer: "Latest record wins, whatever order the files arrive in."
 solution: solution/
 unlocks: [p1-w06-etl-006]
 tags: [python, deduplication, idempotency]

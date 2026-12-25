@@ -30,6 +30,7 @@ hints:
   - "Look at the Console panel: the estimated bill shows which servers cost the most."
   - "stop-instances keeps the disk (small cost). terminate-instances deletes the server and its disk. Use terminate for things you no longer need."
   - "Find an id with describe-instances --filters Name=tag:Name,Values=old-demo --query Reservations[0].Instances[0].InstanceId --output text."
+cheer: "Bill under ₹900 and fde-api never blinked."
 solution: solution/
 unlocks: [p2-w08-aws-008]
 tags: [aws, ec2, cost]

@@ -21,9 +21,19 @@ checks:
     contains: "Containers stopped and removed"
   - kind: sim_command_used
     command: docker compose down
+  - kind: sim_command_used
+    command: docker compose up
 hints:
   - Build the image with the tag api:local before Compose starts the services.
   - Run docker compose up -d followed by docker compose down.
+cheer: "Up together, down together, no strays left behind."
+checkpoints:
+  - title: "Build api:local and start both services"
+    minutes: 10
+    checks: [2]
+  - title: "Bring both services down"
+    minutes: 8
+    checks: [0, 1, 2]
 solution: solution/
 unlocks: [p2-w07-dkr-008]
 tags: [docker, compose, services]

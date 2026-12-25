@@ -139,6 +139,14 @@ hints:
 - Ask why now and what outcome the board wants.
 - Ask how the work happens today, then how many times a day it happens.
 - Ask about worries or constraints. Language and data rules matter in Kerala.
+cheer: "Lakshmi came in wanting AI and left with a goal and a number."
+checkpoints:
+  - title: "Run the conversation"
+    minutes: 12
+    checks: [0, 1, 2]
+  - title: "Write the proposal"
+    minutes: 8
+    checks: [0, 1, 2, 3, 4, 5]
 solution: solution/
 unlocks:
 - p6-w23-int-009

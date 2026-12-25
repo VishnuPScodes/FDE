@@ -82,6 +82,17 @@ checks:
 hints:
 - A baseline needs a number and dates, for example 18% for 13 Oct - 9 Nov.
 - Think of what else changed during the pilot. Holidays and staff changes are common.
+cheer: "You named what else could move the number before it fooled you."
+checkpoints:
+  - title: "Metric, baseline and after window"
+    minutes: 12
+    checks: [0, 1, 2, 6, 7]
+  - title: "Method and confounders"
+    minutes: 10
+    checks: [3, 4, 8, 9]
+  - title: "Check it and finish"
+    minutes: 8
+    checks: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]
 solution: solution/
 unlocks:
 - p5-w22-cap-002

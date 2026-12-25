@@ -47,6 +47,7 @@ hints:
   - "A resource block has two labels: the type and your own name. Write resource \"aws_s3_bucket\" \"logs\" { ... }."
   - "Tags are a map: tags = { Team = \"platform\" }."
   - "Run terraform init once, then terraform plan to preview, then terraform apply -auto-approve."
+cheer: "Your first bucket from a file. You can build it again any day."
 solution: solution/
 unlocks: [p2-w08-tf-002]
 tags: [terraform, s3, basics]

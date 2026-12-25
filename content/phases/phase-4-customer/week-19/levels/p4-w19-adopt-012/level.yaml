@@ -105,6 +105,11 @@ checks:
 hints:
   - Write the baseline before the launch. After the launch it is too late.
   - The owner of the number should be a person who will not change the way it is counted.
+cheer: "Today's 3 hours and 4% are on record, so nobody can rewrite history later."
+checkpoints:
+  - { title: "Outline the headings", minutes: 4, checks: [0, 1, 2, 3, 4] }
+  - { title: "Draft each section", minutes: 12, checks: [6, 7, 8, 9, 10] }
+  - { title: "Final: check length and submit", minutes: 4, checks: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12] }
 solution: solution/
 unlocks:
 - p4-w19-adopt-013

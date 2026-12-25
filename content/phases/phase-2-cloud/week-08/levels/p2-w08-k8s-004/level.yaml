@@ -61,6 +61,14 @@ hints:
   - "kubectl set image deployment/orders-api orders-api=ghcr.io/fde-labs/orders-api:1.2.0 starts the update."
   - "Because maxUnavailable is 0, the old pods keep serving while the new one crashes. rollout status never finishes."
   - "kubectl rollout undo deployment/orders-api returns to the previous revision. Use kubectl rollout history to see revisions."
+cheer: "Shipped, saw it break, rolled back. Calm as anything."
+checkpoints:
+  - title: "Get three healthy 1.0.0 pods running"
+    minutes: 9
+    checks: [1, 2]
+  - title: "Ship 1.2.0, then roll it back"
+    minutes: 9
+    checks: [0, 1, 2]
 solution: solution/
 unlocks: [p2-w08-k8s-005]
 tags: [kubernetes, rollout, rollback]

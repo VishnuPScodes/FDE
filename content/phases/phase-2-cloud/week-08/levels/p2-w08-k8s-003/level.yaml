@@ -63,6 +63,14 @@ hints:
   - "kubectl get pods shows CrashLoopBackOff. Run kubectl logs deploy/invoice-api to read the error."
   - "Environment variable names are case sensitive. The app wants GST_REGION exactly."
   - "Add the key under data: in configmap.yaml, then kubectl apply -f configmap.yaml."
+cheer: "The log named the missing setting and you believed it."
+checkpoints:
+  - title: "Apply the files and read the crash log"
+    minutes: 9
+    checks: [0]
+  - title: "Fix the ConfigMap until the pod runs"
+    minutes: 9
+    checks: [0, 1, 2]
 solution: solution/
 unlocks: [p2-w08-k8s-004]
 tags: [kubernetes, configmap, crashloop]

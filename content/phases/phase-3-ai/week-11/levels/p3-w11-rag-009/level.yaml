@@ -74,6 +74,25 @@ hints:
 - Tokenise every doc once up front, and compute `avg_len` from those token lists.
 - Loop over `set(tokenize(query))` so a repeated query word is counted once.
 - Python's `math.log` is the natural log, which is what the formula uses.
+feedback:
+  - when:
+      stdout_contains: "{'d3': 6.0}"
+    message: "A repeated query word was counted more than once. Loop over set(tokenize(query))."
+  - when:
+      stdout_contains: "{'d1': 1.0} != {'d1': 1.0325}"
+    message: "Those are plain word counts. BM25 weighs each word by idf and by document length."
+cheer: "BM25 by hand. GSTR-3B no longer loses to its lookalike."
+checkpoints:
+  - title: "Give every document a score"
+    minutes: 10
+    tests: [test_no_match, test_repeated_term_scores_higher]
+  - title: "Count each query word once"
+    minutes: 5
+    tests: [test_duplicate_query_terms_count_once]
+  - title: "Match the BM25 formula"
+    minutes: 10
+    tests: [test_exact_term_wins]
+    checks: [0]
 solution: solution/
 unlocks:
 - p3-w11-rag-010

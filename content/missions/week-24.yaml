@@ -1,0 +1,45 @@
+- id: w24-mock-loop-1
+  module: mock-loop
+  title: "Vague, sceptical, moving"
+  customer: "Your interviewer"
+  problem: "Your interviewer plays Kiran, Arun and Nandini, three tricky customers, then asks you to plan for a pharmacy chain."
+  reply: "You kept asking until the real problem showed up, and your plan had a goal I could measure."
+  levels:
+    - p6-w24-mock-001
+    - p6-w24-mock-002
+    - p6-w24-mock-003
+    - p6-w24-mock-004
+- id: w24-mock-loop-2
+  module: mock-loop
+  title: "Stories, debrief and code"
+  customer: "Your interviewer"
+  problem: "Your interviewer moves from a story about disagreement to two coding rounds, after you have looked back honestly."
+  reply: "You told me what you missed without being asked. That helps me trust the rest."
+  levels:
+    - p6-w24-mock-005
+    - p6-w24-mock-006
+    - p6-w24-mock-008
+    - p6-w24-mock-009
+- id: w24-mock-loop-3
+  module: mock-loop
+  title: "Customer call: after the outage"
+  customer: "Your interviewer"
+  problem: "Your interviewer plays Dr. Farah, a lab owner angry about an outage, then asks for one more plan and one more story."
+  reply: "You let Dr. Farah tell you what the outage cost before you offered a fix. That is the call I wanted to hear."
+  levels:
+    - p6-w24-mock-010
+    - p6-w24-mock-011
+    - p6-w24-mock-012
+  finale: true
+- id: w24-portfolio-polish-1
+  module: portfolio-polish
+  title: "Customer call: show your work"
+  customer: "Your interviewer"
+  problem: "Your interviewer has thirty seconds for your work before asking about you."
+  reply: "I can see what you built, what changed and where the numbers came from."
+  levels:
+    - p6-w24-mock-007
+    - p6-w24-mock-013
+    - p6-w24-mock-014
+    - p6-w24-mock-015
+  finale: true

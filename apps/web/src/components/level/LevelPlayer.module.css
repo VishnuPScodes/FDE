@@ -1,0 +1,5 @@
+.locked { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; padding: 24px; text-align: center; }
+.locked h1 { font-size: 1.7rem; font-weight: 600; }
+.locked ul { padding-left: 1.2em; text-align: left; }
+.lockedActions { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: 10px; }
+.lockedActions :global(.btn) { white-space: normal; line-height: 1.3; }

@@ -23,8 +23,16 @@ checks:
     path: containers
     contains: worker running api:local
 hints:
-  - Run compose once to read the missing dependency error.
-  - Change database to api, build api:local, then run docker compose up -d.
+  - Build api:local first, then run docker compose up -d once to read the missing dependency error.
+  - Change database to api, then run docker compose up -d again.
+cheer: "One wrong service name, found and fixed. Compose errors are now readable to you."
+checkpoints:
+  - title: "Build api:local, start Compose and read the error"
+    minutes: 8
+    checks: [0]
+  - title: "Fix the dependency and start the services"
+    minutes: 10
+    checks: [0, 1]
 solution: solution/
 unlocks: [p2-w07-ci-001]
 tags: [docker, compose, debugging]

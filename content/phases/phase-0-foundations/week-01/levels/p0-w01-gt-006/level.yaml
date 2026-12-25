@@ -35,3 +35,4 @@ hints:
   - 'A pull request is available after you create a feature branch and commit work.'
   - 'The simulated remote panel has separate Approve and Merge buttons.'
 tags: [git, remote, pull-request, merge]
+cheer: "Reviewed, approved, merged. That's how work ships on a team."

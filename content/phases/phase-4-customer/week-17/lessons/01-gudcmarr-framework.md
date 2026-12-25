@@ -2,17 +2,20 @@
 title: "The eight-heading decomposition"
 week: 17
 module: gudcmarr-framework
+voice: zoya
 ---
 
 ## What you're about to do
 
-You'll take a vague customer request and turn it into a plan someone can build. You'll use eight headings, always in the same order. By the end you will do it without thinking about the order.
+A customer once told me, "We want AI for this," and then looked at me as if I should start typing. I did. It was the wrong thing.
+
+So you'll take a vague customer request and turn it into a plan someone can build. You'll use eight headings, always in the same order. By the end you will do it without thinking about the order.
 
 ## The idea
 
 A customer says, "We want AI for our loan files." That is a wish, not a plan. Decomposition means breaking the wish into small, clear parts.
 
-The eight headings are Goal, Users, Data, Constraints, MVP, Architecture, Risks and Rollout. You can remember them as GUDCMARR.
+The eight headings are Goal, Users, Data, Constraints, MVP, Architecture, Risks and Rollout. You can remember them as GUDCMARR. Think of them as eight labelled boxes: everything the customer says goes into one, and an empty box is something you still need to ask.
 
 Goal is the business result with one number. "Cut loan file checking from 45 minutes to 15 minutes." Users are the people who touch the system, and what each one needs. Data is what exists, where it lives, and how messy it is. Constraints are budget, privacy law, language, devices and people.
 

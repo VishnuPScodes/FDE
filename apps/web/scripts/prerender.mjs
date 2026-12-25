@@ -7,7 +7,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import yaml from 'js-yaml';
 
 const web = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const dist = path.join(web, 'dist');
+const dist = path.resolve(web, process.argv[2] ?? 'dist');
 const content = path.resolve(web, '../../content');
 const SITE = 'https://forwarddeployedengineer.vercel.app';
 const { publicPages, formatModuleName } = await import(pathToFileURL(path.join(web, 'dist-ssr/entry.js')).href);
@@ -33,7 +33,8 @@ const escape = (text) => text.replace(/&/g, '&amp;').replace(/"/g, '&quot;').rep
 const template = fs.readFileSync(path.join(dist, 'app.html'), 'utf8').replace(/\s*<meta name="robots"[^>]*>/, '');
 const guideCss = fs.readFileSync(path.join(web, 'src/prerender/guide.css'), 'utf8');
 const roadmapScript = fs.readFileSync(path.join(web, 'src/prerender/roadmap.client.js'), 'utf8');
-const themeScript = `<script>try{var t=localStorage.getItem('fde-theme')||'dark';document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>`;
+// The class shows parts that need JavaScript from the first paint, so they do not push the page down later.
+const themeScript = `<script>document.documentElement.classList.add('js');try{var t=localStorage.getItem('fde-theme')||'dark';document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>`;
 
 const pages = publicPages(phases, SITE);
 for (const page of pages) {

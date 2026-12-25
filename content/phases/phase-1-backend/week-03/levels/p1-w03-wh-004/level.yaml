@@ -20,3 +20,4 @@ hints:
   - Leave the headers as `{}` for the unsigned attempt; a missing signature is invalid.
   - Empty the body textarea for the 400, then restore the event, generate a signature, and send it.
 tags: [webhooks, authentication, validation, security]
+cheer: "No signature, no entry. No body, no entry. Signed, come in."

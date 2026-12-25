@@ -1,0 +1,24 @@
+- id: w19-demo-storytelling-1
+  module: demo-storytelling
+  title: "Customer call: the demo that matters"
+  customer: "Ms. Rao, Sunrise Clinics, Hyderabad"
+  problem: "Our front desk spends hours on reminder calls, and nearly one in five patients still misses the visit."
+  reply: "You began with our problem, not your tool. And your email named both our questions, privacy and Malayalam."
+  levels: [p4-w19-adopt-001, p4-w19-adopt-002, p4-w19-adopt-003, p4-w19-adopt-004, p4-w19-adopt-005]
+  finale: true
+- id: w19-change-management-1
+  module: change-management
+  title: "Customer call: will staff use it?"
+  customer: "Harish Kumar, branch manager, Periyar Co-operative Bank, Angamaly"
+  problem: "Head office chose a new tool without asking me. My branch is already behind, and now this."
+  reply: "You asked before you explained, and you planned around our month-end. Now I can work with this."
+  levels: [p4-w19-adopt-006, p4-w19-adopt-007, p4-w19-adopt-008, p4-w19-adopt-009, p4-w19-adopt-010]
+  finale: true
+- id: w19-roi-measurement-1
+  module: roi-measurement
+  title: "Customer call: show the board the money"
+  customer: "CFO, Kerala Gramin Co-operative Bank, Thrissur"
+  problem: "I will not approve a tool until its value is in rupees that I can check."
+  reply: "₹45,000 a month net, and it pays back in 4 months. I checked the working, and you left the caveats in."
+  levels: [p4-w19-adopt-011, p4-w19-adopt-012, p4-w19-adopt-013, p4-w19-adopt-014, p4-w19-adopt-015]
+  finale: true

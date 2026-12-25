@@ -1,0 +1,45 @@
+- id: w22-capstone-measure-1
+  module: capstone-measure
+  title: "Count what changed"
+  customer: "Your customer"
+  problem: "Your customer believes things are better, but nobody has counted it the same way twice."
+  reply: "Now we are counting the same way both times. Whatever the number says, I can trust it."
+  levels:
+    - p5-w22-cap-001
+    - p5-w22-cap-002
+    - p5-w22-cap-009
+    - p5-w22-cap-003
+    - p5-w22-cap-004
+- id: w22-capstone-measure-2
+  module: capstone-measure
+  title: "Customer call: hand over the keys"
+  customer: "Meena Patil"
+  problem: "Meena runs the clinic's front desk, and she has to keep the reminders going on a bad morning without you."
+  reply: "I can see which steps are mine, and what to do if the messages stop. Come and watch me do it."
+  levels:
+    - p5-w22-cap-010
+    - p5-w22-cap-011
+    - p5-w22-cap-005
+    - p5-w22-cap-012
+  finale: true
+- id: w22-capstone-case-study-1
+  module: capstone-case-study
+  title: "Ask before you quote"
+  customer: "Dr. Anjali Sharma"
+  problem: "Dr. Anjali has a view on the reminder pilot, and you may not repeat it until you ask."
+  reply: "You asked me before quoting me. Send the draft and I will read it."
+  levels:
+    - p5-w22-cap-006
+    - p5-w22-cap-014
+    - p5-w22-cap-013
+- id: w22-capstone-case-study-2
+  module: capstone-case-study
+  title: "Customer call: close the project"
+  customer: "Your customer"
+  problem: "Your customer wants the project closed properly, with an honest record of what happened."
+  reply: "That is what happened, including the parts that broke. I am glad it is written down."
+  levels:
+    - p5-w22-cap-007
+    - p5-w22-cap-008
+    - p5-w22-capstone-001
+  finale: true

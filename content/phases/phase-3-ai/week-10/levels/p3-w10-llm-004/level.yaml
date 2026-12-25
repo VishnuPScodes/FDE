@@ -76,6 +76,17 @@ feedback:
 - when:
     stdout_contains: OverflowError
   message: Subtract the largest scaled logit before calling math.exp.
+cheer: "You wrote softmax that doesn't overflow. That is the real thing."
+checkpoints:
+  - title: "Softmax at temperature 1"
+    minutes: 8
+    tests: ["test_temperature_one"]
+  - title: "Temperature and very large logits"
+    minutes: 6
+    tests: ["test_low_temperature_is_sharper", "test_high_temperature_is_flatter", "test_large_logits_do_not_overflow"]
+  - title: "Greedy and negative temperature"
+    minutes: 6
+    tests: ["test_temperature_one", "test_low_temperature_is_sharper", "test_high_temperature_is_flatter", "test_zero_temperature_is_greedy", "test_large_logits_do_not_overflow", "test_negative_temperature"]
 solution: solution/
 unlocks:
 - p3-w10-llm-005

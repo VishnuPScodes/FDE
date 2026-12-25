@@ -29,8 +29,8 @@ function saveLocal(goal: number): void {
 }
 
 /**
- * Levels per day the learner is aiming for, stored on their profile so it
- * follows them across devices. The browser copy is only used when the profile
+ * The learner's daily goal code (GOAL_MINUTES gives its minutes), stored on
+ * their profile so it follows them across devices. The browser copy is only used when the profile
  * has no daily_goal field (mock sign-in, or the migration is not applied yet).
  */
 export function useDailyGoal(): [number, (goal: number) => Promise<void>] {

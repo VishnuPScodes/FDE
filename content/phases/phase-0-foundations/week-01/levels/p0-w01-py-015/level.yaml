@@ -28,3 +28,10 @@ cheer: "Green! You can write Python and prove it works. Next stop: SQL."
 solution: solution/
 tags: [python, pytest, functions]
 unlocks: [p0-w02-sql-001]
+feedback:
+  - when:
+      stdout_contains: "assert None =="
+    message: "Your function handed back None. Replace `pass` with a `return`."
+  - when:
+      stdout_contains: "assert 0 =="
+    message: "You're returning 0. Add up the amounts you were given."

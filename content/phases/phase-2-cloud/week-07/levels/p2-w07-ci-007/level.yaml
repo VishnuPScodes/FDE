@@ -30,10 +30,19 @@ checks:
   - {"kind": "sim_command_used", "command": "approve", "label": "You approved the deployment"}
   - {"kind": "sim_state", "path": "deployments", "contains": "staging 1.4.0 success", "label": "Staging runs 1.4.0"}
   - {"kind": "sim_state", "path": "deployments", "contains": "production 1.4.0 success", "label": "Production runs 1.4.0"}
+  - {"kind": "sim_state", "path": "jobs", "matches": "job deploy-production \\S+ env=production", "label": "The production job uses the production environment"}
 hints:
   - "Environments hold their own secrets and rules. Add environment: production to the production job."
   - "Push main. The run shows 'waiting for approval'. Use the Approve button or type approve."
   - "The staging job already has environment: staging. Copy that pattern."
+cheer: "The run waited for your yes before touching production."
+checkpoints:
+  - title: "Add the environment, push and reach staging"
+    minutes: 9
+    checks: [2, 4]
+  - title: "Approve and reach production"
+    minutes: 9
+    checks: [0, 1, 2, 3, 4]
 solution: solution/
 unlocks: [p2-w07-ci-008]
 tags: ["ci", "environments", "approval"]

@@ -56,6 +56,14 @@ hints:
   - "A pod that stays Pending usually cannot fit on any node. kubectl describe pod shows \"Insufficient cpu\" under Events."
   - "Ask for what you need, for example cpu: \"250m\". 1000m equals one CPU."
   - "OOMKilled means the memory limit is lower than what the app uses. Raise it to 512Mi."
+cheer: "Describe told you why it was stuck. Now it runs three times over."
+checkpoints:
+  - title: "Apply and read why the pod is pending"
+    minutes: 8
+    checks: [0]
+  - title: "Fix the resources and scale to three"
+    minutes: 12
+    checks: [0, 1, 2]
 solution: solution/
 unlocks: [p2-w08-k8s-006]
 tags: [kubernetes, resources, oom]

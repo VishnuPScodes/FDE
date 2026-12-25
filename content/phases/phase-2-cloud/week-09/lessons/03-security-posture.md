@@ -1,71 +1,53 @@
-# Security posture: be hard to hurt
+---
+title: "Security posture: be hard to hurt"
+week: 9
+module: security-posture
+voice: zoya
+---
 
-You will not make a system perfectly safe. The goal is to be a harder target than the next one, and to recover fast when something goes wrong. This is your **security posture**.
+## Harder than the next door
+
+No system is perfectly safe. The goal is to be a harder target than the next one, and to recover fast. That is your security posture.
 
 ## Think like an attacker: threat modeling
 
-A threat model is a short document that answers four questions:
-
-1. What are we protecting? (money, customer data, admin access)
-2. Where can someone get in? (APIs, mobile app, admin panel, webhooks)
-3. What can go wrong? (the threats)
-4. What do we do about it? (the controls)
-
-Draw a simple picture first: boxes for services, arrows for data, a line where the internet ends and your network begins.
+A threat model is a short document that answers four questions: what are we protecting (money, customer data, admin access), where can someone get in (APIs, app, admin panel, webhooks), what can go wrong, and what do we do about it. Draw boxes for services and arrows for data first, with a line where the internet ends and your network begins.
 
 ## STRIDE: six kinds of threat
 
-- **S**poofing: pretending to be someone else (a stolen login token).
-- **T**ampering: changing data that should not change (editing a refund from ₹500 to ₹50,000).
-- **R**epudiation: denying you did something, with no log to prove it.
-- **I**nformation disclosure: data leaks (phone numbers in an error page).
-- **D**enial of service: making the service unavailable (a flood of requests).
-- **E**levation of privilege: gaining rights you should not have.
+- Spoofing: pretending to be someone else, say with a stolen login token.
+- Tampering: changing data that should not change (₹500 becomes ₹50,000).
+- Repudiation: denying an action, with no log to prove it.
+- Information disclosure: data leaks, such as phone numbers in an error page.
+- Denial of service: making the service unavailable with a flood of requests.
+- Elevation of privilege: gaining rights you should not have.
 
-For each threat, write a control. Rate limits help against floods. Server-side checks help against tampering. Audit logs help against repudiation.
+Give each threat a control: rate limits for floods, server-side checks for tampering, audit logs for repudiation.
 
 ## Secrets handling
 
-A secret is anything that proves who you are: passwords, API keys, tokens, private keys.
+A secret is anything that proves who you are: passwords, API keys, tokens, private keys. It's a house key, so never leave it under the mat. Never put secrets in Git; bots scan public repos within minutes. Keep them in the platform's secret store or environment variables. Use different keys for test and production, and rotate them.
 
-- Never put secrets in Git. Bots scan public repos within minutes.
-- Keep them in the platform's secret store or environment variables.
-- If one leaks, **revoke it first**. Deleting the file does not remove it from Git history.
-- Use different keys for testing and production.
-- Rotate keys on a schedule so a stolen old key stops working.
+If one leaks, revoke it first. Deleting the file does not remove it from Git history. I learned that order the uncomfortable way.
 
 ## Least privilege
 
-Give every person and program only the permissions needed for its job, on only the things it touches. A reports job that reads one bucket gets `s3:GetObject` on that bucket. It does not get admin.
-
-Why it matters: if the credentials are stolen, the attacker gets only that small power. This is called limiting the **blast radius**.
-
-Warning signs: `*` for actions, `*` for resources, or one shared key for the whole team.
+Give every person and program only the permissions for its job, only on the things it touches. A reports job that reads one bucket gets `s3:GetObject` on that bucket, not admin. Stolen credentials then give the attacker only that small power. That limits the blast radius. Warning signs: `*` for actions, `*` for resources, or one key shared by the whole team.
 
 ## Basics that stop most attacks
 
-- Keep libraries updated. Many breaches use old, known bugs.
-- Use HTTPS everywhere. Watch certificate expiry dates, because an expired certificate is an outage.
-- Validate input on the server. Never trust amounts, ids or roles sent by the client.
-- Turn on multi-factor login for admin and cloud accounts.
-- Back up data and test the restore.
+Update libraries, because many breaches use old, known bugs. Use HTTPS everywhere and watch certificate expiry dates: an expired certificate is an outage. Validate on the server and never trust amounts, ids or roles from the client. Turn on multi-factor login for admin and cloud accounts. Back up, and test the restore.
 
 ## India context
 
-If you handle personal data, India's Digital Personal Data Protection Act expects you to protect it and to report a breach. Payment systems follow RBI rules, which include storing card data only in approved ways. When in doubt, store less data. What you do not keep cannot leak.
+India's Digital Personal Data Protection Act expects you to protect personal data and report a breach. RBI rules cover payments, including how card data may be stored. When in doubt, store less. What you don't keep cannot leak.
 
 ## Blameless postmortems
 
-After an incident, write what happened. The rule is **blameless**: people did what seemed right with the information they had. If a person could break production with one command, the system was too fragile. Fix the system.
+After an incident, write what happened without blame. People did what seemed right with what they knew. If one command could break production, the system was too fragile.
 
-A good postmortem has:
-
-- a short summary and numbers for impact
-- a timeline in IST
-- the root cause
-- what went well and what did not (often detection time)
-- action items with an owner role and a date
+A good postmortem has a summary with impact numbers, a timeline in IST, the root cause, what went well and what didn't (often detection time), and action items with an owner role and a date.
 
 ## Try it
 
-In the levels you will name threats, handle a leaked key, trim a wildcard permission, write a threat model for a UPI refund service, and write a postmortem. Then you will deploy your Week 6 ETL service with a /health route and structured logs as the Phase 2 project.
+You'll name threats, handle a leaked key, trim a wildcard permission, write a threat model for a UPI refund service and a postmortem. Then you'll deploy your Week 6 ETL service with a `/health` route and structured logs, the Phase 2 project.

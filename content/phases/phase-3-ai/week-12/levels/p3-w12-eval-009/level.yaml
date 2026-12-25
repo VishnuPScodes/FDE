@@ -64,6 +64,19 @@ checks:
 hints:
 - 'Collect scores in a dict of lists: `scores.setdefault(tag, []).append(score)`. Then average each list at the end.'
 - 'Unanswerable rows have `relevant_ids == []`. Skip them in both functions, otherwise they look like failures.'
+feedback:
+  - when:
+      stdout_contains: "assert ['q1', 'q4', 'q5']"
+    message: "q4 is unanswerable, so it cannot be a failure. Skip rows with empty relevant_ids."
+cheer: "The average looked fine. Your slices showed who it was failing."
+checkpoints:
+  - title: "List the failing questions"
+    minutes: 10
+    tests: [test_failures_sorted_and_answerable_only]
+  - title: "Average recall by tag"
+    minutes: 10
+    tests: [test_recall_by_tag]
+    checks: [0]
 solution: solution/
 unlocks:
 - p3-w12-eval-010

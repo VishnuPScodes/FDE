@@ -1,165 +1,125 @@
+import { Link } from 'react-router-dom';
+import Icon from '../components/Icon';
 import { useAuth } from '../contexts/AuthContext';
-import { useEffect, useState } from 'react';
-import { supabase } from '../lib/supabase';
+import { useCourse } from '../hooks/useCourse';
+import { useLearningState } from '../hooks/useLearningState';
+import { useMissions } from '../hooks/useMissions';
+import { useProgress } from '../hooks/useProgress';
+import { activityWeeks, badgesFor, isCoreLevel, moduleOrderOf, rankFor, streakInfo, totalXp } from '../lib/engagement';
+import { formatModuleName } from '../lib/format';
+import { signUpPath } from '../lib/guest';
+import { localDay } from '../lib/learning-state';
+import { finishedMissions } from '../lib/missions';
 import styles from './ProfilePage.module.css';
 
-interface LoginEvent {
-  id: string;
-  created_at: string;
-  ip: string;
-  country: string;
-  city: string;
-  browser: string;
-  browser_version: string;
-  os: string;
-  os_version: string;
-  device_type: string;
-}
+const ACTIVITY_WEEKS = 26;
 
-interface Device {
-  id: string;
-  browser: string;
-  os: string;
-  device_type: string;
-  first_seen: string;
-  last_seen: string;
-  login_count: number;
-}
-
+/** What the learner has built and practised. Account and devices live in Settings. */
 export default function ProfilePage() {
-  const { profile, user } = useAuth();
-  const [loginEvents, setLoginEvents] = useState<LoginEvent[]>([]);
-  const [devices, setDevices] = useState<Device[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [loadError, setLoadError] = useState('');
+  const { profile, isGuest } = useAuth();
+  const { curriculum, levels, loading, error } = useCourse();
+  const { rows, passed } = useProgress();
+  const { state } = useLearningState();
+  const missions = useMissions();
 
-  useEffect(() => {
-    if (!user) return;
+  if (loading) return <div className={styles.page}><div className={`skeleton ${styles.skeleton}`} role="status" aria-label="Loading your profile" /></div>;
+  if (error) return <div className={styles.page} role="alert"><h1>Your profile</h1><p>Your progress could not be loaded. Reload the page to try again.</p></div>;
 
-    const fetchData = async () => {
-      try {
-      const [eventsRes, devicesRes] = await Promise.all([
-        supabase
-          .from('login_events')
-          .select('id, created_at, ip, country, city, browser, browser_version, os, os_version, device_type')
-          .order('created_at', { ascending: false })
-          .limit(20),
-        supabase
-          .from('devices')
-          .select('*')
-          .order('last_seen', { ascending: false }),
-      ]);
-
-      if (eventsRes.data) setLoginEvents(eventsRes.data);
-      if (devicesRes.data) setDevices(devicesRes.data as Device[]);
-      if (eventsRes.error ?? devicesRes.error) setLoadError('Could not load your login history right now.');
-      } catch {
-        setLoadError('Could not load your login history right now.');
-      } finally {
-        setLoading(false);
-      }
-    };
-
-    void fetchData();
-  }, [user]);
-
-  if (!profile) return null;
+  const xp = totalXp(levels, passed, state);
+  const rank = rankFor(xp);
+  const streak = streakInfo(rows, state);
+  const finished = finishedMissions(missions, passed);
+  const badges = badgesFor(rows, levels, curriculum, state);
+  const earned = badges.filter((badge) => badge.earned);
+  const nextBadge = badges.filter((badge) => !badge.earned).sort((a, b) => b.value / b.target - a.value / a.target)[0];
+  const projects = (curriculum?.phases ?? []).flatMap((phase) => {
+    const level = levels.find((item) => item.id === phase.project);
+    return level ? [{ level, phase: phase.title, shipped: passed.has(level.id) }] : [];
+  });
+  const shipped = projects.filter((project) => project.shipped).length;
+  const skills = moduleOrderOf(curriculum).flatMap((module) => {
+    const own = levels.filter((level) => level.module === module && isCoreLevel(level));
+    const done = own.filter((level) => passed.has(level.id)).length;
+    return done > 0 ? [{ module, done, total: own.length }] : [];
+  });
+  const days = activityWeeks(rows, ACTIVITY_WEEKS, new Date(), state).flat();
 
   return (
     <div className={styles.page}>
-      <h1 className={styles.heading}>Your profile</h1>
-
-      {/* Profile Card */}
-      <div className={styles.profileCard}>
-        <div className={styles.profileAvatar}>
-          {profile.avatar_url ? (
-            <img src={profile.avatar_url} alt={profile.full_name} referrerPolicy="no-referrer" />
-          ) : (
-            <span className={styles.avatarFallback}>{profile.full_name.charAt(0).toUpperCase()}</span>
-          )}
+      <header className={styles.head}>
+        {profile?.avatar_url && <img src={profile.avatar_url} alt="" referrerPolicy="no-referrer" />}
+        <div>
+          <h1>{profile?.full_name ?? 'Your progress'}</h1>
+          {profile && <p>Learning since {new Date(profile.created_at).toLocaleDateString('en-IN', { month: 'long', year: 'numeric' })}</p>}
+          {isGuest && <p>Saved in this browser only. <Link to={signUpPath('/profile')}>Create a free account</Link> to keep it.</p>}
         </div>
-        <div className={styles.profileInfo}>
-          <h2>{profile.full_name}</h2>
-          <p className={styles.email}>{profile.google_email}</p>
-          <div className={styles.profileMeta}>
-            <span>Joined {new Date(profile.created_at).toLocaleDateString('en-IN', { month: 'long', year: 'numeric' })}</span>
-            <span className={`badge ${profile.consent_version ? 'badge-success' : 'badge-warning'}`}>
-              {profile.consent_version ? `Consent v${profile.consent_version}` : 'Consent needed'}
-            </span>
-          </div>
-        </div>
-      </div>
+      </header>
 
-      {/* Devices */}
-      <section className={styles.section}>
-        <h2 className={styles.sectionTitle}>Your devices</h2>
-        <p className={styles.sectionDesc}>
-          Devices recognized from your login history. We collect this data to keep your account
-          secure and improve the platform.
-        </p>
-        {loading ? (
-          <div className={styles.loading}>Loading...</div>
-        ) : loadError ? (
-          <p className={styles.empty} role="alert">{loadError}</p>
-        ) : devices.length === 0 ? (
-          <p className={styles.empty}>No device data yet. This will populate after your first sign-in with the API connected.</p>
-        ) : (
-          <div className={styles.devicesList}>
-            {devices.map((d) => (
-              <div key={d.id} className={styles.deviceCard}>
-                <span className={styles.deviceIcon}>
-                  {d.device_type === 'mobile' ? '📱' : d.device_type === 'tablet' ? '📋' : '💻'}
-                </span>
-                <div className={styles.deviceInfo}>
-                  <span className={styles.deviceName}>{d.browser} on {d.os}</span>
-                  <span className={styles.deviceMeta}>
-                    {d.login_count} sign-in{d.login_count !== 1 ? 's' : ''} · Last seen{' '}
-                    {new Date(d.last_seen).toLocaleDateString('en-IN')}
-                  </span>
-                </div>
-              </div>
+      <section className={styles.rank} aria-label="Rank">
+        <h2>{rank.name}</h2>
+        <div className={styles.rankBar} role="progressbar" aria-valuenow={rank.percent} aria-valuemin={0} aria-valuemax={100} aria-label="Progress to next rank"><span style={{ width: `${rank.percent}%` }} /></div>
+        <p>{xp.toLocaleString()} XP{rank.next ? `, ${rank.toNext.toLocaleString()} more to ${rank.next}` : ''}</p>
+      </section>
+
+      <dl className={styles.numbers}>
+        <div><dt>Projects shipped</dt><dd>{shipped}</dd></div>
+        <div><dt>Missions finished</dt><dd>{finished.length}</dd></div>
+        <div><dt>Longest streak</dt><dd>{streak.longest}<span>{streak.longest === 1 ? 'day' : 'days'}</span></dd></div>
+        <div><dt>Days of learning</dt><dd>{streak.totalDays}</dd></div>
+      </dl>
+
+      <section aria-labelledby="projects-title">
+        <h2 id="projects-title">Projects</h2>
+        <ul className={styles.projects}>
+          {projects.map(({ level, phase, shipped: done }) => (
+            <li key={level.id} className={done ? styles.shipped : ''}>
+              <Link to={`/level/${level.id}`}><span>{done ? <><Icon name="check" size={18} /> Shipped</> : phase}</span><strong>{level.title}</strong></Link>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <section aria-labelledby="skills-title">
+        <h2 id="skills-title">Skills practised</h2>
+        {skills.length === 0 ? <p>Topics you work on appear here. <Link to="/learn">See the path</Link></p> : (
+          <ul className={styles.skills}>
+            {skills.map(({ module, done, total }) => (
+              <li key={module}>
+                <Link to={`/learn/module/${module}`}><strong>{formatModuleName(module)}</strong><span>{done} of {total}</span><i aria-hidden="true"><b style={{ width: `${(done / total) * 100}%` }} /></i></Link>
+              </li>
             ))}
-          </div>
+          </ul>
         )}
       </section>
 
-      {/* Login History */}
-      <section className={styles.section}>
-        <h2 className={styles.sectionTitle}>Login history</h2>
-        <p className={styles.sectionDesc}>
-          Your last 20 sign-in events. Contact us if you see anything you don't recognise.
-        </p>
-        {loading ? (
-          <div className={styles.loading}>Loading...</div>
-        ) : loadError ? (
-          <p className={styles.empty} role="alert">{loadError}</p>
-        ) : loginEvents.length === 0 ? (
-          <p className={styles.empty}>No login events yet.</p>
-        ) : (
-          <div className={styles.eventsTable}>
-            <div className={styles.eventsHeader}>
-              <span>Time</span>
-              <span>Browser / OS</span>
-              <span>Location</span>
-              <span>Device</span>
-            </div>
-            {loginEvents.map((ev) => (
-              <div key={ev.id} className={styles.eventsRow}>
-                <span className={styles.eventsTime}>
-                  {new Date(ev.created_at).toLocaleString('en-IN', {
-                    day: 'numeric',
-                    month: 'short',
-                    hour: '2-digit',
-                    minute: '2-digit',
-                  })}
-                </span>
-                <span>{ev.browser} {ev.browser_version} / {ev.os} {ev.os_version}</span>
-                <span>{[ev.city, ev.country].filter(Boolean).join(', ') || '—'}</span>
-                <span className={styles.deviceBadge}>{ev.device_type || '—'}</span>
-              </div>
-            ))}
-          </div>
-        )}
+      {finished.length > 0 && (
+        <section aria-labelledby="missions-title">
+          <h2 id="missions-title">Missions finished</h2>
+          <ul className={styles.missions}>
+            {[...finished].reverse().map((mission) => <li key={mission.id}><Link to={`/learn/module/${mission.module}#${mission.id}`}><strong>{mission.title}</strong><span>{mission.customer}</span></Link></li>)}
+          </ul>
+        </section>
+      )}
+
+      <section aria-labelledby="badges-title">
+        <h2 id="badges-title">Badges</h2>
+        <ul className={styles.badges}>
+          {earned.map((badge) => <li key={badge.id}><span aria-hidden="true">{badge.icon}</span><strong>{badge.name}</strong><small>{badge.description}</small></li>)}
+          {nextBadge && <li className={styles.nextBadge}><span aria-hidden="true">{nextBadge.icon}</span><strong>{nextBadge.name}</strong><small>Next: {nextBadge.description.toLowerCase()}, {nextBadge.value} of {nextBadge.target}</small></li>}
+        </ul>
+      </section>
+
+      <section aria-labelledby="activity-title">
+        <h2 id="activity-title">Activity</h2>
+        <div className={styles.activity} role="img" aria-label={`${streak.totalDays} ${streak.totalDays === 1 ? 'day' : 'days'} of learning in total. The grid shows the last ${ACTIVITY_WEEKS} weeks.`}>
+          {days.map((day) => (
+            <span
+              key={localDay(day.date)}
+              className={day.future ? styles.dayFuture : day.count > 1 ? styles.dayFull : day.count === 1 ? styles.dayPart : streak.rested.has(localDay(day.date)) ? styles.dayRest : ''}
+              title={day.future ? undefined : `${day.date.toLocaleDateString('en', { day: 'numeric', month: 'short' })}: ${day.count > 0 ? 'active' : streak.rested.has(localDay(day.date)) ? 'rest day' : 'no activity'}`}
+            />
+          ))}
+        </div>
       </section>
     </div>
   );

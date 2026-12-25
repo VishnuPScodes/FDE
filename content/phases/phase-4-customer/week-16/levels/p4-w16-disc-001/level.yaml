@@ -40,6 +40,7 @@ checks:
 hints:
   - The sponsor pays and is judged on the result. The requester is not always the sponsor.
   - People who can say no late are cheapest to meet early.
+cheer: "You looked past who asked and found who holds the budget."
 solution: solution/
 unlocks:
   - p4-w16-disc-002

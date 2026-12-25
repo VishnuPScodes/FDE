@@ -34,6 +34,7 @@ checks:
 hints:
 - Never require a credit card, and never commit secrets.
 - Free tiers have limits. Say them out loud to the customer.
+cheer: "A free home that fits the job, and no card on file."
 solution: solution/
 unlocks:
 - p5-w21-cap-011

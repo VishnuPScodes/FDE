@@ -30,3 +30,7 @@ cheer: "Whoever reads this next will be grateful. It might be you."
 solution: solution/
 unlocks: [p0-w01-py-015]
 tags: [python, type-hints]
+feedback:
+  - when:
+      stdout_contains: "None"
+    message: "None means the function stopped returning. Keep the `return sum(amounts)` line."

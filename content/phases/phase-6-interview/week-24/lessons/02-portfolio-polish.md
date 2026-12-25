@@ -2,11 +2,12 @@
 title: "Portfolio polish: resume, README and project story"
 week: 24
 module: portfolio-polish
+voice: zoya
 ---
 
 ## What you're about to do
 
-You'll write resume bullets and a project README that a busy hiring manager can understand in thirty seconds. These are the last pieces before you apply.
+Someone busy is going to give your work thirty seconds. Let's make them count. You'll write resume bullets and a project README that a hiring manager can understand that fast. These are the last pieces before you apply.
 
 ## The idea
 
@@ -30,7 +31,7 @@ Notice "fictional" and "test data". The claim is honest and still strong.
 
 Listing technology names only. "Python, FastAPI, Postgres" says nothing about the problem you solved.
 
-A README that starts with installation. Start with why.
+A README that starts with installation. Start with why. My early ones did the opposite, and nobody read past line three.
 
 Numbers with no source. Say where they came from.
 

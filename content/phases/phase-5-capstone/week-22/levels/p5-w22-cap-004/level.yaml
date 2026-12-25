@@ -70,6 +70,17 @@ checks:
 hints:
 - Count first, then fix. The loudest complaint is not always the most frequent.
 - Say how you checked each fix, even if it was replaying ten real replies.
+cheer: "Counted, fixed, and honest about the rest."
+checkpoints:
+  - title: "Count the top issues"
+    minutes: 14
+    checks: [0, 4]
+  - title: "Record the fixes you shipped"
+    minutes: 13
+    checks: [1, 5]
+  - title: "Say what is left and finish"
+    minutes: 13
+    checks: [0, 1, 2, 3, 4, 5, 6, 7, 8]
 solution: solution/
 unlocks:
 - p5-w22-cap-010

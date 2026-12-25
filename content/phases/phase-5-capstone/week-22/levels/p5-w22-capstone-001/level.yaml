@@ -123,6 +123,20 @@ hints:
 - Fill this form in the room (or on a call) with your customer. Their words go in Customer Statement.
 - Pull Usage Summary numbers from your usage pings or logs, not from memory.
 - submission.json needs the public health URL, not localhost.
+cheer: "Deployed, used and handed over, in their words. That is a capstone."
+checkpoints:
+  - title: "Customer, problem and result"
+    minutes: 15
+    checks: [0, 1, 2, 7, 8]
+  - title: "Usage and handover"
+    minutes: 15
+    checks: [3, 4, 9, 10]
+  - title: "Get the customer statement"
+    minutes: 15
+    checks: [5, 11]
+  - title: "Submit links and finish"
+    minutes: 15
+    checks: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15]
 solution: solution/
 unlocks: []
 tags:

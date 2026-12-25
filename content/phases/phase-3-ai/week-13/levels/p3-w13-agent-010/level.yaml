@@ -42,6 +42,21 @@ hints:
 feedback:
   - when: { stdout_contains: "test_exactly_the_limit" }
     message: The policy says above ₹10,000. Use `>`, not `>=`.
+  - when:
+      stdout_contains: "= refund(True)"
+    message: "Python counts True as an int. Treat a bool amount as unclear and ask a human."
+cheer: "Big refunds now wait for a human, even when the approval service is down."
+checkpoints:
+  - title: "Decide what needs approval"
+    minutes: 12
+    tests: [test_small_refunds_and_reads_need_no_approval, test_exactly_the_limit_needs_no_approval, test_large_refund_needs_approval, test_risky_tools_always_need_approval, test_unclear_amount_fails_closed]
+  - title: "Run and log allowed calls"
+    minutes: 10
+    tests: [test_no_approval_runs_and_logs, test_approved_refund_runs]
+  - title: "Fail closed on a no"
+    minutes: 8
+    tests: [test_denied_refund_never_runs, test_broken_or_silent_approver_fails_closed]
+    checks: [0]
 solution: solution/
 unlocks: [p3-w13-agent-011]
 tags: [human-in-the-loop, approvals, refunds]

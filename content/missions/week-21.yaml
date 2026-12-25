@@ -1,0 +1,37 @@
+- id: w21-capstone-build-1
+  module: capstone-build
+  title: "Plan for a bad day"
+  customer: "Your customer"
+  problem: "Your customer needs something running that survives a failed send and a free host."
+  reply: "Now I can picture how it works, and what happens when a send fails."
+  levels:
+    - p5-w21-cap-001
+    - p5-w21-cap-010
+    - p5-w21-cap-002
+    - p5-w21-cap-011
+    - p5-w21-cap-012
+- id: w21-capstone-build-2
+  module: capstone-build
+  title: "Put it online"
+  customer: "Your customer"
+  problem: "Your customer cannot rely on a tool that only runs on your laptop."
+  reply: "I opened it on my own phone, with your laptop shut."
+  levels:
+    - p5-w21-cap-013
+    - p5-w21-cap-003
+    - p5-w21-cap-004
+    - p5-w21-cap-005
+    - p5-w21-cap-006
+- id: w21-capstone-build-3
+  module: capstone-build
+  title: "Customer call: real use, real changes"
+  customer: "Your customer"
+  problem: "Meena wants a change at the clinic, and your own customer's users will ask for some too."
+  reply: "You asked why before changing anything. Send me that update every week."
+  levels:
+    - p5-w21-cap-007
+    - p5-w21-cap-008
+    - p5-w21-cap-014
+    - p5-w21-cap-015
+    - p5-w21-cap-009
+  finale: true

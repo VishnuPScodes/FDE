@@ -72,6 +72,7 @@ checks:
 hints:
 - 'Hours first: clerks × hours a day × working days gives monthly hours. Then rupees, then multiply by 12.'
 - Spoilage is a percentage of the stock value each month. Work out one month, then annualise it like the clerk time.
+cheer: "Two hours a day became a yearly figure nobody can shrug off."
 solution: solution/
 unlocks:
 - p4-w16-disc-014

@@ -37,3 +37,4 @@ hints:
 solution: solution/
 unlocks: []
 tags: [sql, checkpoint, cte, window-functions]
+cheer: "Revenue ranked by state, from raw orders. That is a real report."

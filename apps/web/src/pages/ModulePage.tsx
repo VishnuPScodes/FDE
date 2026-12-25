@@ -1,7 +1,11 @@
-import { Link, useParams } from 'react-router-dom';
+import { Fragment, useEffect } from 'react';
+import type { CSSProperties } from 'react';
+import { Link, useLocation, useParams } from 'react-router-dom';
 import TopicStartCard from '../components/TopicStartCard';
 import { useAuth } from '../contexts/AuthContext';
 import { useCourse } from '../hooks/useCourse';
+import { useGrowIntoLevel } from '../hooks/useGrowIntoLevel';
+import { useMissions } from '../hooks/useMissions';
 import { useProgress } from '../hooks/useProgress';
 import { useTopicStart } from '../hooks/useTopicStart';
 import { isCoreLevel, levelXp, moduleOrderOf } from '../lib/engagement';
@@ -9,10 +13,12 @@ import { formatMinutes, formatModuleName } from '../lib/format';
 import Icon from '../components/Icon';
 import ZoyaAvatar from '../components/ZoyaAvatar';
 import { useZoya } from '../hooks/useZoya';
+import type { LevelMeta } from '../lib/content-loader';
+import { groupByMission } from '../lib/missions';
 import { isLevelUnlocked } from '../lib/unlocks';
 import styles from './LearnPage.module.css';
 
-/** One topic: its progress, a Continue button and its levels. */
+/** One topic: its progress, a Continue button and its levels, grouped into customer missions. */
 export default function ModulePage() {
   const { moduleId = '' } = useParams<{ moduleId: string }>();
   const { profile } = useAuth();
@@ -20,6 +26,15 @@ export default function ModulePage() {
   const { passed } = useProgress();
   const [zoya] = useZoya();
   const [start, chooseStart] = useTopicStart(moduleId);
+  const missions = useMissions();
+  const growIntoLevel = useGrowIntoLevel();
+  const { hash } = useLocation();
+
+  // Links from Today and Learn point at one mission.
+  const ready = !loading && missions.length > 0;
+  useEffect(() => {
+    if (ready && hash) document.getElementById(hash.slice(1))?.scrollIntoView({ block: 'start' });
+  }, [ready, hash]);
 
   if (loading) return <div className={styles.page}><div className={`skeleton ${styles.moduleSkeleton}`} role="status" aria-label="Loading topic" /></div>;
 
@@ -46,6 +61,27 @@ export default function ModulePage() {
   const order = moduleOrderOf(curriculum);
   const nextModule = order.slice(order.indexOf(moduleId) + 1).find((id) => allLevels.some((level) => level.module === id));
 
+  const groups = groupByMission(core, missions.filter((mission) => mission.module === moduleId));
+
+  const levelItem = (level: LevelMeta, index: number) => {
+    const isPassed = passed.has(level.id);
+    const unlocked = isLevelUnlocked(level, allLevels, passed, profile?.unlock_all_levels);
+    const isNext = level.id === next?.id;
+    return (
+      <li key={level.id} className={`${isPassed ? styles.levelDone : ''} ${isNext ? styles.levelNext : ''}`} style={{ '--shift': [0, 1, 2, 1][index % 4] } as CSSProperties}>
+        <Link to={`/level/${level.id}`} onClick={growIntoLevel}>
+          <span className={styles.levelNode} data-level-node aria-hidden="true">{isPassed ? <Icon name="check" size={28} /> : !unlocked ? <Icon name="lock" /> : isCoreLevel(level) ? index + 1 : <Icon name="star" />}</span>
+          <span className={styles.levelName}>
+            <strong>{level.title}</strong>
+            <span className="sr-only">{isPassed ? ', passed' : unlocked ? '' : ', locked'}</span>
+            <small>{isPassed ? `${levelXp(level)} XP earned` : `${level.estimated_minutes} min, +${levelXp(level)} XP`}</small>
+          </span>
+          {isNext && zoya && <span className={styles.levelZoya}><ZoyaAvatar size={64} /></span>}
+        </Link>
+      </li>
+    );
+  };
+
   return (
     <div className={`${styles.page} ${styles.topicPage}`}>
       <div className={styles.topicSide}>
@@ -61,26 +97,39 @@ export default function ModulePage() {
         {next && <div className={styles.topicStart}><TopicStartCard key={moduleId} moduleId={moduleId} value={start ?? (done > 0 ? 'never' : undefined)} onChoose={chooseStart} /></div>}
       </div>
 
-      <ol className={styles.trail}>
-        {[...core, ...extras].map((level, index) => {
-          const isPassed = passed.has(level.id);
-          const unlocked = isLevelUnlocked(level, allLevels, passed, profile?.unlock_all_levels);
-          const isNext = level.id === next?.id;
+      <div className={styles.missions}>
+        {groups.map((group, index) => {
+          const own = group.levels.filter((level) => passed.has(level.id)).length;
+          const finished = own === group.levels.length;
+          const offset = groups.slice(0, index).reduce((sum, item) => sum + item.levels.length, 0);
           return (
-            <li key={level.id} className={`${isPassed ? styles.levelDone : ''} ${isNext ? styles.levelNext : ''}`} style={{ '--shift': [0, 1, 2, 1][index % 4] } as React.CSSProperties}>
-              <Link to={`/level/${level.id}`}>
-                <span className={styles.levelNode} aria-hidden="true">{isPassed ? <Icon name="check" size={28} /> : !unlocked ? <Icon name="lock" /> : isCoreLevel(level) ? index + 1 : <Icon name="star" />}</span>
-                <span className={styles.levelName}>
-                  <strong>{level.title}</strong>
-                  <span className="sr-only">{isPassed ? ', passed' : unlocked ? '' : ', locked'}</span>
-                  <small>{isCoreLevel(level) ? '' : 'Real-world extra, '}{isPassed ? `${levelXp(level)} XP earned` : `${level.estimated_minutes} min, +${levelXp(level)} XP`}</small>
-                </span>
-                {isNext && zoya && <span className={styles.levelZoya}><ZoyaAvatar size={64} /></span>}
-              </Link>
-            </li>
+            <Fragment key={group.mission?.id ?? group.levels[0]!.id}>
+              {index > 0 && (
+                <Link to="/review" className={styles.reviewStop}>
+                  <span aria-hidden="true"><Icon name="target" /></span>
+                  <strong>Review stop<small>A few quick questions, about 3 min</small></strong>
+                </Link>
+              )}
+              <section id={group.mission?.id} className={`${styles.mission} ${group.mission?.finale ? styles.finale : ''}`} aria-label={group.mission?.title ?? 'Levels'}>
+                {group.mission && (
+                  <header className={styles.missionHead}>
+                    <p>{finished ? <><Icon name="check" size={18} /> Done</> : `${own} of ${group.levels.length}`}{group.mission.finale && <b>Finale</b>}</p>
+                    <h2>{group.mission.title}</h2>
+                    <blockquote>“{finished ? group.mission.reply : group.mission.problem}”<cite>{group.mission.customer}</cite></blockquote>
+                  </header>
+                )}
+                <ol className={styles.trail}>{group.levels.map((level, step) => levelItem(level, offset + step))}</ol>
+              </section>
+            </Fragment>
           );
         })}
-      </ol>
+        {extras.length > 0 && (
+          <section className={styles.mission} aria-labelledby="extras-title">
+            <header className={styles.missionHead}><p>Optional</p><h2 id="extras-title">Try it for real</h2></header>
+            <ol className={styles.trail}>{extras.map((level, index) => levelItem(level, index))}</ol>
+          </section>
+        )}
+      </div>
     </div>
   );
 }

@@ -1,9 +1,20 @@
-# Incremental loads and legacy feeds
+---
+title: "Incremental loads and legacy feeds"
+week: 6
+module: etl-patterns
+voice: zoya
+---
 
-An incremental load processes only records newer than a saved checkpoint. Use a stable ordering key such as `(updated_at, source_id)`, and advance the checkpoint only after the batch is committed. Re-reading an overlapping window is safer than missing late-arriving updates, so the write operation must be idempotent.
+## Only fetch what is new
+
+Nobody wants to reload five years of refunds every night. An incremental load handles only records newer than a saved checkpoint, like a bookmark.
+
+Order by something stable such as `(updated_at, source_id)`. Move the bookmark only after the batch is safely committed. Some updates arrive late, so re-reading a little overlap is safer than missing them. That means writing the same record twice must change nothing. The word for this is idempotent.
 
 ## Simulated enterprise interfaces
 
-The `incoming/` directory in these exercises represents an SFTP drop. It is a local fixture, not a network connection. The XML fixture represents a SOAP response body; parse it with Python's standard-library `xml.etree.ElementTree`. The CSV export stands in for a scheduled report from a legacy system.
+In these exercises the `incoming/` folder stands in for an SFTP drop. It is a local file, with no network involved. The XML sample is the body of a SOAP response, and you parse it with `xml.etree.ElementTree` from the standard library. The CSV export plays the scheduled report from an old system.
 
-In a real deployment, SFTP credentials, SOAP authentication, retries, file retention, and ODBC driver compatibility are separate operational concerns. Here, focus on adapting each source to one canonical record shape and reporting partial failures clearly.
+On a real job, SFTP passwords, SOAP logins, retries, file retention and ODBC drivers each need their own work.
+
+Here, do one thing well: turn every source into the same record shape, and say clearly which parts failed. My first legacy feed had three spellings for one customer field. Old systems have history, and you read it patiently.

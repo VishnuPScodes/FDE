@@ -54,3 +54,4 @@ hints:
 solution: solution/
 unlocks: [p1-w05-ts-014]
 tags: [typescript, async, promise-all]
+cheer: "All requests in the air together, results in order."

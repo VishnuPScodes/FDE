@@ -83,6 +83,24 @@ checks:
 hints:
 - Split the list into system messages and the rest. Keep the last message aside so it is never dropped.
 - Remember the budget is `context_window - reserve_output`. The model needs room to answer.
+feedback:
+  - when:
+      stdout_contains: "assert None =="
+    message: "Your function returned nothing. Return a new list of messages."
+  - when:
+      stdout_contains: "DID NOT RAISE"
+    message: "If the system turn and the new question alone are too big, raise `ValueError`."
+cheer: "Old turns go, the rules and the new question stay. Long chats are safe now."
+checkpoints:
+  - title: "Keep everything when it fits"
+    minutes: 6
+    tests: ["test_keeps_everything_when_it_fits", "test_estimate_helper"]
+  - title: "Drop the oldest turns, keep the system prompt"
+    minutes: 7
+    tests: ["test_drops_oldest_first_and_keeps_system", "test_does_not_mutate_input"]
+  - title: "Refuse a question that cannot fit"
+    minutes: 7
+    tests: ["test_keeps_everything_when_it_fits", "test_drops_oldest_first_and_keeps_system", "test_does_not_mutate_input", "test_raises_when_question_alone_is_too_big", "test_estimate_helper"]
 solution: solution/
 unlocks:
 - p3-w10-llm-004

@@ -78,6 +78,11 @@ checks:
 hints:
   - Rollback should say how fast you can stop and who has the right to press stop.
   - Pick one number that triggers a pause, such as an opt-out rate.
+cheer: "If the reminders misbehave on Monday, someone now knows the off switch."
+checkpoints:
+  - { title: "Outline the headings", minutes: 4, checks: [0, 1, 2] }
+  - { title: "Draft each section", minutes: 12, checks: [4, 5, 6] }
+  - { title: "Final: check length and submit", minutes: 4, checks: [0, 1, 2, 3, 4, 5, 6, 7, 8] }
 solution: solution/
 unlocks:
 - p4-w18-write-004

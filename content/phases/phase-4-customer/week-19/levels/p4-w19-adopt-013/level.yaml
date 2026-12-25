@@ -102,6 +102,11 @@ checks:
 hints:
 - Net benefit each month = saving minus running cost. Do not forget the running cost.
 - Payback in months = setup cost divided by the monthly net benefit. For year one, take the setup cost off twelve months of net benefit.
+cheer: "Five months to get the money back. Mehta Diagnostics can put that on a calendar."
+checkpoints:
+  - { title: "Outline the headings", minutes: 4, checks: [0, 1, 2, 3] }
+  - { title: "Draft each section", minutes: 12, checks: [5, 6, 7, 8, 9, 10, 11] }
+  - { title: "Final: check length and submit", minutes: 4, checks: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13] }
 solution: solution/
 unlocks:
 - p4-w19-adopt-014

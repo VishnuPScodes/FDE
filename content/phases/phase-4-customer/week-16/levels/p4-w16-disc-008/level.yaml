@@ -76,6 +76,7 @@ checks:
 hints:
   - The reminder timing is a clue. Why are reminders sent so late?
   - Your root cause should point at the job schedule, not at patients.
+cheer: "From missed visits to a late billing job, one why at a time."
 solution: solution/
 unlocks:
   - p4-w16-disc-009

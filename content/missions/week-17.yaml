@@ -1,0 +1,30 @@
+- id: w17-gudcmarr-framework-1
+  module: gudcmarr-framework
+  title: "Customer call: turn the wish into a plan"
+  customer: "Owner, Gupta Traders, Indore"
+  problem: "Shops send orders as voice notes and photos, and my staff type them into Tally for three hours every evening."
+  reply: "A small pilot, a person checking before Tally, and a number that says carry on or stop. I can follow that."
+  levels: [p4-w17-dec-001, p4-w17-dec-002, p4-w17-dec-003, p4-w17-dec-004]
+  finale: true
+- id: w17-decomp-drills-1
+  module: decomp-drills
+  title: "Plans against the clock"
+  customer: "Dr. Rao, CEO, Sunrise Clinics, Hyderabad"
+  problem: "18% of our booked patients never turn up, and I need a plan I can read this week."
+  reply: "Eight short headings, one number, and your guesses are written down. Now I know what to correct."
+  levels: [p4-w17-dec-005, p4-w17-dec-006, p4-w17-dec-007, p4-w17-dec-008]
+- id: w17-decomp-drills-2
+  module: decomp-drills
+  title: "Guesses out in the open"
+  customer: "Secretary, silk weavers' co-operative, Kanchipuram"
+  problem: "We are told to use AI to price our sarees, and nobody says what they are assuming about our work."
+  reply: "I can see what you assumed and who you will ask about it. Our senior weavers will correct a few of those."
+  levels: [p4-w17-dec-009, p4-w17-dec-010, p4-w17-dec-011, p4-w17-dec-012]
+- id: w17-decomp-drills-3
+  module: decomp-drills
+  title: "Customer call: start smaller"
+  customer: "Owner, milk delivery service, Pune"
+  problem: "I asked for an app for our drivers, because customers keep disputing their deliveries."
+  reply: "So we try something small first, with no app. If the disputes drop, the app can wait."
+  levels: [p4-w17-dec-013, p4-w17-dec-014, p4-w17-dec-015]
+  finale: true

@@ -1,0 +1,72 @@
+- id: w16-stakeholder-mapping-1
+  lesson: phases/phase-4-customer/week-16/lessons/01-stakeholder-mapping.md
+  prompt: "A store manager asks for a stock tool. The owner pays for it and is judged on the result. Who is the sponsor?"
+  options: ["The store manager", "The owner", "The staff who use it every day"]
+  answer: 1
+  why: "The sponsor pays for the work and is judged on the result. That is not always the person who asked."
+- id: w16-stakeholder-mapping-2
+  lesson: phases/phase-4-customer/week-16/lessons/01-stakeholder-mapping.md
+  prompt: "The IT head has high power over your project but little day-to-day interest. Where do you place him?"
+  options: ["Keep satisfied", "Keep informed", "Monitor"]
+  answer: 0
+  why: "High power with low interest goes in the keep satisfied box."
+- id: w16-stakeholder-mapping-3
+  lesson: phases/phase-4-customer/week-16/lessons/01-stakeholder-mapping.md
+  prompt: "Which entry is most useful on a stakeholder map?"
+  options: ["\"IT team\"", "\"Operations, important\"", "\"Thomas, who runs core banking\""]
+  answer: 2
+  why: "Write people, not team names. A team can't answer an email."
+- id: w16-discovery-interviews-1
+  lesson: phases/phase-4-customer/week-16/lessons/02-open-questions.md
+  prompt: "Which question is most likely to get a story back?"
+  options: ["\"Do you use Tally to match invoices at every month-end?\"", "\"Don't you think automation would help your team with all this?\"", "\"Walk me through what happens after an invoice is raised.\""]
+  answer: 2
+  why: "Open questions start with how, what or walk me through, and get stories."
+- id: w16-discovery-interviews-2
+  lesson: phases/phase-4-customer/week-16/lessons/02-open-questions.md
+  prompt: "A manager says \"We need a mobile app.\" What do you ask?"
+  options: ["\"What would it let you do that you can't do today?\"", "\"Should it run on Android, iPhone or both of them?\"", "\"An app would save your team time, wouldn't it?\""]
+  answer: 0
+  why: "A named solution is a clue, not a requirement."
+- id: w16-discovery-interviews-3
+  lesson: phases/phase-4-customer/week-16/lessons/02-open-questions.md
+  prompt: "She says matching is \"very slow\". What is the best next question?"
+  options: ["\"Would faster software fix that, or does the team need more people?\"", "\"How long does it take, how often, and how many people do it?\"", "\"Is it slow every single time you do it?\""]
+  answer: 1
+  why: "Adjectives are not numbers. Ask how long, how often and how many."
+- id: w16-five-whys-and-shadowing-1
+  lesson: phases/phase-4-customer/week-16/lessons/03-five-whys-and-shadowing.md
+  prompt: "Deliveries are late because the van is loaded late. Using five whys, what do you do next?"
+  options: ["Suggest a route planning app", "Find out which loader is to blame", "Ask why the van is loaded late"]
+  answer: 2
+  why: "Take each answer and ask why again, until you reach a cause the team can change. Never stop at blame."
+- id: w16-five-whys-and-shadowing-2
+  lesson: phases/phase-4-customer/week-16/lessons/03-five-whys-and-shadowing.md
+  prompt: "Which of these is an observation, not an opinion?"
+  options: ["\"He phoned two drivers to find one truck.\"", "\"They need GPS tracking.\"", "\"The dispatch desk is badly run.\""]
+  answer: 0
+  why: "An observation is what you saw happen. Keep opinions in their own section."
+- id: w16-five-whys-and-shadowing-3
+  lesson: phases/phase-4-customer/week-16/lessons/03-five-whys-and-shadowing.md
+  prompt: "While shadowing, you spot an Excel shortcut that would help. What do you do?"
+  options: ["Show him right away", "Note it down and keep watching", "Leave it out of your notes"]
+  answer: 1
+  why: "Fixing things while you watch changes the workflow you came to see."
+- id: w16-quantifying-pain-1
+  lesson: phases/phase-4-customer/week-16/lessons/04-quantifying-pain.md
+  prompt: "Three staff each spend 20 hours a month on matching, at ₹300 an hour. What is the yearly cost?"
+  options: ["₹18,000", "₹72,000", "₹2,16,000"]
+  answer: 2
+  why: "60 hours times ₹300 is ₹18,000 a month, and times 12 is ₹2,16,000."
+- id: w16-quantifying-pain-2
+  lesson: phases/phase-4-customer/week-16/lessons/04-quantifying-pain.md
+  prompt: "Which is the best problem statement?"
+  options: ["\"Two accounts staff spend 50 hours a month on matching, and errors delay refunds.\"", "\"The accounts team needs an AI chatbot that matches their invoices for them.\"", "\"The accounts team is very frustrated, and month-end is painful for everyone.\""]
+  answer: 0
+  why: "It names who has the problem, what it is and what it costs, with no solution."
+- id: w16-quantifying-pain-3
+  lesson: phases/phase-4-customer/week-16/lessons/04-quantifying-pain.md
+  prompt: "The ₹400 an hour was your own guess. What do you do?"
+  options: ["Present it as a fact so the case looks firm", "List it as an assumption and ask them to confirm it", "Drop the money figure and describe the pain in words"]
+  answer: 1
+  why: "A guess presented as fact costs you the CFO's trust."

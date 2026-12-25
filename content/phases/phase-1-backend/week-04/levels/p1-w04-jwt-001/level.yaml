@@ -25,3 +25,4 @@ hints:
   - Check `iss` and `exp` after cryptographic signature verification.
 unlocks: [p1-w04-jwt-002]
 tags: [jwt, verification, security]
+cheer: "Signature first, claims second. Right order."

@@ -86,6 +86,7 @@ hints:
 - 'Look for four problems: no number in the Goal, an MVP that is the whole product, a Risk with no fix,
   and a Rollout with no pilot.'
 - Make the new MVP something that one branch can test in four weeks, such as a single WhatsApp reminder.
+cheer: "\"Improve efficiency\" left the building. A number and a pilot moved in."
 solution: solution/
 unlocks:
 - p4-w17-dec-009

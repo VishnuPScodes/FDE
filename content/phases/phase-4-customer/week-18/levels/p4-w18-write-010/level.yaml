@@ -97,6 +97,11 @@ checks:
 hints:
 - Cut anything the reader cannot act on. Keep the figure he will repeat to others.
 - A status needs a colour and one reason.
+cheer: "400 words became something the owner can read between two phone calls."
+checkpoints:
+  - { title: "Outline the headings", minutes: 4, checks: [0, 1, 2, 3] }
+  - { title: "Draft each section", minutes: 12, checks: [5, 6, 7, 8, 9] }
+  - { title: "Final: check length and submit", minutes: 4, checks: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11] }
 solution: solution/
 unlocks:
 - p4-w18-write-011

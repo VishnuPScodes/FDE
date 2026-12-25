@@ -31,7 +31,15 @@ checks:
     run: pytest -q test_main.py
 hints:
   - Use `StringIO(text)` as the file object for `csv.DictReader`.
-  - Strip a leading BOM with `text.lstrip("\\ufeff")` before parsing.
+  - Strip a leading BOM with `text.lstrip("\ufeff")` before parsing.
+feedback:
+  - when:
+      stdout_contains: "'\\ufefforder_id':"
+    message: "The first header still carries the BOM. Strip `\\ufeff` before `DictReader` sees the text."
+  - when:
+      stdout_contains: "assert None =="
+    message: "Your function returned nothing. Build the rows and `return` them as a list."
+cheer: "That invisible BOM has caught plenty of us. Your first header is clean now."
 solution: solution/
 unlocks: [p1-w06-etl-002]
 tags: [python, csv, encoding]

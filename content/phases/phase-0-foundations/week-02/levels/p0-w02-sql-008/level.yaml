@@ -10,7 +10,8 @@ type: sql
 environment: sql
 lesson: ../../lessons/04-joins-and-cte.md
 task: |
-  A partner sent customer IDs 1 and 99. Use a full join to find the unmatched ID from either list.
+  A partner sent customer IDs 1 and 99. Use a full join to find everyone who is on only one of the two lists.
+  Return the partner's `customer_id` and our `customer_name`. The missing side will be NULL.
 starter_files:
   - path: main.sql
     content: "-- Compare the supplied IDs to customers with a FULL OUTER JOIN\n"
@@ -31,3 +32,4 @@ hints:
 solution: solution/
 unlocks: [p0-w02-sql-009]
 tags: [sql, full-outer-join, reconciliation]
+cheer: "A FULL OUTER JOIN showed what each list was missing."

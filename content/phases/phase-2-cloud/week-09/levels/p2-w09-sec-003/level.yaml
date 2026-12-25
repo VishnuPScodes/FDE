@@ -44,6 +44,7 @@ checks:
 hints:
   - Look for a specific action and a specific resource. Stars everywhere are a warning sign.
   - 'Think blast radius: how much can go wrong if this identity is stolen?'
+cheer: "Narrow today, narrow addition tomorrow. Small blast radius."
 solution: solution/
 unlocks:
   - p2-w09-sec-004

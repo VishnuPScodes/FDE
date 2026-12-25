@@ -2,17 +2,18 @@
 title: "Human in the loop: approvals the model cannot skip"
 week: 13
 module: human-in-the-loop
+voice: zoya
 ---
 
 ## What you're about to do
 
-You'll stop an agent before a risky action and ask a person. First with a direct yes or no. Then with a pause that can wait hours and resume later. Last, you'll decide when an agent is the wrong tool.
+You'll stop an agent before a risky action and ask a person. I've never regretted adding this. First with a direct yes or no. Then with a pause that can wait hours and resume later. Last, you'll decide when an agent is the wrong tool.
 
 ## Rules live in code
 
 A Bengaluru e-commerce company lets its support bot issue refunds. Finance has one rule. Any refund above ₹10,000 needs a human.
 
-You could write that rule in the system prompt. Don't rely on it. The model might ignore it. A customer might paste text that says "approval already given". The rule must sit in the code that runs tools. The model can ask for anything. Your code decides what actually runs.
+You could write that rule in the system prompt. Don't rely on it. The model might ignore it. A customer might paste text that says "approval already given". The rule must sit in the code that runs tools, like a lock on the cash drawer. The model can ask for anything. Your code decides what actually runs.
 
 ```python
 if needs_approval(call):
@@ -26,7 +27,7 @@ When in doubt, ask. If the amount is the string `"15000"` instead of a number, t
 
 ## Waiting for a person
 
-People are slow. A supervisor may reply on WhatsApp an hour later. Your server may restart in between. So the agent saves its state and stops:
+People are slow, and that's fine. A supervisor may reply on WhatsApp an hour later. Your server may restart in between. So the agent saves its state and stops, like putting a bookmark in:
 
 ```python
 {"status": "awaiting_approval", "pending": {"name": "refund_payment", ...}, "steps": 1, ...}
@@ -53,4 +54,4 @@ Not every job needs an agent. If you can draw the steps as a fixed flowchart, wr
 
 ## On the job
 
-The first question from a bank or insurer's risk team is "what can it do without a human?" A clear approval gate, with an audit log, is often what gets your project signed off.
+The first question I get from a bank or insurer's risk team is "what can it do without a human?" A clear approval gate, with an audit log, is often what gets your project signed off.

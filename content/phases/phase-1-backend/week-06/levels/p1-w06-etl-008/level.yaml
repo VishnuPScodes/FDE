@@ -31,6 +31,14 @@ checks:
 hints:
   - Find each `Customer` element and read its child `Id` and `Name` text.
   - XML namespaces may require comparing local tag names after the `}`.
+feedback:
+  - when:
+      stdout_contains: "assert None =="
+    message: "Your function returned nothing. Return a list of dictionaries."
+  - when:
+      stdout_contains: "assert [] =="
+    message: "No customers found. `Customer` sits deep inside, so walk the whole tree with `root.iter()`."
+cheer: "You read a SOAP reply without flinching at the envelope."
 solution: solution/
 unlocks: [p1-w06-etl-009]
 tags: [python, xml, soap, legacy]

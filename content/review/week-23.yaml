@@ -1,0 +1,81 @@
+- id: w23-practical-coding-1
+  lesson: phases/phase-6-interview/week-23/lessons/01-practical-coding.md
+  prompt: "What should you do first in a practical round?"
+  options:
+    - "Read the input and say what can go wrong"
+    - "Write the cleverest algorithm you know"
+    - "Start with every edge case before the happy path"
+  answer: 0
+  why: "Look for blank lines, odd casing and missing fields. Then the simple version, the tests and the edge cases."
+- id: w23-practical-coding-2
+  lesson: phases/phase-6-interview/week-23/lessons/01-practical-coding.md
+  prompt: "`float(\"Rs 1,250.00\")` raises an error. Why?"
+  options:
+    - "`float` cannot handle numbers with decimals in them"
+    - "The text still contains `Rs` and a comma"
+    - "The number is too large"
+  answer: 1
+  why: "Strip `Rs`, commas and spaces first, then convert."
+- id: w23-practical-coding-3
+  lesson: phases/phase-6-interview/week-23/lessons/01-practical-coding.md
+  prompt: "Your code assumes order IDs are unique. What does the lesson advise?"
+  options:
+    - "Keep quiet unless asked"
+    - "Remove the assumption by rewriting everything"
+    - "Say the assumption out loud"
+  answer: 2
+  why: "Silent assumptions are a common mistake, and the interviewer scores your judgment."
+- id: w23-decomposition-mocks-1
+  lesson: phases/phase-6-interview/week-23/lessons/02-decomposition-mocks.md
+  prompt: "The prompt is \"use AI to cut missed deliveries\". What comes first?"
+  options:
+    - "State the business outcome and one metric"
+    - "Draw the architecture, then find a metric that fits it"
+    - "Choose a vector database"
+  answer: 0
+  why: "Goal comes first; drawing boxes before you know the metric loses the room."
+- id: w23-decomposition-mocks-2
+  lesson: phases/phase-6-interview/week-23/lessons/02-decomposition-mocks.md
+  prompt: "You cannot ask questions in these mocks. What do you do?"
+  options:
+    - "Write your assumptions clearly"
+    - "Skip the parts you are unsure about"
+    - "Assume nothing and keep it general"
+  answer: 0
+  why: "An example from the lesson is assuming drivers have Android phones with patchy data."
+- id: w23-decomposition-mocks-3
+  lesson: phases/phase-6-interview/week-23/lessons/02-decomposition-mocks.md
+  prompt: "What makes a good MVP here?"
+  options:
+    - "Every feature leadership might want, so nobody feels left out later"
+    - "The largest model you can afford"
+    - "The smallest thing that moves the metric, even if rule-based"
+  answer: 2
+  why: "Keep it small and say where an LLM helps and where it does not."
+- id: w23-customer-sims-and-stories-1
+  lesson: phases/phase-6-interview/week-23/lessons/03-customer-sims-and-stories.md
+  prompt: "A simulated customer is angry. What do you do first?"
+  options:
+    - "Explain calmly why the problem was not caused by your team's work"
+    - "Ask what happened, what it cost and when they need it fixed"
+    - "Offer a discount"
+  answer: 1
+  why: "Do not defend yourself first; find the cause together."
+- id: w23-customer-sims-and-stories-2
+  lesson: phases/phase-6-interview/week-23/lessons/03-customer-sims-and-stories.md
+  prompt: "In STAR, what goes in Action?"
+  options:
+    - "What you did, using \"I\""
+    - "What the team did, using \"we\""
+    - "The background of the company"
+  answer: 0
+  why: "Saying \"we\" for every action hides what you did."
+- id: w23-customer-sims-and-stories-3
+  lesson: phases/phase-6-interview/week-23/lessons/03-customer-sims-and-stories.md
+  prompt: "Which is a real STAR Result?"
+  options:
+    - "And then we finished the project and everybody was very happy"
+    - "Wrong-day visits stopped and no-shows halved by week 4"
+    - "Everyone worked very hard"
+  answer: 1
+  why: "A result says what changed, with a number if you can."

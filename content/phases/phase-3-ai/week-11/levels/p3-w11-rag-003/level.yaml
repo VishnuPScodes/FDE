@@ -66,6 +66,14 @@ checks:
 hints:
 - Trim the outer pipes before splitting, or you get empty first and last cells.
 - A separator line matches `^[\s|:\-]+$`. Skip it before treating any line as data.
+feedback:
+  - when:
+      stdout_contains: "'----------'"
+    message: "The separator line came through as a row. Skip lines made only of |, -, : and spaces."
+  - when:
+      stdout_contains: "DID NOT RAISE"
+    message: "A row with the wrong number of cells got through. Compare it with the header and raise ValueError."
+cheer: "Every GST row now carries its own labels, so search can find it on its own."
 solution: solution/
 unlocks:
 - p3-w11-rag-004

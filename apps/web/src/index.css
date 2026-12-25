@@ -5,6 +5,16 @@
 /* --------------------------------------------------------------------------
    1. CSS Custom Properties (Design Tokens)
    -------------------------------------------------------------------------- */
+/* Arial at Inter's proportions, so text does not re-wrap when Inter arrives */
+@font-face {
+  font-family: 'Inter Fallback';
+  src: local('Arial');
+  ascent-override: 90.44%;
+  descent-override: 22.52%;
+  line-gap-override: 0%;
+  size-adjust: 107.12%;
+}
+
 :root {
   /* Brand: lime. Text on it is always --on-brand. */
   --color-brand-300: #dcfb7c;
@@ -77,7 +87,7 @@
   --space-24: 6rem;
 
   /* Typography */
-  --font-sans: 'Inter', system-ui, -apple-system, sans-serif;
+  --font-sans: 'Inter', 'Inter Fallback', system-ui, -apple-system, sans-serif;
   --font-mono: 'JetBrains Mono', 'Fira Code', monospace;
 
   --text-xs: 0.75rem;
@@ -697,3 +707,8 @@ pre code {
     transition-duration: 0.01ms !important;
   }
 }
+
+/* A level's circle on the path grows into the level (hooks/useGrowIntoLevel.ts) */
+::view-transition-group(root), ::view-transition-old(root), ::view-transition-new(root) { animation-duration: 220ms; }
+::view-transition-old(level-node) { animation: 220ms ease-in both level-node-grow; }
+@keyframes level-node-grow { to { opacity: 0; transform: scale(9); } }

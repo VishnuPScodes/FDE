@@ -30,6 +30,7 @@ hints:
   - "Look up the subnet and group ids first, using describe-subnets and describe-security-groups with --query ... --output text."
   - "Use run-instances --image-id --instance-type --subnet-id --security-group-ids."
   - "Tag at launch time with --tag-specifications ResourceType=instance,Tags=[{Key=Name,Value=fde-web-1}]."
+cheer: "Right size, right subnet, named. No mystery server here."
 solution: solution/
 unlocks: [p2-w08-aws-007]
 tags: [aws, ec2, compute]

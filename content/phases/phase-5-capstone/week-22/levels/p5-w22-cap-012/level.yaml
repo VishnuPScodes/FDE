@@ -88,6 +88,17 @@ hints:
 - Write tasks as actions she takes, starting with a verb, such as "Open the status page and read today's count".
 - In the drill, switch off the reminders on purpose. Her fallback is the old way of working, such as calling from the printed list.
 - 'Ownership: the WhatsApp Business number, the Google Sheet and the hosting account. Give each an owner and a date.'
+cheer: "Meena does the steps, you stay quiet. That is a real handover."
+checkpoints:
+  - title: "Prepare and list her tasks"
+    minutes: 11
+    checks: [0, 1, 5, 6, 7]
+  - title: "Plan the outage drill and ownership"
+    minutes: 11
+    checks: [2, 3, 8, 9]
+  - title: "Check the timing and finish"
+    minutes: 8
+    checks: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]
 solution: solution/
 unlocks:
 - p5-w22-cap-006

@@ -108,6 +108,26 @@ hints:
 - Start with the customer and their pain. The tech comes in the fourth section.
 - 'Impact needs the words before and after with numbers: ''18% before, 9% after over four weeks''.'
 - If something did not improve, say so and explain why. That still makes a strong case study.
+cheer: "A whole project, told honestly, breakages included. Keep this one."
+checkpoints:
+  - title: "Outline: context and discovery"
+    minutes: 15
+    checks: [0, 1, 8, 9]
+  - title: "Draft the decomposition"
+    minutes: 15
+    checks: [2, 10]
+  - title: "Draft the architecture"
+    minutes: 15
+    checks: [3, 11]
+  - title: "Write what broke"
+    minutes: 15
+    checks: [4, 12]
+  - title: "Show impact and next steps"
+    minutes: 15
+    checks: [5, 6, 13, 14]
+  - title: "Edit and finish"
+    minutes: 15
+    checks: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16]
 solution: solution/
 unlocks:
 - p5-w22-cap-008

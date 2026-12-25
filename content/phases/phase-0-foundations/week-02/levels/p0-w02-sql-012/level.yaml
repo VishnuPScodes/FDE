@@ -10,7 +10,7 @@ type: sql
 environment: sql
 lesson: ../../lessons/05-window-functions.md
 task: |
-  Show customer 1's orders in date order with a running total of their order amounts.
+  Show customer 1's orders in date order. Return `order_id` and a running total of the order amounts, named `running_total`.
 starter_files:
   - path: main.sql
     content: "-- Add a windowed SUM for the running total\n"
@@ -29,3 +29,4 @@ hints:
 solution: solution/
 unlocks: [p0-w02-sql-013]
 tags: [sql, window-function, running-total]
+cheer: "A running total, row by row, with no spreadsheet in sight."

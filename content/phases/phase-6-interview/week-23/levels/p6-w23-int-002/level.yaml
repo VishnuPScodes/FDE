@@ -60,6 +60,24 @@ hints:
 - Build a dict from normalised ID to numeric amount for each source.
 - 'Set operations on dict keys give you missing IDs in one line: w.keys() - t.keys().'
 - Compare amounts as numbers, not strings. '1,250.00' and 'Rs 1250' are the same.
+feedback:
+  - when:
+      stdout_contains: "could not convert string to float"
+    message: "Remove `Rs`, commas and spaces before you call `float()`."
+  - when:
+      stdout_contains: "'so-101 ']"
+    message: "`so-101 ` and `SO-101` are the same order. Trim and upper-case every ID before you match."
+  - when:
+      stdout_contains: "['SO-101', 'SO-102']"
+    message: "`1,250.00` and `Rs 1250` are the same amount. Compare them as numbers, not as text."
+cheer: "`so-101 ` and `SO-101` now agree. Accounts teams will thank you."
+checkpoints:
+  - title: "Match two clean lists"
+    minutes: 10
+    tests: [test_all_match]
+  - title: "Clean the messy rows, find the gaps"
+    minutes: 15
+    tests: [test_all_match, test_reconcile]
 solution: solution/
 unlocks:
 - p6-w23-int-003

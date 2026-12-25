@@ -3,7 +3,7 @@ title: Draft your interview guide
 phase: 5
 week: 20
 module: capstone-discovery
-order: 6
+order: 5
 difficulty: 3
 estimated_minutes: 25
 type: writing
@@ -96,9 +96,20 @@ checks:
 hints:
 - Start every question with how, what or walk me through. If you can answer it with yes or no, rewrite it.
 - 'In Numbers, ask three things: how many, how long and how much it costs. These become your baseline.'
+cheer: "Your questions are ready before the chai arrives."
+checkpoints:
+  - title: "Opening and workflow"
+    minutes: 8
+    checks: [0, 1, 6, 7]
+  - title: "Numbers and past attempts"
+    minutes: 9
+    checks: [2, 3, 8, 9]
+  - title: "Closing and tidy up"
+    minutes: 8
+    checks: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]
 solution: solution/
 unlocks:
-- p5-w20-cap-012
+- p5-w20-cap-003
 tags:
 - capstone
 - discovery

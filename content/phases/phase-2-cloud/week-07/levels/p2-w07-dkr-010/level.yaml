@@ -24,6 +24,7 @@ checks:
 hints:
   - Add a HEALTHCHECK instruction before building.
   - Build api:local, then run it as a detached container named api.
+cheer: "Running is one thing, healthy is another. Now you can tell."
 solution: solution/
 unlocks: [p2-w07-dkr-011]
 tags: [docker, healthcheck, run]

@@ -1,0 +1,24 @@
+- id: w15-tracing-llm-1
+  module: tracing-llm
+  title: "Customer call: why is the bot slow?"
+  customer: Sahyadri Bank
+  problem: "Customers say our chatbot is slow and flaky, and nobody here can tell me which step is to blame."
+  reply: "I can see which step was slow or failing, and no phone numbers in the trace. That's what we needed."
+  levels: [p3-w15-ops-001, p3-w15-ops-002, p3-w15-ops-003, p3-w15-ops-004, p3-w15-ops-014]
+  finale: true
+- id: w15-cost-latency-1
+  module: cost-latency
+  title: "Customer call: the model bill"
+  customer: Sahyadri Bank
+  problem: "The model bill keeps climbing, the slow replies annoy people, and one bad loop could eat a month's budget in a night."
+  reply: "The bill is in rupees now, repeat questions cost less, and a runaway loop stops at the cap. Thank you."
+  levels: [p3-w15-ops-005, p3-w15-ops-006, p3-w15-ops-007, p3-w15-ops-008, p3-w15-ops-013]
+  finale: true
+- id: w15-prompt-versioning-1
+  module: prompt-versioning
+  title: "Customer call: change prompts without fear"
+  customer: Sahyadri Bank
+  problem: "A prompt edit changed how the bot talks to customers, and we could not say what changed or undo it."
+  reply: "We can undo a bad prompt in one call and test a new one before customers see it. I'll sleep better."
+  levels: [p3-w15-ops-009, p3-w15-ops-010, p3-w15-ops-011, p3-w15-ops-012, p3-w15-project-001]
+  finale: true

@@ -37,6 +37,22 @@ hints:
   - "Merge dicts with `{**prompt[\"defaults\"], **given}` so given values win."
   - "`template.format(**values)` reads placeholders only from the template. Text inside the values is never re-parsed."
   - Validate everything before you build the text. Return the first error you find.
+feedback:
+  - when:
+      stdout_contains: "{'message': 'Unknown prompt'}"
+    message: "Put the name in the message: Unknown prompt: <name>."
+cheer: "Staff can pick a ready prompt now, and their input stays just input."
+checkpoints:
+  - title: "List the prompts"
+    minutes: 7
+    tests: [test_list_prompts, test_resources_still_work]
+  - title: "Fill the template"
+    minutes: 10
+    tests: [test_get_prompt_with_default_language, test_get_prompt_in_marathi, test_values_are_not_expanded]
+  - title: "Check arguments in order"
+    minutes: 8
+    tests: [test_errors_in_order]
+    checks: [0]
 solution: solution/
 unlocks: [p3-w14-mcp-005]
 tags: [mcp, prompts, templates]

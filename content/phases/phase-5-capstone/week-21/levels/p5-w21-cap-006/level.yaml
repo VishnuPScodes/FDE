@@ -39,6 +39,19 @@ hints:
 - If the URL times out, your free service may be asleep. Open it in a browser and try again after a minute.
 - The repo field is owner/name, for example priya-kulkarni/clinic-reminders, not the full https link.
 - Localhost URLs only work on your machine. The checker needs a public https URL.
+cheer: "It runs without your laptop. Go and open it on your phone."
+checkpoints:
+  - title: "Push the repo with a README"
+    minutes: 15
+    checks: [1]
+  - title: "Deploy on a free tier"
+    minutes: 15
+  - title: "Add /health and move secrets"
+    minutes: 15
+    checks: [0]
+  - title: "Fill submission and run checks"
+    minutes: 15
+    checks: [0, 1]
 solution: solution/
 unlocks:
 - p5-w21-cap-007

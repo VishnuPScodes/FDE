@@ -44,3 +44,31 @@ export async function saveWorkspaceFiles(key: string, files: WorkspaceFiles): Pr
     try { localStorage.setItem(`fde-files:${key}`, JSON.stringify(files)); } catch { /* storage blocked */ }
   }
 }
+
+const GUEST = 'guest:';
+
+/** Moves what a guest wrote in this browser into the account they signed in to. Files the account already has are kept. */
+export async function adoptGuestFiles(userId: string): Promise<void> {
+  const newKey = (key: string) => `${userId}:${key.slice(GUEST.length)}`;
+  try {
+    const db = await openDatabase();
+    await new Promise<void>((resolve, reject) => {
+      const transaction = db.transaction(STORE_NAME, 'readwrite');
+      const store = transaction.objectStore(STORE_NAME);
+      const cursor = store.openCursor(IDBKeyRange.bound(GUEST, `${GUEST}\uffff`));
+      cursor.onsuccess = () => {
+        const entry = cursor.result;
+        if (!entry) return;
+        const { key, files } = entry.value as StoredFiles;
+        const existing = store.getKey(newKey(key));
+        existing.onsuccess = () => {
+          if (existing.result === undefined) store.put({ key: newKey(key), files } satisfies StoredFiles);
+          store.delete(key);
+        };
+        entry.continue();
+      };
+      transaction.oncomplete = () => resolve();
+      transaction.onerror = () => reject(transaction.error ?? new Error('Could not move workspace files.'));
+    });
+  } catch { /* No storage: there is nothing to move. */ }
+}

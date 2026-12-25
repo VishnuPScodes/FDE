@@ -29,6 +29,14 @@ checks:
 hints:
   - Return required names that do not occur in `headers`.
   - A list comprehension preserves the order of `required`.
+feedback:
+  - when:
+      stdout_contains: "assert [] == ['amount']"
+    message: "`amount` is missing but you returned an empty list. Check each required name against `headers`."
+  - when:
+      stdout_contains: "assert None =="
+    message: "Your function returned nothing. Return a list, even when it is empty."
+cheer: "A missing column now gets named before a single row is read."
 solution: solution/
 unlocks: [p1-w06-etl-003]
 tags: [python, csv, schema]

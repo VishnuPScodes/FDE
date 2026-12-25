@@ -1,0 +1,78 @@
+- id: w13-tool-schemas-1
+  lesson: phases/phase-3-ai/week-13/lessons/01-tool-schemas.md
+  prompt: 'The model returns a tool call. What actually runs the tool?'
+  options:
+    - 'The model, inside its own reply'
+    - 'Your code, after checking the call'
+    - 'The JSON Schema, automatically'
+  answer: 1
+  why: 'A model can only write text. Your code checks the call, runs the tool and sends the result back.'
+- id: w13-tool-schemas-2
+  lesson: phases/phase-3-ai/week-13/lessons/01-tool-schemas.md
+  prompt: 'What does `isinstance(True, int)` return?'
+  options: ['`True`', '`False`', 'It raises `TypeError`']
+  answer: 0
+  why: 'In Python a bool is a kind of int, so check for bool first when you validate numbers.'
+- id: w13-tool-schemas-3
+  lesson: phases/phase-3-ai/week-13/lessons/01-tool-schemas.md
+  prompt: 'A tool raises `KeyError` while the agent is running. What is the good move?'
+  options:
+    - 'Let the loop crash so a developer notices it'
+    - 'Drop the call silently'
+    - 'Send the error back to the model as data'
+  answer: 2
+  why: 'The model can often fix its call once it can read what went wrong.'
+- id: w13-agent-loops-1
+  lesson: phases/phase-3-ai/week-13/lessons/02-agent-loops.md
+  prompt: 'The model keeps asking for the same broken call. What protects you?'
+  options:
+    - 'Clear stop rules, such as a step limit'
+    - 'A longer system prompt'
+    - 'A `while True` loop, so it eventually succeeds'
+  answer: 0
+  why: 'Each call costs money and time, so the loop itself has to decide when to stop.'
+- id: w13-agent-loops-2
+  lesson: phases/phase-3-ai/week-13/lessons/02-agent-loops.md
+  prompt: 'Which error should you retry with a growing wait?'
+  options:
+    - 'A bad request, such as a prompt that is too long'
+    - 'An HTTP 429 or 503 from a busy model API'
+    - 'A wrong argument in a tool call'
+  answer: 1
+  why: '429 and 503 are temporary. A bad request fails the same way every time.'
+- id: w13-agent-loops-3
+  lesson: phases/phase-3-ai/week-13/lessons/02-agent-loops.md
+  prompt: 'You drop old messages to save space. What must stay together?'
+  options:
+    - 'Every pair of user messages'
+    - 'The system prompt and the last user message only'
+    - 'Each tool result and the assistant message that asked for it'
+  answer: 2
+  why: 'Real APIs reject a tool result whose request is missing.'
+- id: w13-human-in-the-loop-1
+  lesson: phases/phase-3-ai/week-13/lessons/03-human-in-the-loop.md
+  prompt: 'A refund call arrives with the amount as the string `"15000"` instead of a number. What should your approval check do?'
+  options:
+    - 'Run it, since the tool would reject a bad amount'
+    - 'Read the string as zero and carry on'
+    - 'Treat it as risky and ask a person'
+  answer: 2
+  why: 'When in doubt, ask. An unclear amount must never skip the check.'
+- id: w13-human-in-the-loop-2
+  lesson: phases/phase-3-ai/week-13/lessons/03-human-in-the-loop.md
+  prompt: 'The approval service is down when a large refund comes in. What should happen?'
+  options:
+    - 'Treat it as a no'
+    - 'Approve it, so the customer is not kept waiting'
+    - 'Retry forever until someone answers'
+  answer: 0
+  why: 'This is failing closed. A network problem must never approve money.'
+- id: w13-human-in-the-loop-3
+  lesson: phases/phase-3-ai/week-13/lessons/03-human-in-the-loop.md
+  prompt: 'The agent saves its state while it waits for a reviewer. What must stay out of that state?'
+  options:
+    - 'The messages so far'
+    - 'The model client'
+    - 'The tool call that is waiting'
+  answer: 1
+  why: 'Saved state is plain JSON. A client object cannot go into a database, so you pass it in again on resume.'

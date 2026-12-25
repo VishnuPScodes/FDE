@@ -60,6 +60,22 @@ checks:
 hints:
 - 'Turn each row''s tags into a `set` first. Then `tags & EDGE_TAGS` is non-empty when the row is an edge case, and a row counts once.'
 - 'Guard the division: if `rows` is empty, return `0.0` instead of dividing by zero.'
+feedback:
+  - when:
+      stdout_contains: "ZeroDivisionError"
+    message: "With no rows, edge_share is 0.0. Check for that before you divide."
+  - when:
+      stdout_contains: "assert 0.75 == 0.5"
+    message: "A row with two edge tags was counted twice. Count rows, not tags."
+cheer: "Now you can point at the gap: which kinds of question nobody has tested yet."
+checkpoints:
+  - title: "Count tags and list missing ones"
+    minutes: 10
+    tests: [test_counts_and_missing]
+  - title: "Work out the edge share"
+    minutes: 10
+    tests: [test_edge_share_counts_rows_once, test_empty]
+    checks: [0]
 solution: solution/
 unlocks:
 - p3-w12-eval-004

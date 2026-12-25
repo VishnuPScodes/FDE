@@ -1,0 +1,11 @@
+.sheet { position: absolute; inset: auto 0 0; z-index: 20; display: flex; flex-direction: column; max-height: min(75%, 460px); border-radius: 24px 24px 0 0; background: var(--bg-surface); box-shadow: var(--shadow-lg), 0 0 0 1px var(--border-default); animation: up .2s ease-out; }
+.sheet:focus { outline: none; }
+.head { flex: none; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px clamp(16px, 3vw, 36px) 10px; }
+.head h2 { font-size: 1.15rem; font-weight: 600; }
+.body { min-height: 0; overflow-y: auto; display: grid; gap: 18px; padding: 0 clamp(16px, 3vw, 36px) 22px; }
+.body > * { min-width: 0; }
+.body h3 { margin-bottom: 6px; font-size: 1rem; font-weight: 600; }
+.body pre { padding: 14px 16px; white-space: pre-wrap; overflow-wrap: anywhere; }
+.hints { display: grid; gap: 12px; padding-left: 1.3em; }
+.hints p { margin: 0; }
+@keyframes up { from { opacity: 0; transform: translateY(24px); } }

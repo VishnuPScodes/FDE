@@ -25,10 +25,20 @@ checks:
   - {"kind": "sim_state", "path": "runs", "contains": "CI push main completed/success", "label": "The latest run is green"}
   - {"kind": "sim_state", "path": "log", "contains": "2 passed", "label": "Both tests pass"}
   - {"kind": "sim_state", "path": "file:app.py", "contains": "price * qty", "label": "The order_total bug is fixed in app.py"}
+  - {"kind": "sim_state", "path": "file:.github/workflows/ci.yml", "not_contains": "ubuntu-lastest", "label": "The runner label is real"}
+  - {"kind": "sim_state", "path": "file:.github/workflows/ci.yml", "not_contains": "@v9", "label": "Every action version exists"}
 hints:
   - "Read the first red step. The runner label is not valid. GitHub-hosted labels look like ubuntu-latest."
   - "Next, an action version does not exist. Real versions are actions/checkout@v4 and actions/setup-python@v5."
   - "When the tests run, read the assertion. order_total(250, 3) should be 750, so check the operator in app.py."
+cheer: "You fixed one failure at a time until green. That is how it is done."
+checkpoints:
+  - title: "Fix the workflow so the tests can start"
+    minutes: 15
+    checks: [3, 4]
+  - title: "Fix the failing test and get a green run"
+    minutes: 10
+    checks: [0, 1, 2, 3, 4]
 solution: solution/
 unlocks: [p2-w08-aws-001]
 tags: ["ci", "debugging"]

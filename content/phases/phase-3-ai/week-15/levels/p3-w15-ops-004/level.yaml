@@ -75,6 +75,13 @@ hints:
   - "First add up each parent's children in a dict: `child_total[parent_id] += duration_ms`."
   - "Use `max(0, duration - children)`. Parallel children can add up to more than the parent."
   - "Loop in `id` order and only replace the best when the new value is **strictly** bigger. That keeps the lower id on a tie."
+feedback:
+  - when: { stdout_contains: "test_parent_wait_is_not_blamed" }
+    message: "`agent` is the longest span, but it was waiting. Subtract its direct children's time before you compare."
+cheer: "The agent span is cleared of all charges. It was only waiting."
+checkpoints:
+  - { title: "Blame the right step", minutes: 10, tests: [test_parent_wait_is_not_blamed, test_self_time_can_belong_to_the_parent] }
+  - { title: "Settle ties and edge cases", minutes: 10, tests: [test_parent_wait_is_not_blamed, test_self_time_can_belong_to_the_parent, test_only_direct_children_are_subtracted, test_tie_goes_to_lower_id_and_negative_is_zero, test_empty] }
 solution: solution/
 unlocks: [p3-w15-ops-005]
 tags: [tracing, latency, self-time]

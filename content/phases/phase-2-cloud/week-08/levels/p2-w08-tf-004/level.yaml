@@ -82,6 +82,7 @@ hints:
   - "Run terraform init, then terraform plan. A line marked \"# forces replacement\" tells you which argument is the problem."
   - "Changing ami forces a replacement. Changing instance_type only modifies the server."
   - "Restore ami = \"ami-0f5ee92e2d63afc18\" and leave instance_type = \"t3.small\"."
+cheer: "You read the plan before applying and saved a server. That matters."
 solution: solution/
 unlocks: [p2-w08-tf-005]
 tags: [terraform, plan, replace]

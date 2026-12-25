@@ -144,6 +144,10 @@ checks:
 hints:
   - Ask about a normal day first. People relax when they talk about what they know.
   - Ask what she does when the system is slow. That is where workarounds live.
+cheer: "Anitha trusted you with the workaround. That's the real process."
+checkpoints:
+  - { title: "Run the interview", minutes: 12, checks: [0, 1, 2] }
+  - { title: "Write up your notes", minutes: 8, checks: [0, 1, 2, 3, 4] }
 solution: solution/
 unlocks:
   - p4-w16-disc-007

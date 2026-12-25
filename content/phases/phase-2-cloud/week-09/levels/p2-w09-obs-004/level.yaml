@@ -49,6 +49,7 @@ checks:
 hints:
   - Type request_id:req-7a00093e in the Logs tab.
   - 'Three lines come back: one from api-gateway and two from payments. The error line has a peer field.'
+cheer: "One request_id, the whole story. That answers Meera properly."
 solution: solution/
 unlocks:
   - p2-w09-obs-005

@@ -76,6 +76,25 @@ checks:
 hints:
 - 'Build a list of lines, then join them with a newline. Each rubric item gets a dash and a space in front.'
 - 'Search with a regex that has SCORE, optional spaces, one digit from 1 to 5, then a word boundary (backslash b). The boundary stops 12 from matching as 1.'
+feedback:
+  - when:
+      stdout_contains: "assert \"Rubric: ['"
+    message: "The rubric printed as a Python list. Put each item on its own line, starting with a dash and space."
+  - when:
+      stdout_contains: "parse_judge('SCORE: 9"
+    message: "A score outside 1 to 5 is invalid. Match only 1 to 5 and return None otherwise."
+cheer: "A judge prompt you can read, and a parser that refuses a nonsense score."
+checkpoints:
+  - title: "Build the judge prompt"
+    minutes: 8
+    tests: [test_prompt]
+  - title: "Parse a good reply"
+    minutes: 8
+    tests: [test_parse_ok, test_parse_loose_format]
+  - title: "Reject invalid replies"
+    minutes: 4
+    tests: [test_parse_invalid]
+    checks: [0]
 solution: solution/
 unlocks:
 - p3-w12-eval-011

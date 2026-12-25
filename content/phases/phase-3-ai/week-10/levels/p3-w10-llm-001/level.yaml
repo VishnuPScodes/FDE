@@ -63,6 +63,14 @@ checks:
 hints:
 - '`math.ceil(len(text) / 4)` rounds up. Floor division `//` rounds down and undercounts.'
 - Input and output tokens have different prices. Multiply each by its own price, add, then divide by 1,000,000.
+feedback:
+  - when:
+      stdout_contains: "assert 2 == 3"
+    message: "10 characters is 3 tokens, not 2. Round up with `math.ceil`."
+  - when:
+      stdout_contains: "assert 0.0132 == 0.0238"
+    message: "Output tokens were charged at the input price. Give each its own price."
+cheer: "One reply now has a price in rupees. Customers love that number."
 solution: solution/
 unlocks:
 - p3-w10-llm-002

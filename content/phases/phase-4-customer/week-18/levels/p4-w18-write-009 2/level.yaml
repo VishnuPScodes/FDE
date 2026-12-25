@@ -103,6 +103,11 @@ checks:
 hints:
   - Say yes to the idea, and no to the date. Ideas fit in phase 2.
   - Give two options, with dates, and recommend one.
+cheer: "You protected 10 March without ever saying a flat no."
+checkpoints:
+  - { title: "Outline the headings", minutes: 4, checks: [0, 1, 2, 3, 4] }
+  - { title: "Draft each section", minutes: 12, checks: [6, 7, 8, 9, 10] }
+  - { title: "Final: check length and submit", minutes: 4, checks: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12] }
 solution: solution/
 unlocks:
 - p4-w19-adopt-001

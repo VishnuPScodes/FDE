@@ -105,6 +105,11 @@ checks:
 hints:
   - Say the miss in the first sentence, with both numbers.
   - A bad-news memo still ends with a decision and a date.
+cheer: "16% against a promised 14%, owned plainly, with a fix. That takes nerve."
+checkpoints:
+  - { title: "Outline the headings", minutes: 5, checks: [0, 1, 2, 3, 4] }
+  - { title: "Draft each section", minutes: 15, checks: [6, 7, 8, 9, 10] }
+  - { title: "Final: check length and submit", minutes: 5, checks: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12] }
 solution: solution/
 unlocks:
 - p4-w18-write-009

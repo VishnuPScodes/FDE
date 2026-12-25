@@ -97,6 +97,15 @@ hints:
   - "A dict of lists works well: `{name: [template_v1, template_v2, ...]}`. The version number is the list index plus 1."
   - "`self._versions.setdefault(name, [])` gives you the list for a name, creating it the first time."
   - "A bad version must raise `KeyError`. A negative index like `-1` would silently work in a list, so check `1 <= version <= len(versions)` yourself."
+feedback:
+  - when: { stdout_contains: "test_versions_count_up_per_name" }
+    message: "Keep a list of templates for each name and add to it. Replacing the old text loses version 1."
+  - when: { stdout_contains: "test_same_text_is_not_a_new_version" }
+    message: "If the text matches the latest version, return that number without adding a copy."
+cheer: "Every prompt has a number now, so nobody has to guess what changed."
+checkpoints:
+  - { title: "Save and number versions", minutes: 10, tests: [test_versions_count_up_per_name, test_same_text_is_not_a_new_version] }
+  - { title: "Read them back safely", minutes: 10, tests: [test_versions_count_up_per_name, test_same_text_is_not_a_new_version, test_get_latest_and_specific, test_missing_things_raise_key_error, test_history_is_oldest_first_and_safe_to_modify] }
 solution: solution/
 unlocks: [p3-w15-ops-010]
 tags: [prompts, registry, versions]

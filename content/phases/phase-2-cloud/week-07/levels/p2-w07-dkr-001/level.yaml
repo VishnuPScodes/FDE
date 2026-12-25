@@ -24,6 +24,7 @@ checks:
 hints:
   - Start with FROM python:3.12-slim.
   - Copy app.py and set an explicit CMD before building the tag.
+cheer: "Your first image: a slim base, one file, and a tag you chose."
 solution: solution/
 unlocks: [p2-w07-dkr-002]
 tags: [docker, images, dockerfile]

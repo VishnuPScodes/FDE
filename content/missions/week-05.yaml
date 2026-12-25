@@ -1,0 +1,30 @@
+- id: w05-typescript-essentials-1
+  module: typescript-essentials
+  title: "Numbers that add up"
+  customer: "Meera, refunds lead"
+  problem: "Our invoice tool shows wrong totals and blank names."
+  reply: "Totals match, names show up and failed saves say why. That is what we needed."
+  levels: [p1-w05-ts-001, p1-w05-ts-002, p1-w05-ts-003, p1-w05-ts-005, p1-w05-ts-006]
+- id: w05-typescript-essentials-2
+  module: typescript-essentials
+  title: "Sort out the invoices"
+  customer: "Meera, refunds lead"
+  problem: "I need invoices counted, found and grouped without bad rows spoiling the totals."
+  reply: "Every status is counted, customers are grouped and junk rows stay out of the sum."
+  levels: [p1-w05-ts-007, p1-w05-ts-008, p1-w05-ts-009, p1-w05-ts-010, p1-w05-ts-011]
+- id: w05-typescript-essentials-3
+  module: typescript-essentials
+  title: "Customer call: flaky requests"
+  customer: "Meera, refunds lead"
+  problem: "The tool freezes or crashes when a request is slow or fails."
+  reply: "Failures now come back as messages, retries work and bad invoices are explained. Thank you."
+  levels: [p1-w05-ts-012, p1-w05-ts-013, p1-w05-ts-014, p1-w05-ts-015]
+  finale: true
+- id: w05-react-admin-ui-1
+  module: react-admin-ui
+  title: "Customer call: a screen for the team"
+  customer: "Meera, refunds lead"
+  problem: "My team wants a page to look at, not a terminal."
+  reply: "There it is, a proper Invoice admin page with the customer on it. My team will like this."
+  levels: [p1-w05-ts-004]
+  finale: true

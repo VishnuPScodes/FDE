@@ -21,3 +21,4 @@ hints:
   - A successful first delivery should be remembered; send that exact request again.
 unlocks: [p1-w03-wh-003]
 tags: [webhooks, replay-protection, security]
+cheer: "The copy got a 409. Replays stop here."

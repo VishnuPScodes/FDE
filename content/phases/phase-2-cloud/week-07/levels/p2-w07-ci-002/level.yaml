@@ -30,6 +30,7 @@ hints:
   - "Use the long form of on: with push and pull_request as separate keys."
   - "Under push add branches: [main]. Under pull_request add branches: [main]."
   - "Run the three commands in the terminal one by one: push main, pr feature/login, push experiment/scratch."
+cheer: "Main and pull requests run, scratch branches don't. No wasted minutes."
 solution: solution/
 unlocks: [p2-w07-ci-003]
 tags: ["ci", "triggers"]

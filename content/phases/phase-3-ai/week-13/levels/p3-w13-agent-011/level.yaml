@@ -36,6 +36,25 @@ hints:
   - Put the loop in a helper `_run(state, llm, registry)` that both `start` and `resume` call.
   - "Use `while state[\"steps\"] < state[\"max_steps\"]:` so the step count carries over a pause."
   - The state holds only plain dicts, lists, strings and numbers. Functions and objects stay outside it.
+feedback:
+  - when:
+      stdout_contains: "assert 'done' == 'awaiting_approval'"
+    message: "The refund ran without pausing. Check needs_approval() before you run the call."
+cheer: "Your agent can wait an hour, survive a restart and carry on. That's production."
+checkpoints:
+  - title: "Run the loop with no pause"
+    minutes: 12
+    tests: [test_small_refund_runs_without_pause]
+  - title: "Pause before a risky call"
+    minutes: 8
+    tests: [test_large_refund_pauses_before_running]
+  - title: "Resume with a yes or a no"
+    minutes: 12
+    tests: [test_approved_refund_runs_after_resume, test_denied_refund_is_explained_to_the_model]
+  - title: "Guard the resume and the step limit"
+    minutes: 8
+    tests: [test_cannot_resume_a_finished_state, test_step_limit_counts_across_the_pause]
+    checks: [0]
 solution: solution/
 unlocks: [p3-w13-agent-013]
 tags: [human-in-the-loop, approvals, state, whatsapp]

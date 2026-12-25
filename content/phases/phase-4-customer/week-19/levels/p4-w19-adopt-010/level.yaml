@@ -161,6 +161,10 @@ hints:
 - Start by asking how things are at the branch. Do not mention the tool yet.
 - Ask what worries him, then what a good outcome looks like.
 - Ask about timing last. It shows you will fit your plan to his month.
+cheer: "Harish wasn't asked before. This time you asked, and he told you."
+checkpoints:
+  - { title: "Run the conversation", minutes: 12, checks: [0, 1, 2] }
+  - { title: "Write up what you heard", minutes: 8, checks: [0, 1, 2, 3, 4, 5, 6, 7, 8] }
 solution: solution/
 unlocks:
 - p4-w19-adopt-011

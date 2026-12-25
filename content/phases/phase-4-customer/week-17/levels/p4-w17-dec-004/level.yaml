@@ -64,6 +64,7 @@ checks:
 hints:
   - '"Data quality" is not a risk. Say which data and what goes wrong.'
   - The Rollout needs a number that tells you to expand or stop.
+cheer: "Your pilot knows what number decides whether it carries on."
 solution: solution/
 unlocks:
   - p4-w17-dec-005

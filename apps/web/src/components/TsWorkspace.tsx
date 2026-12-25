@@ -5,12 +5,15 @@ import type { editor as MonacoEditor } from 'monaco-editor';
 import { useAuth } from '../contexts/AuthContext';
 import { gradeTypeScriptLevel } from '../lib/typescript-grader';
 import { createTypeScriptCompiler, type TypeScriptCompiler } from '../lib/typescript-runtime';
-import { saveProgress } from '../lib/progress';
+import { useLevelSubmission } from '../hooks/useLevelSubmission';
+import { followCursor, lastOpenFile, rememberFile } from '../lib/editor-place';
+import { editorTheme } from '../lib/editor-theme';
+import type { GradedCheck } from '../lib/explain';
 import { loadWorkspaceFiles, saveWorkspaceFiles, type WorkspaceFiles } from '../lib/virtual-files';
 import type { LevelMeta } from '../lib/content-loader';
 import styles from './TsWorkspace.module.css';
 import ResettableWorkspace from './ResettableWorkspace';
-import { useSubmitShortcut, submitButtonProps } from '../hooks/useSubmitShortcut';
+import { useWorkspaceStage } from './level/stage';
 
 interface TsWorkspaceProps { level: LevelMeta; hintsUsed: number; onPassed: () => void }
 type MonacoGlobal = typeof globalThis & { MonacoEnvironment?: { getWorker: () => Worker } };
@@ -76,7 +79,8 @@ const SANDBOX_DOCUMENT = `<!doctype html><html><head><meta charset="utf-8"><meta
 <\/script></body></html>`;
 
 function TsWorkspaceInner({ level, hintsUsed, onPassed }: TsWorkspaceProps) {
-  const { user, session } = useAuth();
+  const { user } = useAuth();
+  const { submit, status, results, passStats } = useLevelSubmission({ levelId: level.id, hintsUsed, onPassed });
   const editorHost = useRef<HTMLDivElement>(null);
   const editorRef = useRef<MonacoEditor.IStandaloneCodeEditor | null>(null);
   const iframeRef = useRef<HTMLIFrameElement>(null);
@@ -88,23 +92,21 @@ function TsWorkspaceInner({ level, hintsUsed, onPassed }: TsWorkspaceProps) {
   const [activeFile, setActiveFile] = useState('main.ts');
   const [ready, setReady] = useState(false);
   const [busy, setBusy] = useState(false);
-  const [runtimeStatus, setRuntimeStatus] = useState('TypeScript compiles when you run the workspace.');
   const [result, setResult] = useState<SandboxResult | null>(null);
-  const [message, setMessage] = useState('');
-  const [attempts, setAttempts] = useState(0);
+  // Always the text on screen: Run can come before React has caught up with the last key.
   const filesRef = useRef(files);
-  filesRef.current = files;
 
   useEffect(() => {
     let active = true;
     async function hydrate(): Promise<void> {
-      setReady(false); setResult(null); setMessage('');
+      setReady(false); setResult(null);
       const starter: WorkspaceFiles = {};
       for (const file of level.starter_files ?? []) starter[file.path] = file.content ?? '';
       if (!Object.keys(starter).length) starter['main.ts'] = '// Write TypeScript here.\n';
       const saved = await loadWorkspaceFiles(fileKey, starter);
       if (!active) return;
-      setFiles(saved); setActiveFile(Object.keys(saved)[0] ?? 'main.ts'); setReady(true);
+      const names = Object.keys(saved);
+      filesRef.current = saved; setFiles(saved); setActiveFile(lastOpenFile(fileKey, names) ?? names[0] ?? 'main.ts'); setReady(true);
     }
     void hydrate();
     return () => { active = false; };
@@ -114,15 +116,19 @@ function TsWorkspaceInner({ level, hintsUsed, onPassed }: TsWorkspaceProps) {
     if (!ready || !editorHost.current) return;
     const editor = monaco.editor.create(editorHost.current, {
       value: filesRef.current[activeFile] ?? '', language: activeFile.endsWith('x') ? 'typescript' : activeFile.endsWith('.js') ? 'javascript' : 'typescript',
-      theme: document.documentElement.getAttribute('data-theme') === 'light' ? 'vs' : 'vs-dark', automaticLayout: true, minimap: { enabled: false }, fontSize: 14, tabSize: 2,
+      theme: editorTheme(), automaticLayout: true, minimap: { enabled: false }, fontSize: 14, tabSize: 2,
       scrollBeyondLastLine: false, ariaLabel: `Code editor: ${activeFile}`,
     });
     editorRef.current = editor;
-    const observer = new MutationObserver(() => monaco.editor.setTheme(document.documentElement.getAttribute('data-theme') === 'light' ? 'vs' : 'vs-dark'));
+    followCursor(editor, fileKey, activeFile);
+    const observer = new MutationObserver(() => monaco.editor.setTheme(editorTheme()));
     observer.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
-    const subscription = editor.onDidChangeModelContent(() => setFiles((previous) => ({ ...previous, [activeFile]: editor.getValue() })));
+    const subscription = editor.onDidChangeModelContent(() => {
+      filesRef.current = { ...filesRef.current, [activeFile]: editor.getValue() };
+      setFiles(filesRef.current);
+    });
     return () => { observer.disconnect(); subscription.dispose(); editor.dispose(); editorRef.current = null; };
-  }, [activeFile, ready]);
+  }, [activeFile, fileKey, ready]);
 
   useEffect(() => {
     if (!ready) return;
@@ -147,14 +153,14 @@ function TsWorkspaceInner({ level, hintsUsed, onPassed }: TsWorkspaceProps) {
   }, []);
 
   const execute = useCallback(async (): Promise<SandboxResult> => {
-    const source = files[activeFile] ?? '';
+    const source = filesRef.current[activeFile] ?? '';
     const loader = activeFile.endsWith('.tsx') ? 'tsx' : activeFile.endsWith('.jsx') ? 'jsx' : activeFile.endsWith('.js') ? 'js' : 'ts';
-    setBusy(true); setResult(null); setMessage(''); setRuntimeStatus('Compiling with esbuild-wasm…');
+    setBusy(true);
     try {
       const compiled = await compilerRef.current?.compile(source, loader);
       if (!compiled?.ok) {
         const failure = { id: 0, source, type: 'result' as const, stdout: '', stderr: compiled?.error ?? 'Compiler is starting.', passed: 0, failed: 1, preview: '' };
-        setResult(failure); setRuntimeStatus('Compilation failed.');
+        setResult(failure);
         return failure;
       }
       const frame = iframeRef.current;
@@ -170,43 +176,55 @@ function TsWorkspaceInner({ level, hintsUsed, onPassed }: TsWorkspaceProps) {
         frame.contentWindow!.postMessage({ type: 'run', id, code: compiled.code }, '*');
       });
       const finalResult = { ...sandboxResult, source };
-      setResult(finalResult); setRuntimeStatus('TypeScript is ready.');
+      setResult(finalResult);
       return finalResult;
     } catch (error) {
       const failed = { id: 0, source, type: 'result' as const, stdout: '', stderr: (error as Error).message, passed: 0, failed: 1, preview: '' };
-      setResult(failed); setRuntimeStatus('Compile or run failed.');
+      setResult(failed);
       return failed;
     } finally { setBusy(false); }
-  }, [activeFile, files]);
+  }, [activeFile]);
 
-  const submit = useCallback(async () => {
+  // Compiling and testing take a moment and cost nothing, so one Run does both.
+  const runAndCheck = async () => {
     const output = await execute();
-    const checks = gradeTypeScriptLevel(level.checks, files, output);
-    const passed = checks.length > 0 && checks.every((check) => check.passed);
-    const nextAttempts = attempts + 1; setAttempts(nextAttempts);
-    let synced = true;
-    if (session?.access_token) {
-      try { await saveProgress(session.access_token, { level_id: level.id, status: passed ? 'passed' : 'in_progress', attempts: nextAttempts, hints_used: hintsUsed, time_spent_sec: 0 }); }
-      catch { synced = false; }
-    }
-    if (passed) onPassed();
-    setMessage(passed ? session?.access_token ? synced ? 'Level passed. Your progress is saved.' : 'Checks passed, but progress could not sync.' : 'Checks passed. Sign in to sync progress across devices.' : 'Some checks need work. Read each result, update your code, and submit again.');
-  }, [attempts, execute, files, hintsUsed, level.checks, level.id, onPassed, session?.access_token]);
+    await submit(gradeTypeScriptLevel(level.checks, filesRef.current, output).map((check): GradedCheck => ({ ...check, output: output.stdout, error: output.stderr })));
+  };
 
-  useSubmitShortcut(submit, !busy);
-  if (!ready) return <div className={styles.loading}>Loading your code workspace…</div>;
-  const checkResults = result ? gradeTypeScriptLevel(level.checks, files, result) : [];
-  const passed = checkResults.length > 0 && checkResults.every((check) => check.passed);
+  useEffect(() => {
+    if (!ready) return;
+    const save = () => { void saveWorkspaceFiles(fileKey, filesRef.current); };
+    window.addEventListener('pagehide', save);
+    return () => { window.removeEventListener('pagehide', save); save(); };
+  }, [fileKey, ready]);
+
+  useWorkspaceStage({
+    label: 'Run', run: runAndCheck, busy, disabled: !ready, busyText: 'Compiling your code and checking it.',
+    results, stats: passStats, status, focus: () => editorRef.current?.focus(),
+  });
+  if (!ready) return <div className={styles.loading}>Opening your files…</div>;
+  const names = Object.keys(files);
+  // The sandbox always runs the code, but most levels have nothing to look at in it.
+  const showsPreview = level.checks.some((check) => check.kind === 'preview_contains') || names.some((name) => name.endsWith("x"));
+  const openFile = (name: string) => { rememberFile(fileKey, name); setActiveFile(name); };
 
   return (
-    <section className={styles.workspace} aria-label="TypeScript workspace">
-      <header className={styles.toolbar}><div><strong>{level.environment === 'js' ? 'JavaScript' : 'TypeScript'} workspace</strong><span>{runtimeStatus}</span></div><div className={styles.actions}><button className="btn btn-secondary" disabled={busy} onClick={() => void execute()}>Run</button><button className="btn btn-primary" {...submitButtonProps} disabled={busy} onClick={() => void submit()}>{busy ? 'Running…' : 'Submit'}</button></div></header>
-      <div className={styles.files}>{Object.keys(files).map((name) => <button key={name} aria-pressed={name === activeFile} onClick={() => setActiveFile(name)}>{name}</button>)}</div>
-      <div ref={editorHost} className={styles.editor} aria-label="TypeScript code editor" />
-      <div className={styles.previewHeader}><strong>Isolated output and preview</strong><span>Runs in a sandboxed iframe with network access disabled.</span></div>
-      <iframe ref={iframeRef} className={styles.preview} title="Sandboxed code output and React preview" sandbox="allow-scripts" srcDoc={SANDBOX_DOCUMENT} />
-      {result && <div className={`${styles.output} ${passed ? styles.passed : styles.failed}`} aria-live="polite"><h3>{passed ? 'All checks passed' : 'Run output'}</h3>{result.stdout && <pre>{result.stdout}</pre>}{result.stderr && <pre>{result.stderr}</pre>}{result.preview && <p>Preview text: {result.preview}</p>}{checkResults.map((check, index) => <p key={`${check.label}-${index}`}>{check.passed ? '✓' : '×'} {check.label}{!check.passed && <> · expected <code>{check.expected}</code>, got <code>{check.actual}</code></>}</p>)}</div>}
-      {message && <p className={styles.message} role="status">{message}</p>}
+    <section className={styles.workspace} aria-label="Code workspace">
+      {names.length > 1 && <div className={styles.files} role="group" aria-label="Files">{names.map((name) => <button key={name} type="button" aria-pressed={name === activeFile} onClick={() => openFile(name)}>{name}</button>)}</div>}
+      <div ref={editorHost} className={styles.editor} />
+      <div className={`${styles.lower} ${showsPreview ? '' : styles.textOnly}`}>
+        <div className={styles.output} aria-label="Program output">
+          <strong>Output</strong>
+          {result?.stdout && <pre>{result.stdout}</pre>}
+          {result?.stderr && <pre className={styles.error}>{result.stderr}</pre>}
+          {!result && <p>What your program prints shows up here.</p>}
+          {result && !result.stdout && !result.stderr && <p>It finished without printing anything.</p>}
+        </div>
+        <div className={styles.output}>
+          <strong>Preview</strong>
+          <iframe ref={iframeRef} className={styles.preview} title="Sandboxed preview" sandbox="allow-scripts" srcDoc={SANDBOX_DOCUMENT} />
+        </div>
+      </div>
     </section>
   );
 }

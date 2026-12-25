@@ -144,6 +144,10 @@ hints:
   - Begin by asking how she feels. Do not explain the tool yet.
   - Ask what part of her work she finds most tiring. That is where the tool helps her.
   - She is respected by others. Ask who comes to her for help.
+cheer: "You listened to 22 years of experience instead of selling to it."
+checkpoints:
+  - { title: "Run the conversation", minutes: 12, checks: [0, 1, 2] }
+  - { title: "Write up what you heard", minutes: 8, checks: [0, 1, 2, 3, 4, 5, 6] }
 solution: solution/
 unlocks:
 - p4-w19-adopt-008

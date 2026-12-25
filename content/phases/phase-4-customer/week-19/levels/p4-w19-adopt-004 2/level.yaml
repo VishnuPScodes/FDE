@@ -102,6 +102,11 @@ checks:
 hints:
   - Pick champions who respect their peers, not only the most senior people.
   - The success signal should measure real work through the tool, not logins.
+cheer: "Twenty officers, their worries included, and a plan for the first 30 days."
+checkpoints:
+  - { title: "Outline the headings", minutes: 5, checks: [0, 1, 2, 3, 4] }
+  - { title: "Draft each section", minutes: 15, checks: [6, 7, 8, 9, 10] }
+  - { title: "Final: check length and submit", minutes: 5, checks: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12] }
 solution: solution/
 unlocks:
 - p4-w19-adopt-007

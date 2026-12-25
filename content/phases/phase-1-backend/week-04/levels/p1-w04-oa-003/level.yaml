@@ -30,3 +30,4 @@ hints:
   - Short expiry limits the damage of a leaked token.
 unlocks: [p1-w04-oa-004]
 tags: [oauth, audience, expiry]
+cheer: "You checked who the token is for and that it expires."

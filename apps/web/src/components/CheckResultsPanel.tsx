@@ -23,7 +23,7 @@ export default function CheckResultsPanel({ results, status, stats }: Props) {
         <div className={styles.banner} role="status">
           <span aria-hidden="true" className={styles.bannerIcon}>✓</span>
           <strong>Level passed</strong>
-          <span className={styles.bannerMeta}>{formatDuration(stats.timeSec)} · {stats.attempts} {stats.attempts === 1 ? 'attempt' : 'attempts'}</span>
+          <span className={styles.bannerMeta}>{formatDuration(stats.timeSec)}, {stats.attempts} {stats.attempts === 1 ? 'attempt' : 'attempts'}</span>
         </div>
       )}
       {results && (
@@ -39,7 +39,7 @@ export default function CheckResultsPanel({ results, status, stats }: Props) {
                   <span>{check.label}</span>
                   <span className="sr-only">{check.passed ? 'passed' : 'failed'}</span>
                 </span>
-                {!check.passed && (
+                {!check.passed && (check.expected || check.actual) && (
                   <span className={styles.diff}>
                     <code>Expected: {check.expected || '(no specific value)'}</code>
                     <code>Got: {check.actual || '(empty)'}</code>

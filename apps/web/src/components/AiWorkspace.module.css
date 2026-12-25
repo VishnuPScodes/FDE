@@ -1,9 +1,6 @@
 .workspace { display: flex; flex-direction: column; min-height: 100%; background: var(--bg-base); color: var(--text-primary); }
 .loading { padding: var(--space-6); color: var(--text-muted); }
-.toolbar { position: sticky; top: 0; z-index: var(--z-sticky); display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2); padding: var(--space-3) var(--space-4); border-bottom: 1px solid var(--border-subtle); background: var(--bg-surface); }
-.toolbar strong { font-size: var(--text-sm); }
-.toolbarActions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
-.confirm { display: inline-flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); font-size: var(--text-sm); color: var(--text-secondary); }
+
 .body { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: var(--space-3); padding: var(--space-3); flex: 1; }
 .editorPane, .runPane { display: flex; flex-direction: column; gap: var(--space-2); min-width: 0; }
 .tabs { display: flex; flex-wrap: wrap; gap: var(--space-1); }

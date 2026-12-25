@@ -31,6 +31,14 @@ checks:
 hints:
   - Read the GSTIN field, trim whitespace, and normalize its case.
   - Return `None` when the identifier is blank so callers can quarantine it.
+feedback:
+  - when:
+      stdout_contains: "'acme' is None"
+    message: "The name became the key. Without a GSTIN, return `None`."
+  - when:
+      stdout_contains: "assert None =="
+    message: "Nothing came back for a real GSTIN. Trim it, upper-case it and return it."
+cheer: "GSTIN decides who is who. Two shops with one name stay two shops."
 solution: solution/
 unlocks: [p1-w06-etl-011]
 tags: [python, entity-resolution, identity]

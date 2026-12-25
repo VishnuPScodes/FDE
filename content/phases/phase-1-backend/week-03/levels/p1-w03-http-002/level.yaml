@@ -21,3 +21,4 @@ hints:
   - Increase the `page` query parameter and continue until `next_page` is null.
 unlocks: [p1-w03-http-003]
 tags: [http, pagination, rest]
+cheer: "All three pages. No record left behind on page two."

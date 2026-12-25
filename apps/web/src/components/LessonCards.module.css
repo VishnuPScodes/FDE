@@ -1,17 +1,5 @@
-.top { display: flex; align-items: center; justify-content: space-between; margin-bottom: var(--space-2); color: var(--text-muted); font-size: var(--text-sm); font-weight: 600; }
-.toggle { padding: var(--space-1) 0; border: 0; background: none; color: var(--text-brand); font: inherit; cursor: pointer; }
-.toggle:hover { text-decoration: underline; }
-.bars { display: flex; gap: 4px; margin-bottom: var(--space-3); }
-.bars i { flex: 1; height: 6px; border-radius: var(--radius-full); background: var(--bg-muted); transition: background var(--transition-slow); }
-.bars .barDone { background: var(--color-brand-500); }
-.card { display: flex; flex-direction: column; min-height: 320px; padding: clamp(18px, 3vw, 32px); border-radius: 28px; background: var(--bg-elevated); scroll-margin: var(--space-4); }
-.card:focus { outline: none; }
-.content { flex: 1; animation: slide .22s ease-out; }
-.content > div:last-child { font-size: 1.12rem; }
-.host { display: flex; align-items: center; gap: var(--space-2); margin-bottom: var(--space-3); color: var(--text-secondary); font-size: var(--text-sm); font-weight: 600; }
-.title { margin-bottom: 14px; font-size: clamp(1.7rem, 3vw, 2.3rem); font-weight: 600; line-height: 1.05; letter-spacing: -.045em; }
-.actions { display: flex; justify-content: space-between; gap: var(--space-3); margin-top: var(--space-4); }
-.actions :global(.btn) { min-height: 44px; }
-.closed { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2); padding: var(--space-3) var(--space-4); border-radius: 20px; background: var(--bg-elevated); color: var(--text-secondary); font-size: var(--text-sm); }
-@keyframes slide { from { opacity: 0; transform: translateX(14px); } }
-@media (max-width: 480px) { .card { padding: var(--space-4); } }
+.card > div:last-child { color: var(--text-primary); font-size: 1.18rem; }
+.card > div:last-child > :last-child { margin-bottom: 0; }
+.host { display: flex; align-items: center; gap: var(--space-3); margin-bottom: var(--space-4); color: var(--text-secondary); font-size: var(--text-sm); font-weight: 600; }
+.title { margin-bottom: 18px; font-size: clamp(1.7rem, 3vw, 2.4rem); font-weight: 600; line-height: 1.1; letter-spacing: -.04em; }
+@media (max-width: 768px) { .card > div:last-child { font-size: 1.06rem; } .host { margin-bottom: var(--space-3); } .title { margin-bottom: 14px; } }

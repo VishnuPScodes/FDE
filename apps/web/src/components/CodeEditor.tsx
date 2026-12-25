@@ -9,6 +9,10 @@ export interface CodeEditorProps {
   className?: string;
   spellCheck?: boolean;
   minHeight?: number;
+  /** Take the height of the box around it instead of a fixed one. */
+  fill?: boolean;
+  /** Remember the cursor under this key. */
+  placeKey?: string;
 }
 
 // Monaco lives in its own lazily loaded chunk so it never bloats the main bundle.

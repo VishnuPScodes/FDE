@@ -74,6 +74,28 @@ checks:
 hints:
 - '`re.findall(r"[a-z0-9\u0900-\u097f]+", text.lower())` keeps Hindi words and drops punctuation.'
 - Length is `math.sqrt(sum(v * v for v in vector))`. Guard against dividing by zero.
+feedback:
+  - when:
+      stdout_contains: "'UPI' != 'upi'"
+    message: "The tokens keep their capitals and punctuation. Lower-case first, then match words with the regex."
+  - when:
+      stdout_contains: "assert 0.0 == 1.0"
+    message: "The counts landed in the wrong buckets. Use zlib.crc32(token.encode('utf-8')) % dim, not hash()."
+  - when:
+      stdout_contains: "assert 2.0 == 1.0"
+    message: "The buckets are right, but the vector is too long. Divide each number by the vector's length."
+cheer: "You built an embedding by hand, Hindi words included, and it gives the same answer every run."
+checkpoints:
+  - title: "Split text into tokens"
+    minutes: 6
+    tests: [test_tokenize]
+  - title: "Count tokens into buckets"
+    minutes: 8
+    tests: [test_empty_text, test_deterministic]
+  - title: "Scale the vector to length 1"
+    minutes: 6
+    tests: [test_vector_is_unit_length, test_uses_crc32_buckets]
+    checks: [0]
 solution: solution/
 unlocks:
 - p3-w11-rag-006

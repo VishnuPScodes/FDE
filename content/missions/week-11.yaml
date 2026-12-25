@@ -1,0 +1,24 @@
+- id: w11-document-parsing-1
+  module: document-parsing
+  title: 'Customer call: clean up the circulars'
+  customer: Sahyadri Bank
+  problem: 'Our circulars arrive as broken PDF text, web pages and tables, and staff search cannot read any of it.'
+  reply: 'Our circulars, help pages and tables are readable at last. Thank you.'
+  levels: [p3-w11-rag-001, p3-w11-rag-002, p3-w11-rag-003, p3-w11-rag-004, p3-w11-rag-013]
+  finale: true
+- id: w11-embeddings-vector-search-1
+  module: embeddings-vector-search
+  title: 'Customer call: find the right policy'
+  customer: Sahyadri Bank
+  problem: 'Our support team gets policies for the wrong state or year, and the same answer five times over.'
+  reply: 'We get the right state and year now, with no more repeated answers. Thank you.'
+  levels: [p3-w11-rag-005, p3-w11-rag-006, p3-w11-rag-007, p3-w11-rag-008, p3-w11-rag-014]
+  finale: true
+- id: w11-hybrid-search-1
+  module: hybrid-search
+  title: 'Customer call: answers with sources'
+  customer: Sahyadri Bank
+  problem: 'Search misses exact form numbers, and our team cannot tell whether an answer has a real source.'
+  reply: 'We can trace every source now, and it admits when it has no answer. Thank you.'
+  levels: [p3-w11-rag-009, p3-w11-rag-010, p3-w11-rag-011, p3-w11-rag-012, p3-w11-rag-015]
+  finale: true

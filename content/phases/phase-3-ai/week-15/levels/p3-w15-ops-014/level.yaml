@@ -78,6 +78,10 @@ hints:
 feedback:
   - when: { stdout_contains: "test_rate_beats_raw_error_count" }
     message: Sort by the error rate (errors divided by calls), not by the raw error count.
+cheer: "Now \"the bot is flaky\" points at one step, with a rate to prove it."
+checkpoints:
+  - { title: "Count calls and errors per step", minutes: 10, tests: [test_empty, test_groups_and_computes_rate, test_clean_spans_have_zero_rate] }
+  - { title: "Sort them the right way", minutes: 10, tests: [test_empty, test_groups_and_computes_rate, test_rate_beats_raw_error_count, test_ties_prefer_more_calls_then_name, test_sort_on_the_real_rate_not_the_rounded_one, test_clean_spans_have_zero_rate] }
 solution: solution/
 unlocks: [p3-w15-project-001]
 tags: [tracing, errors, reliability]

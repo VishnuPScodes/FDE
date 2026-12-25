@@ -67,6 +67,25 @@ checks:
 hints:
 - Move forward by `size - overlap` words each time.
 - After adding a chunk, stop if `start + size >= len(words)`; the last word is already covered.
+feedback:
+  - when:
+      stdout_contains: "Left contains one more item: 'ten'"
+    message: "There is a last chunk made only of overlap. Stop once a chunk reaches the final word."
+  - when:
+      stdout_contains: "DID NOT RAISE"
+    message: "Bad sizes got through. size <= 0, a negative overlap or overlap >= size must raise ValueError."
+cheer: "Your window slides and overlaps, and it knows when to stop. No leftover tail chunk."
+checkpoints:
+  - title: "Make one chunk from a short text"
+    minutes: 5
+    tests: [test_short_text_is_one_chunk]
+  - title: "Slide the window with overlap"
+    minutes: 10
+    tests: [test_overlap, test_no_tail_of_only_overlap]
+  - title: "Handle empty text and bad sizes"
+    minutes: 5
+    tests: [test_empty_and_bad_args]
+    checks: [0]
 solution: solution/
 unlocks:
 - p3-w11-rag-005

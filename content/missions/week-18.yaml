@@ -1,0 +1,24 @@
+- id: w18-design-docs-1
+  module: design-docs
+  title: "Customer call: agree it on paper"
+  customer: "Owner, Nair Handlooms, Kannur"
+  problem: "Supplier orders come as long emails and we type them twice. Tell me what you will build before you build it."
+  reply: "Five steps, and I followed every one. I also know what could go wrong and that a person checks it."
+  levels: [p4-w18-write-001, p4-w18-write-002, p4-w18-write-003, p4-w18-write-004, p4-w18-write-005]
+  finale: true
+- id: w18-exec-memos-1
+  module: exec-memos
+  title: "Customer call: two minutes with the CEO"
+  customer: "Dr. Rao, CEO, Sunrise Clinics, Hyderabad"
+  problem: "I have two minutes. Tell me what you need from me, and tell me early if something goes wrong."
+  reply: "You promised 14%, we got 16%, and you said so plainly, with a fix. Keep writing to me like that."
+  levels: [p4-w18-write-006, p4-w18-write-007, p4-w18-write-008, p4-w18-write-009, p4-w18-write-010]
+  finale: true
+- id: w18-scope-negotiation-1
+  module: scope-negotiation
+  title: "Customer call: everything by 10 March"
+  customer: "Owner, Gupta Traders, Indore"
+  problem: "The order reader works, so please add billing, GST returns and a customer app. We still go live on 10 March."
+  reply: "So we keep 10 March, and billing, GST and the app wait for phase 2. I can live with that."
+  levels: [p4-w18-write-011, p4-w18-write-012, p4-w18-write-013, p4-w18-write-014, p4-w18-write-015]
+  finale: true

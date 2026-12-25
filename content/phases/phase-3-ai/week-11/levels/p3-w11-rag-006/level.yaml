@@ -70,6 +70,14 @@ checks:
 hints:
 - A plain dot product is not cosine. Divide by both lengths so long vectors do not win just for being long.
 - 'Sort with `key=lambda pair: (-pair[1], pair[0])` for highest score first and ids as a tie-breaker.'
+feedback:
+  - when:
+      stdout_contains: "assert 1 == 0.7071"
+    message: "That is a plain dot product. Divide it by the length of both vectors."
+  - when:
+      stdout_contains: "::test_length_mismatch"
+    message: "Different sizes must raise ValueError. zip alone silently drops the extra numbers."
+cheer: "Long vectors can't bully short ones now. Your search ranks by direction."
 solution: solution/
 unlocks:
 - p3-w11-rag-007

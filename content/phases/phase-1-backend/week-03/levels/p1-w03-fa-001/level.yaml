@@ -44,3 +44,8 @@ hints:
   - 'Return `{"status": "ok"}` from `read_health`.'
 unlocks: [p1-w03-fa-002]
 tags: [fastapi, http, testing, api]
+feedback:
+  - when:
+      stderr_contains: "response.json() == {\"status\": \"ok\"}"
+    message: "The route answers, but the body is wrong. It should be exactly {\"status\": \"ok\"}."
+cheer: "Your first API route answers. Something else can now talk to your code."

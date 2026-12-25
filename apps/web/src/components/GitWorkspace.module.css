@@ -28,12 +28,7 @@
 .statusDetails p { overflow-wrap:anywhere; }
 .statusDetails ol { max-height:7rem; overflow:auto; margin:.35rem 0 0; padding-left:1.5rem; }
 .statusDetails li { margin:.2rem 0; }
-.checks { padding:.65rem .85rem; border-top:1px solid var(--toolbar-border); }
-.checks h3 { margin:0 0 .45rem; font:600 14px var(--font-sans,sans-serif); }
-.checks p { margin:.3rem 0; line-height:1.5; }
-.passed { color:var(--terminal-ok); }
-.failed { color:var(--terminal-err); }
-.message { margin:0; padding:.55rem .85rem; border-top:1px solid var(--toolbar-border); color:var(--toolbar-fg); }
+
 .conflictNotice { padding:.55rem .85rem; color:var(--terminal-warn-note); background:var(--terminal-warn-note-bg); }
 .empty { display:grid; flex:1; place-items:center; color:var(--terminal-muted); }
-@media(max-width:760px) { .main { grid-template-columns:1fr; } .editorPane { min-height:15rem; border-right:0; border-bottom:1px solid var(--toolbar-border); } .terminalPane { min-height:14rem; } .commandForm { flex-wrap:wrap; } }
+@media(max-width:760px) { .main { flex:none; grid-template-columns:1fr; } .editorPane { min-height:15rem; border-right:0; border-bottom:1px solid var(--toolbar-border); } .terminalPane { min-height:14rem; } .commandForm { flex-wrap:wrap; } }

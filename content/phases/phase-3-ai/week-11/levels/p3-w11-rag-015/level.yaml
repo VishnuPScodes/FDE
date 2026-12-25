@@ -66,6 +66,22 @@ checks:
 hints:
 - 'Sort with `key=lambda r: (-r["score"], r["id"])` so the first item is the best and ties are stable.'
 - 'The cut-off is `max(min_score, relative * best)`. Keep chunks with `score >= cutoff`.'
+feedback:
+  - when:
+      stdout_contains: "{'chunk_ids': ['c1', 'c2', 'c3']}"
+    message: "c3 is far weaker than the best chunk. Apply the relative cut-off as well as min_score."
+cheer: "Your bot can say it doesn't know. That one habit saves a lot of awkward calls."
+checkpoints:
+  - title: "Say when it can't answer"
+    minutes: 7
+    tests: [test_empty_results, test_weak_best_score_abstains]
+  - title: "Sort, floor and cap the chunks"
+    minutes: 8
+    tests: [test_max_chunks_and_tie_break, test_min_score_floor_applies_to_kept_chunks]
+  - title: "Cut chunks far below the best"
+    minutes: 5
+    tests: [test_strong_match_keeps_close_scores_only]
+    checks: [0]
 solution: solution/
 unlocks:
 - p3-w12-eval-001

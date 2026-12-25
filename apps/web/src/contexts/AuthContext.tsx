@@ -1,8 +1,12 @@
-import { createContext, useContext, useEffect, useState, useCallback } from 'react';
+import { createContext, useContext, useEffect, useRef, useState, useCallback } from 'react';
 import type { ReactNode } from 'react';
 import type { User, Session } from '@supabase/supabase-js';
 import { supabase } from '../lib/supabase';
 import { collectDeviceInfo } from '../lib/device-info';
+import { adoptGuestLearningState, mergeLearningState, parseLearningState, setLearningOwner } from '../lib/learning-state';
+import type { LearningState } from '../lib/learning-state';
+import { adoptGuestProgress, setProgressOwner } from '../lib/progress';
+import { adoptGuestFiles } from '../lib/virtual-files';
 import { MOCK_AUTH_ENABLED, createMockSession } from '../lib/mock-auth';
 
 const API_URL = import.meta.env.VITE_API_URL ?? '';
@@ -24,6 +28,24 @@ interface UserProfile {
   daily_goal?: number | null;
   /** Starting point per topic; undefined when the database has no such column yet. */
   topic_starts?: Record<string, string>;
+  /** Reviews, checkpoints and minutes; undefined when the database has no such column yet. */
+  learning_state?: unknown;
+}
+
+const LAST_USER_KEY = 'fde-last-user';
+
+/** Settings this browser keeps without a name on them must not reach a different account. */
+function forgetOtherAccount(userId: string): void {
+  try {
+    const last = localStorage.getItem(LAST_USER_KEY);
+    if (last === userId) return;
+    if (last) {
+      for (const key of Object.keys(localStorage)) {
+        if (key.startsWith('fde-hints:') || ['fde-last-level', 'fde-topic-starts', 'fde-daily-goal'].includes(key)) localStorage.removeItem(key);
+      }
+    }
+    localStorage.setItem(LAST_USER_KEY, userId);
+  } catch { /* storage blocked */ }
 }
 
 interface AuthContextValue {
@@ -31,6 +53,8 @@ interface AuthContextValue {
   session: Session | null;
   profile: UserProfile | null;
   loading: boolean;
+  /** Nobody is signed in: progress stays in this browser. */
+  isGuest: boolean;
   signInWithGoogle: () => Promise<void>;
   /** True once Supabase reports the Google provider as enabled; the button stays hidden until then. */
   googleEnabled: boolean;
@@ -51,6 +75,8 @@ interface AuthContextValue {
   saveDailyGoal: (goal: number) => Promise<void>;
   /** Saves the starting point chosen for one topic; rejects (and undoes it) if that fails. */
   saveTopicStart: (moduleId: string, start: string) => Promise<void>;
+  /** Merges reviews, checkpoints and minutes into the profile; does nothing until the database has the column. */
+  saveLearningState: (state: LearningState) => Promise<void>;
 }
 
 export type SignUpResult = 'confirm_email' | 'signed_in';
@@ -126,15 +152,38 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     };
   }, []);
 
+  const userIdRef = useRef<string | null>(null);
+
+  /** The one way a session enters or leaves the app: local progress changes hands before anything renders for the new user. */
+  const applySession = useCallback((next: Session | null) => {
+    const id = next?.user.id ?? null;
+    if (id) forgetOtherAccount(id);
+    setProgressOwner(id);
+    setLearningOwner(id);
+    if (id) {
+      adoptGuestProgress(id);
+      adoptGuestLearningState(id);
+      void adoptGuestFiles(id);
+    }
+    if (userIdRef.current !== id) {
+      userIdRef.current = id;
+      setProfile(null);
+      setProfileChecked(id === null);
+    }
+    setSession(next);
+    setUser(next?.user ?? null);
+  }, []);
+
   const fetchProfile = useCallback(async () => {
+    const id = userIdRef.current;
     try {
       const { data }: { data: unknown } = await supabase
         .from('profiles')
         .select('*')
         .single();
-      if (data) setProfile(data as UserProfile);
+      if (data && userIdRef.current === id) setProfile(data as UserProfile);
     } finally {
-      setProfileChecked(true);
+      if (userIdRef.current === id) setProfileChecked(true);
     }
   }, []);
 
@@ -161,8 +210,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
     if (MOCK_AUTH_ENABLED) {
       const mock = createMockSession();
-      setSession(mock);
-      setUser(mock.user);
+      applySession(mock);
       setProfile({
         id: mock.user.id,
         google_email: mock.user.email ?? '',
@@ -181,8 +229,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
     void supabase.auth.getSession().then(({ data: { session: s } }) => {
       if (!mounted) return;
-      setSession(s);
-      setUser(s?.user ?? null);
+      applySession(s);
       if (s?.user) {
         void fetchProfile();
       } else {
@@ -196,8 +243,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     } = supabase.auth.onAuthStateChange(async (_event, s) => {
       if (!mounted) return;
       if (_event === 'PASSWORD_RECOVERY') setPasswordRecovery(true);
-      setSession(s);
-      setUser(s?.user ?? null);
+      applySession(s);
       if (s?.user) {
         await fetchProfile();
         // Record login event on sign-in or token refresh
@@ -209,8 +255,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
             .update({ last_login_at: new Date().toISOString() })
             .eq('id', s.user.id);
         }
-      } else {
-        setProfile(null);
       }
     });
 
@@ -218,7 +262,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       mounted = false;
       subscription.unsubscribe();
     };
-  }, [fetchProfile, recordLoginEvent]);
+  }, [applySession, fetchProfile, recordLoginEvent]);
 
   const signInWithGoogle = async () => {
     await supabase.auth.signInWithOAuth({
@@ -282,13 +326,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const signOut = async () => {
     if (MOCK_AUTH_ENABLED) {
-      setUser(null);
-      setSession(null);
-      setProfile(null);
+      applySession(null);
       return;
     }
-    await supabase.auth.signOut();
-    setProfile(null);
+    const { error } = await supabase.auth.signOut();
+    if (error) throw new AuthError('Could not sign you out. Check your connection and try again.');
+    applySession(null);
   };
 
   // Consent is required until a profile proves it was given. A missing profile
@@ -347,12 +390,29 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
   };
 
+  const saveLearningState = async (state: LearningState) => {
+    if (MOCK_AUTH_ENABLED || !user || profile?.learning_state === undefined) return;
+    const previous = profile.learning_state;
+    const mine = (current: UserProfile | null) => current?.id === user.id;
+    setProfile((current) => current && mine(current) ? { ...current, learning_state: state } : current);
+    // Merge into the latest saved state so another device's reviews are kept.
+    const latest = await supabase.from('profiles').select('learning_state').eq('id', user.id).single<{ learning_state: unknown }>();
+    const merged = latest.error ? state : mergeLearningState(parseLearningState(latest.data.learning_state), state);
+    const { error } = latest.error ? latest : await supabase.from('profiles').update({ learning_state: merged }).eq('id', user.id);
+    if (error) {
+      setProfile((current) => current && mine(current) && current.learning_state === state ? { ...current, learning_state: previous } : current);
+      throw new Error('Could not save this to your account. It is still saved in this browser.');
+    }
+    setProfile((current) => current && mine(current) ? { ...current, learning_state: mergeLearningState(merged, parseLearningState(current.learning_state)) } : current);
+  };
+
   return (
     <AuthContext.Provider
       value={{
         user,
         session,
         profile,
+        isGuest: !loading && user === null,
         loading: loading || (user !== null && !profileChecked),
         signInWithGoogle,
         googleEnabled,
@@ -369,6 +429,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         acceptConsent,
         saveDailyGoal,
         saveTopicStart,
+        saveLearningState,
       }}
     >
       {children}

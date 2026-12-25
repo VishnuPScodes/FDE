@@ -25,6 +25,14 @@ checks:
 hints:
   - Build an image directly with the registry-qualified tag.
   - Run docker login before docker push.
+cheer: "Log in, then push. Your image can travel now."
+checkpoints:
+  - title: "Log in to the training registry"
+    minutes: 8
+    checks: [1]
+  - title: "Build, tag and push the image"
+    minutes: 8
+    checks: [0, 1]
 solution: solution/
 unlocks: []
 tags: [docker, registry, push]
