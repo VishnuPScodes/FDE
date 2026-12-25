@@ -16,6 +16,8 @@ export interface PublicPage {
   html: string;
   /** Static pages ship without the app's JavaScript. */
   isStatic: boolean;
+  /** The day the page's words last changed, for the sitemap. Update it only for real changes, or search engines stop trusting it. */
+  updated: string;
   jsonLd: object[];
 }
 
@@ -39,30 +41,30 @@ export function publicPages(phases: PhaseData[], site: string): PublicPage[] {
   };
   return [
     {
-      path: '/', isStatic: false, html: renderToStaticMarkup(<LandingPage />),
+      path: '/', isStatic: false, updated: '2026-12-25', html: renderToStaticMarkup(<LandingPage />),
       title: 'Free Forward Deployed Engineer Course: 24-Week FDE Path',
       description: `Learn to become a Forward Deployed Engineer for free. ${weeks} weeks and ${levels} hands-on levels in Python, SQL, Docker, AWS, AI and customer skills, all in your browser.`,
       jsonLd: [{ '@context': 'https://schema.org', '@type': 'WebSite', name: SITE_NAME, url: `${site}/` }, course],
     },
     {
-      path: '/what-is-a-forward-deployed-engineer', isStatic: true, html: renderToStaticMarkup(<WhatIsPage />),
+      path: '/what-is-a-forward-deployed-engineer', isStatic: true, updated: '2026-12-25', html: renderToStaticMarkup(<WhatIsPage />),
       title: 'What Is a Forward Deployed Engineer? Role, Skills & Pay',
       description: 'What a Forward Deployed Engineer (FDE) does, how the role differs from software and solutions engineering, the skills you need, pay and how to become one.',
       jsonLd: [crumbs(['Home', '/'], ['What is a Forward Deployed Engineer?', '/what-is-a-forward-deployed-engineer'])],
     },
     {
-      path: '/roadmap', isStatic: true, html: renderToStaticMarkup(<RoadmapPage phases={phases} />),
+      path: '/roadmap', isStatic: true, updated: '2026-12-25', html: renderToStaticMarkup(<RoadmapPage phases={phases} />),
       title: `Forward Deployed Engineer Roadmap (Free, ${weeks} Weeks)`,
       description: `A free week-by-week Forward Deployed Engineer roadmap: ${phases.length} phases and ${levels} hands-on levels, from Python and SQL to AWS, RAG, agents, capstone and interviews.`,
       jsonLd: [crumbs(['Home', '/'], ['Roadmap', '/roadmap'])],
     },
     ...phases.map((phase) => ({
-      path: phasePath(phase.id), isStatic: true, html: renderToStaticMarkup(<PhasePage phase={phase} phases={phases} />),
+      path: phasePath(phase.id), isStatic: true, updated: '2026-12-25', html: renderToStaticMarkup(<PhasePage phase={phase} phases={phases} />),
       title: `${phase.title} for Forward Deployed Engineers`,
       description: `${weekRange(phase)} of the free FDE roadmap: ${phase.weeks.map((week) => week.title).join(', ')}. ${phaseLevels(phase).length} hands-on levels.`,
       jsonLd: [crumbs(['Home', '/'], ['Roadmap', '/roadmap'], [phase.title, phasePath(phase.id)])],
     })),
-    { path: '/privacy', isStatic: false, html: renderToStaticMarkup(<PrivacyPage />), title: `Privacy Notice | ${SITE_NAME}`, description: 'What data the FDE Learning Platform collects, why, and how to export or delete it.', jsonLd: [] },
-    { path: '/terms', isStatic: false, html: renderToStaticMarkup(<TermsPage />), title: `Terms of Use | ${SITE_NAME}`, description: 'Terms for using the free FDE Learning Platform.', jsonLd: [] },
+    { path: '/privacy', isStatic: false, updated: '2026-12-25', html: renderToStaticMarkup(<PrivacyPage />), title: `Privacy Notice | ${SITE_NAME}`, description: 'What data the FDE Learning Platform collects, why, and how to export or delete it.', jsonLd: [] },
+    { path: '/terms', isStatic: false, updated: '2026-12-25', html: renderToStaticMarkup(<TermsPage />), title: `Terms of Use | ${SITE_NAME}`, description: 'Terms for using the free FDE Learning Platform.', jsonLd: [] },
   ];
 }

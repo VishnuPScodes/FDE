@@ -72,7 +72,7 @@ for (const page of pages) {
   fs.writeFileSync(file, html);
 }
 
-const urls = pages.map((page) => `  <url><loc>${SITE}${page.path}</loc></url>`).join('\n');
+const urls = pages.map((page) => `  <url><loc>${SITE}${page.path}</loc><lastmod>${page.updated}</lastmod></url>`).join('\n');
 fs.writeFileSync(path.join(dist, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls}\n</urlset>\n`);
 fs.rmSync(path.join(web, 'dist-ssr'), { recursive: true, force: true });
 console.log(`Prerendered ${pages.length} public pages and sitemap.xml`);
